@@ -65,12 +65,12 @@ export function explain(reason: Reason, e: Evidence): string {
     case Reason.POOLS_DISAGREE:
       return `The counted pools disagree by ${pct(e.maxPoolDivergence ?? 0)} over the window, so one pool may be pushed.`;
     case Reason.TOO_FEW_TRADERS:
-      return `Only ${e.traders24h ?? 0} distinct traders and ${e.trades24h ?? 0} trades in the last 24 hours: too few to call it real demand.`;
+      return `Only ${e.traders24h ?? 0} distinct traders and ${e.trades24h ?? 0} trades in the last ${dur(e.tradeCoverageHours ?? 24)}: too few to call it real demand.`;
     case Reason.DATA_ERROR:
       return `Market data could not be read, so nothing is released (the checker fails closed).`;
     case Reason.BASELINE_UNAVAILABLE:
       return `No trading in the baseline window, so the milestone can't be measured.`;
     case Reason.SELF_DRIVEN:
-      return `${pct(e.teamBuyShare ?? 0)} of the last 24 hours' buying came from wallets linked to the team, so the rise doesn't count.`;
+      return `${pct(e.teamBuyShare ?? 0)} of the buying in the last ${dur(e.tradeCoverageHours ?? 24)} came from team wallets or wallets they funded, so the rise doesn't count.`;
   }
 }

@@ -8,6 +8,7 @@ import { Candle, Trade, poolOhlcv, poolTrades } from "./cg";
 import { Rule } from "./rule";
 import { Outcome } from "../chain/program";
 import { Reason } from "./reasons";
+import { traceFunding, FundingEvidence } from "./funding";
 
 export interface CheckData {
   /** hourly candles per pool covering the hold window */
@@ -20,6 +21,8 @@ export interface CheckData {
   trades?: Record<string, Trade[]>;
   /** team wallets after expansion (rule's list plus wallets they funded) */
   teamSet?: string[];
+  /** who bought in the last 24 h and who funded them (live checks only) */
+  funding?: FundingEvidence;
   errors: string[];
 }
 
@@ -46,7 +49,11 @@ export interface Evidence {
   maxPoolDivergence: number | null;
   traders24h: number | null;
   trades24h: number | null;
+  /** hours the trade lists actually cover (CoinGecko returns the latest 300 trades per pool) */
+  tradeCoverageHours: number | null;
   teamBuyShare: number | null;
+  /** buyer funding trails, saved at check time (live checks only) */
+  funding: FundingEvidence | null;
   windowElapsedHours: number;
   notes: string[];
 }
@@ -97,6 +104,15 @@ export async function fetchData(rule: Rule, T: number, now = Math.floor(Date.now
       }
     }
     d.teamSet = rule.team_wallets;
+    if (!d.errors.length) {
+      try {
+        const lists = Object.values(d.trades);
+        const covered = Math.max(T - 24 * HOUR, ...lists.map((ts) => (ts.length >= 300 ? Math.min(...ts.map((t) => t.ts)) : T - 24 * HOUR)));
+        d.funding = await traceFunding(lists.flat(), rule.team_wallets, covered, T);
+      } catch (e) {
+        d.errors.push(`funding trace: ${(e as Error).message}`);
+      }
+    }
   }
   return d;
 }
@@ -115,7 +131,7 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
   const ev: Evidence = {
     windowHours: rule.hold_hours, fullHours: 0, tradedHours: 0, hoursAtOrAbove: 0, streakHours: 0, windowRatio: null, edgeRatio: null,
     minutesChecked: 0, tradedMinutes: 0, minutesAtOrAbove: 0, sinceStartTradedMinutes: 0, sinceStartAtOrAbove: 0, poolsUsed: rule.pools.length, maxPoolDivergence: null,
-    traders24h: null, trades24h: null, teamBuyShare: null,
+    traders24h: null, trades24h: null, tradeCoverageHours: null, teamBuyShare: null, funding: null,
     windowElapsedHours: Math.max(0, Math.min(rule.hold_hours, (T - rule.start) / HOUR)), notes: [],
   };
   const out = (outcome: Outcome, reason: Reason): Verdict => ({ outcome, reason, tranche, windowEnd: T, evidence: ev });
@@ -185,13 +201,15 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
 
   // --- real-trade and team screens (live only: CoinGecko's trade list covers the last 24 h)
   if (live && data.trades) {
-    const all = Object.values(data.trades).flat().filter((t) => t.ts >= T - 24 * HOUR && t.ts < T);
+    // A pool's list is complete back to its oldest trade only; use the span every pool covers.
+    const covered = Math.max(T - 24 * HOUR, ...Object.values(data.trades).map((ts) => (ts.length >= 300 ? Math.min(...ts.map((t) => t.ts)) : T - 24 * HOUR)));
+    ev.tradeCoverageHours = Math.round(((T - covered) / HOUR) * 10) / 10;
+    const all = Object.values(data.trades).flat().filter((t) => t.ts >= covered && t.ts < T);
     ev.trades24h = all.length;
     ev.traders24h = new Set(all.map((t) => t.from)).size;
-    const team = new Set((data.teamSet ?? []).map((w) => w));
-    const buys = all.filter((t) => t.kind === "buy");
-    const buyVol = buys.reduce((a, t) => a + t.usd, 0);
-    ev.teamBuyShare = buyVol > 0 ? buys.filter((t) => team.has(t.from)).reduce((a, t) => a + t.usd, 0) / buyVol : 0;
+    // Team share = buy volume from team wallets or wallets they funded (up to 2 hops back).
+    ev.funding = data.funding ?? null;
+    ev.teamBuyShare = data.funding ? data.funding.teamLinkedShare : null;
   } else {
     ev.notes.push("trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window");
   }
@@ -211,7 +229,8 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
   if (live) {
     if (!data.trades) return out(Outcome.NOT_YET, Reason.DATA_ERROR);
     if ((ev.traders24h ?? 0) < s.min_traders_24h || (ev.trades24h ?? 0) < s.min_trades_24h) return out(Outcome.NOT_YET, Reason.TOO_FEW_TRADERS);
-    if ((ev.teamBuyShare ?? 0) > s.max_team_share) return out(Outcome.WITHHELD, Reason.SELF_DRIVEN);
+    if (ev.teamBuyShare === null) return out(Outcome.NOT_YET, Reason.DATA_ERROR);
+    if (ev.teamBuyShare > s.max_team_share) return out(Outcome.WITHHELD, Reason.SELF_DRIVEN);
   }
   return out(Outcome.EARNED, Reason.HELD);
 }
