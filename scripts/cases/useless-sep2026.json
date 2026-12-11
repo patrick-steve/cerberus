@@ -1,0 +1,10 @@
+{
+  "label": "USELESS, hold window 4-11 Sep 2026 vs baseline 14-21 Aug 2026 (replay)",
+  "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+  "pools": ["Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp", "HsQGWEh3ib6w59rBh5n1jXmi8VXFBqKEjxozL6PGfcgb"],
+  "start": "2026-08-21T00:00:00Z",
+  "baseline": ["2026-08-14T00:00:00Z", "2026-08-21T00:00:00Z"],
+  "holdHours": 168,
+  "milestones": [2, 4, 8, 16],
+  "checkAt": "2026-09-11T00:00:00Z"
+}

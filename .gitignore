@@ -1,0 +1,21 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+secrets/
+*.local
+*.local.json
+*-keypair.json
+id.json
+# raw CoinGecko data must not be published
+.cache/
+cache/
+# build output
+node_modules/
+target/
+dist/
+.next/
+.vercel/
+*.so
+# private session memory
+.memsearch/

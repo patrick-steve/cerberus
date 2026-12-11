@@ -1,0 +1,17 @@
+[package]
+name = "earned_lock"
+version = "0.1.0"
+edition = "2021"
+description = "Token lock that releases tranches only on a signed checker verdict (no price onchain), with a mandatory time fallback"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+solana-program = "3"
+
+[profile.release]
+overflow-checks = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("custom-heap", "custom-panic"))'] }

@@ -1,0 +1,139 @@
+{
+  "case": "USELESS, hold window 4-11 Sep 2026 vs baseline 14-21 Aug 2026 (replay)",
+  "program": "AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNNGXp9fLiiVE",
+  "steps": [
+    {
+      "checker_pinned": "DwfXkzLjXxWV45S7eXddzSBfB6WZfGBrCobQrXjrig97"
+    },
+    {
+      "rule_hash": "ae7e8aec39ab852dbac6a61238d0395c11fce9dcddcb46eeb38c9f7ec839300b"
+    },
+    {
+      "create_lock": {
+        "ok": true,
+        "tx": "https://explorer.solana.com/tx/2k7DyvX8H7PUBFyKTcTLV3YErDq2ZSmvUwezc3HiofjmJmXjNXs4V1f9B5UBNDEaRB7SHnKpZy544Ta6HDizB26A?cluster=devnet",
+        "lock": "https://explorer.solana.com/address/Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj?cluster=devnet",
+        "err": null
+      }
+    },
+    {
+      "locked": {
+        "tranches": 4,
+        "vault": "40000000000000"
+      }
+    },
+    {
+      "verdict": {
+        "outcome": "EARNED",
+        "reason": "Held for the whole window",
+        "explanation": "Held at or above the milestone in 168 of 168 traded hours over 7 days, across 2 pools, and still above it at check time."
+      }
+    },
+    {
+      "evidence": {
+        "windowHours": 168,
+        "tradedHours": 168,
+        "hoursAtOrAbove": 168,
+        "streakHours": 168,
+        "windowRatio": 2.896525256017735,
+        "edgeRatio": 2.6782476058652716,
+        "minutesChecked": 999,
+        "tradedMinutes": 954,
+        "minutesAtOrAbove": 954,
+        "poolsUsed": 2,
+        "maxPoolDivergence": 0.001219701918772076,
+        "traders24h": null,
+        "trades24h": null,
+        "teamBuyShare": null,
+        "windowElapsedHours": 168,
+        "notes": [
+          "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+        ]
+      }
+    },
+    {
+      "coingecko_calls": {
+        "net": 0,
+        "cached": 6,
+        "errors": 0
+      }
+    },
+    {
+      "record_verdict": {
+        "ok": true,
+        "tx": "https://explorer.solana.com/tx/4Wg3fJs2pudcdJKbX9riqeBueueVpGuCpCPxJ3MCJmpk3HDgXLFm5jRPGrcBAo1GxY6zu1Niv1gtEuvZYzSCTu7y?cluster=devnet",
+        "err": null,
+        "cu": 12401,
+        "logs": [
+          "Program log: VERDICT seq 0 tranche 0 EARNED reason 0: RELEASED 10000000000000 base units"
+        ]
+      }
+    },
+    {
+      "onchain_record": {
+        "lock": "Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj",
+        "seq": 0,
+        "tranche": 0,
+        "outcome": 1,
+        "reason": 0,
+        "windowEnd": 1789084800,
+        "expiry": 1797031392,
+        "amount": "10000000000000",
+        "recordedTs": 1797030796
+      }
+    },
+    {
+      "released_to_recipient": "10000000000000"
+    },
+    {
+      "lock_after": {
+        "releasedMask": 1,
+        "verdictSeq": 1,
+        "vault": "30000000000000"
+      }
+    }
+  ],
+  "rule": {
+    "baseline": {
+      "end": 1787270400,
+      "start": 1786665600
+    },
+    "fallback_ts": 1828566792,
+    "hold_hours": 168,
+    "milestones": [
+      {
+        "x": 2
+      },
+      {
+        "x": 4
+      },
+      {
+        "x": 8
+      },
+      {
+        "x": 16
+      }
+    ],
+    "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+    "mode": "replay",
+    "network": "solana",
+    "pools": [
+      "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+      "HsQGWEh3ib6w59rBh5n1jXmi8VXFBqKEjxozL6PGfcgb"
+    ],
+    "screens": {
+      "divergence_min_share": 0.05,
+      "edge_minutes": 5,
+      "max_below_share": 0.1,
+      "max_pool_divergence": 0.05,
+      "max_team_share": 0.25,
+      "min_hour_coverage": 0.8,
+      "min_traders_24h": 20,
+      "min_trades_24h": 50,
+      "quiet_minutes": 15
+    },
+    "start": 1787270400,
+    "team_wallets": [],
+    "v": 1
+  }
+}

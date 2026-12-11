@@ -1,0 +1,10 @@
+{
+  "label": "ZEC (wrapped) on Solana, 4-11 Sep 2026 (pipeline test only)",
+  "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+  "pools": ["2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C"],
+  "start": "2026-08-28T00:00:00Z",
+  "baseline": ["2026-08-14T00:00:00Z", "2026-08-21T00:00:00Z"],
+  "holdHours": 168,
+  "milestones": [1.5, 3, 6, 12],
+  "checkAt": "2026-09-11T00:00:00Z"
+}
