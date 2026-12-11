@@ -11,7 +11,7 @@ import { conn, loadKeypair, send, readAccount, explorerAddr } from "../lib/chain
 import { PROGRAM_ID, configPda, initConfigIx, decodeConfig, lockPda, createLockIx, decodeLock, verdictMessage, ed25519Ix, recordVerdictIx, verdictPda, decodeVerdict, Outcome } from "../lib/chain/program";
 import { checkerPublicKey, signVerdict } from "../lib/checker/signer";
 import { Rule, DEFAULT_SCREENS, ruleHash, validateRule, canonicalRule } from "../lib/checker/rule";
-import { check } from "../lib/checker/check";
+import { check, publicEvidence } from "../lib/checker/check";
 import { explain, REASON_LABEL } from "../lib/checker/reasons";
 import { stats } from "../lib/checker/cg";
 
@@ -87,7 +87,7 @@ const T = ts(c.checkAt);
 const v = await check(rule, 0, T);
 const sentence = explain(v.reason, v.evidence);
 log("verdict", { outcome: Outcome[v.outcome], reason: REASON_LABEL[v.reason], explanation: sentence });
-log("evidence", v.evidence);
+log("evidence", publicEvidence(v.evidence));
 log("coingecko_calls", { ...stats });
 
 // ---- 4. sign and record
