@@ -19,3 +19,4 @@ dist/
 *.so
 # private session memory
 .memsearch/
+*.tsbuildinfo
