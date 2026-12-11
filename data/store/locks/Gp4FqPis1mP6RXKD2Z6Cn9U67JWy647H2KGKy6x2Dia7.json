@@ -1,0 +1,42 @@
+{
+  "lock": "Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7",
+  "title": "USELESS live lock",
+  "token": "USELESS",
+  "mode": "live",
+  "standIn": true,
+  "watch": true,
+  "label": "Live rule on USELESS, judged by the watcher on CoinGecko data as it comes in. The lock holds a stand-in devnet token: no USELESS tokens move. Demo setting: a 24-hour hold window instead of 7 days, so a full cycle fits in the judging period.",
+  "milestoneWords": [
+    "1.1× its average over the week before the lock",
+    "1.25× its average over the week before the lock",
+    "1.5× its average over the week before the lock"
+  ],
+  "teamWallets": [
+    {
+      "address": "HiKRdChJxa3jvpXAnv3YYCp2hFRt2h9KPjeZGifXxy3Q",
+      "source": "locked this token on Streamflow"
+    },
+    {
+      "address": "2BsfBDqoRsVB85rUDm7X1RVDSSqrfBDymdt1fQigbpXu",
+      "source": "locked this token on Streamflow"
+    },
+    {
+      "address": "G9czK9Z4eiRN9GH1BECpqTHd34qqjzkLk7wTL6bKxgH3",
+      "source": "locked this token on Streamflow"
+    }
+  ],
+  "pools": [
+    {
+      "address": "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+      "name": "USELESS / SOL",
+      "dex": "raydium"
+    },
+    {
+      "address": "HsQGWEh3ib6w59rBh5n1jXmi8VXFBqKEjxozL6PGfcgb",
+      "name": "USELESS / SOL",
+      "dex": "orca"
+    }
+  ],
+  "createTx": "https://explorer.solana.com/tx/Xvvx1eSqXff6DiBzoUpAjChAxY4zVFydHiEVNTorJaRUQSNvsTt2bondHMNh5vU9F748zd5x5eimMgs1Tc4uWKs?cluster=devnet",
+  "ruleHash": "a8ab9871658466b0f6f46d70bc4c598d6dd50f1df470036c0669c46ea16e1a0f"
+}

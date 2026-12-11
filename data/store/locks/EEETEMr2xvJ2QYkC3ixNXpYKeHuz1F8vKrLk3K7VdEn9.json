@@ -1,0 +1,40 @@
+{
+  "lock": "EEETEMr2xvJ2QYkC3ixNXpYKeHuz1F8vKrLk3K7VdEn9",
+  "title": "USELESS date-release lock",
+  "token": "USELESS",
+  "mode": "live",
+  "standIn": true,
+  "watch": true,
+  "label": "Shows the date rule: a live 2\u00d7 milestone that is very unlikely to be earned, and a release date one hour after creation. After the date, the watcher releases everything to the recipient with no checker signature. The lock holds a stand-in devnet token: no USELESS tokens move.",
+  "milestoneWords": [
+    "2\u00c3\u2014 its average over the week before the lock"
+  ],
+  "teamWallets": [
+    {
+      "address": "HiKRdChJxa3jvpXAnv3YYCp2hFRt2h9KPjeZGifXxy3Q",
+      "source": "locked this token on Streamflow"
+    },
+    {
+      "address": "2BsfBDqoRsVB85rUDm7X1RVDSSqrfBDymdt1fQigbpXu",
+      "source": "locked this token on Streamflow"
+    },
+    {
+      "address": "G9czK9Z4eiRN9GH1BECpqTHd34qqjzkLk7wTL6bKxgH3",
+      "source": "locked this token on Streamflow"
+    }
+  ],
+  "pools": [
+    {
+      "address": "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+      "name": "USELESS / SOL",
+      "dex": "raydium"
+    },
+    {
+      "address": "HsQGWEh3ib6w59rBh5n1jXmi8VXFBqKEjxozL6PGfcgb",
+      "name": "USELESS / SOL",
+      "dex": "orca"
+    }
+  ],
+  "createTx": "https://explorer.solana.com/tx/5A7C8zGrJAiSX1Bp2XzofesbxHa1KGsX7NHE2PauXmQrG6mkziPsqcPHhwAjaXXEEodtLEMFxZZKcGLasoyi64tw?cluster=devnet",
+  "ruleHash": "ded7de3bf37596d4a9515afdfd541ee890912bcf73686075dab45d2af5818a69"
+}

@@ -1,0 +1,169 @@
+{
+  "lock": "Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7",
+  "seq": 0,
+  "tranche": 0,
+  "outcome": "NOT_YET",
+  "reason": "Window not over yet",
+  "explanation": "The 24-hour hold window can't start before the lock did: only 0 minutes of 24 hours had passed.",
+  "evidence": {
+    "windowHours": 24,
+    "fullHours": 23,
+    "tradedHours": 23,
+    "hoursAtOrAbove": 0,
+    "hourMask": ".......................",
+    "streakHours": 0,
+    "minutesChecked": 995,
+    "tradedMinutes": 481,
+    "minutesAtOrAbove": 0,
+    "sinceStartTradedMinutes": 0,
+    "sinceStartAtOrAbove": 0,
+    "poolsUsed": 2,
+    "maxPoolDivergence": 0.0017071162473520918,
+    "traders24h": 53,
+    "trades24h": 390,
+    "tradeCoverageHours": 1.3,
+    "teamBuyShare": 0,
+    "funding": {
+      "windowStart": 1797028527,
+      "windowEnd": 1797033180,
+      "buyers": 12,
+      "traced": 10,
+      "tracedShare": 0.9999595589697191,
+      "teamLinkedShare": 0,
+      "hubShare": 0.7395663962369697,
+      "unlinkedShare": 0.18707602194999506,
+      "trails": [
+        {
+          "wallet": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+          "buyShare": 0.6809614838857146,
+          "trades": 198,
+          "end": "hub",
+          "path": [
+            "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+            "9hzWU8Yf8eqTn36ycRPkixAw9Tph5xswYXi9aj6KXmrM",
+            "MfDu6WHqH5xFE7wShpoTQYzitkFFYS9qu4oRyNTbVWa"
+          ],
+          "hubIncoming": 300,
+          "words": "MfDu…GVWa's money trail stops at MfDu…bVWa, which received 300+ transfers in 30 days (an exchange or service), so it can't be followed further."
+        },
+        {
+          "wallet": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+          "buyShare": 0.18476299071186866,
+          "trades": 10,
+          "end": "unlinked",
+          "path": [
+            "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp"
+          ],
+          "words": "FkaL…3MZp was funded by wallets with no link to the team within 2 hops and 30 days."
+        },
+        {
+          "wallet": "DcrAzY6CVrMWt7LA9LaBZ8PfqfJMXEXpSkPPhJ3vpAyB",
+          "buyShare": 0.05035706730693885,
+          "trades": 1,
+          "end": "hub",
+          "path": [
+            "DcrAzY6CVrMWt7LA9LaBZ8PfqfJMXEXpSkPPhJ3vpAyB",
+            "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF"
+          ],
+          "hubIncoming": 300,
+          "words": "DcrA…pAyB's money trail stops at 6LY1…zkzF, which received 300+ transfers in 30 days (an exchange or service), so it can't be followed further."
+        },
+        {
+          "wallet": "GJvewfRjqTUPtx6WsBSUnaFbdgXwgXnWfpDyLm65T4YA",
+          "buyShare": 0.03894856679104122,
+          "trades": 8,
+          "end": "no-funding-found",
+          "path": [
+            "GJvewfRjqTUPtx6WsBSUnaFbdgXwgXnWfpDyLm65T4YA"
+          ],
+          "words": "GJve…T4YA received no SOL in the last 30 days; its funding is older."
+        },
+        {
+          "wallet": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
+          "buyShare": 0.01719463716823216,
+          "trades": 2,
+          "end": "no-funding-found",
+          "path": [
+            "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E"
+          ],
+          "words": "5g1m…dn8E received no SOL in the last 30 days; its funding is older."
+        },
+        {
+          "wallet": "JjPqcXGevf1JbcogBBTayVAU8tbNk1Zi6WpojS1d8zX",
+          "buyShare": 0.01717393682348104,
+          "trades": 2,
+          "end": "no-funding-found",
+          "path": [
+            "JjPqcXGevf1JbcogBBTayVAU8tbNk1Zi6WpojS1d8zX"
+          ],
+          "words": "JjPq…d8zX received no SOL in the last 30 days; its funding is older."
+        },
+        {
+          "wallet": "98Ku7DTjRju2p7wyoDMJ8oKUfjJmC5aok7myhe38umco",
+          "buyShare": 0.0071185152045352435,
+          "trades": 1,
+          "end": "hub",
+          "path": [
+            "98Ku7DTjRju2p7wyoDMJ8oKUfjJmC5aok7myhe38umco",
+            "4e7q1cpTiGrAK7rLzd9oYn69in1A5ZCQaMwAV2vc3uo6",
+            "BYBm2LRM4rHywVKPDNoE1ropVB9Bf6ALiAkfJ1YjdgWJ"
+          ],
+          "hubIncoming": 300,
+          "words": "98Ku…umco's money trail stops at BYBm…dgWJ, which received 300+ transfers in 30 days (an exchange or service), so it can't be followed further."
+        },
+        {
+          "wallet": "4jT8UeeMcPZqCxASRPpEaygziib5z2tUFZaU6j3pwFym",
+          "buyShare": 0.0023130312381263985,
+          "trades": 2,
+          "end": "unlinked",
+          "path": [
+            "4jT8UeeMcPZqCxASRPpEaygziib5z2tUFZaU6j3pwFym"
+          ],
+          "words": "4jT8…wFym was funded by wallets with no link to the team within 2 hops and 30 days."
+        },
+        {
+          "wallet": "4ePQH6SgrvgQroLnw1c6AJVY2Y2xLi1AWMyZEAX8HG1q",
+          "buyShare": 0.0010754191011086531,
+          "trades": 1,
+          "end": "hub",
+          "path": [
+            "4ePQH6SgrvgQroLnw1c6AJVY2Y2xLi1AWMyZEAX8HG1q",
+            "2KbpLmCJSVWkW7PqjGsRJoLVhpSVGhduZAMmCv1DdQFo",
+            "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu"
+          ],
+          "hubIncoming": 300,
+          "words": "4ePQ…HG1q's money trail stops at iGdF…Sdwu, which received 300+ transfers in 30 days (an exchange or service), so it can't be followed further."
+        },
+        {
+          "wallet": "FTAQKyCwGtCCHp2EBZJFSHf15atGeKSA6ojsjP5MYUAd",
+          "buyShare": 0.0000539107386723612,
+          "trades": 1,
+          "end": "hub",
+          "path": [
+            "FTAQKyCwGtCCHp2EBZJFSHf15atGeKSA6ojsjP5MYUAd",
+            "6Yo1p2NgcH7PoNNFBwNb68x4htR8aG1RvoC8419FUsSR"
+          ],
+          "hubIncoming": 300,
+          "words": "FTAQ…YUAd's money trail stops at 6Yo1…UsSR, which received 300+ transfers in 30 days (an exchange or service), so it can't be followed further."
+        }
+      ],
+      "teamSet": [
+        "HiKRdChJxa3jvpXAnv3YYCp2hFRt2h9KPjeZGifXxy3Q",
+        "2BsfBDqoRsVB85rUDm7X1RVDSSqrfBDymdt1fQigbpXu",
+        "G9czK9Z4eiRN9GH1BECpqTHd34qqjzkLk7wTL6bKxgH3"
+      ],
+      "config": {
+        "topBuyers": 10,
+        "lookbackDays": 30,
+        "maxHops": 2,
+        "hubIncoming": 300
+      }
+    },
+    "windowElapsedHours": 0,
+    "notes": []
+  },
+  "tx": "https://explorer.solana.com/tx/3UPShWkwKB9YQWogG39fszTshN31JBnUD8SVHCNYHYZoNMRKCk7Y8NKuQLJNwzXTWWzThETC1VsRFbfBdHdtGDiA?cluster=devnet",
+  "checkedAt": 1797033180,
+  "windowEnd": 1797033180,
+  "source": "watcher"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-11T23-53-59-000Z-Gp4FqP-0",
+  "at": 1797033239,
+  "lock": "Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7",
+  "title": "USELESS live lock",
+  "tranche": 0,
+  "outcome": "NOT_YET",
+  "reason": "Window not over yet",
+  "explanation": "The 24-hour hold window can't start before the lock did: only 0 minutes of 24 hours had passed.",
+  "action": "recorded on chain",
+  "tx": "https://explorer.solana.com/tx/3UPShWkwKB9YQWogG39fszTshN31JBnUD8SVHCNYHYZoNMRKCk7Y8NKuQLJNwzXTWWzThETC1VsRFbfBdHdtGDiA?cluster=devnet"
+}

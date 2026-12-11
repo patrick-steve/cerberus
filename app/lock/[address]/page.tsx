@@ -10,6 +10,7 @@ import { REASON_LABEL, Reason, explain } from "@/lib/checker/reasons";
 import { check } from "@/lib/checker/check";
 import { HourStrip, StripLegend } from "@/components/HourStrip";
 import { fmtDate } from "@/lib/cases";
+import { EvidencePanel } from "@/components/Evidence";
 
 export const dynamic = "force-dynamic";
 const ex = (k: "tx" | "address", v: string) => `https://explorer.solana.com/${k}/${v}?cluster=devnet`;
@@ -37,7 +38,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   if (rerun !== undefined && rule) {
     const rec = v.verdicts.find((r) => r.seq === Number(rerun));
     if (rec) {
-      const r = await check(rule, rec.tranche, rec.windowEnd);
+      const r = await check({ ...rule, start: rule.mode === "live" ? Math.max(rule.start, lock.createdTs) : rule.start }, rec.tranche, rec.windowEnd);
       rerunResult = { outcome: COPY.outcome[r.outcome], explanation: explain(r.reason, r.evidence), matches: r.outcome === rec.outcome && r.reason === rec.reason, mask: r.evidence.hourMask };
     }
   }
@@ -82,6 +83,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
             <p><strong>{REASON_LABEL[r.reason as Reason]}.</strong> {ev?.explanation ?? ""}</p>
             {ev?.evidence?.hourMask && <><HourStrip mask={ev.evidence.hourMask} label={ev.explanation} /><StripLegend /></>}
             {ev?.source === "replay" && <p className="muted small">{COPY.replayCardLabel}</p>}
+            {ev?.source === "watcher" && ev.evidence && <EvidencePanel e={ev.evidence} pools={meta?.pools} />}
             <p className="small">
               {ev?.tx && <><a href={ev.tx}>The verdict transaction</a> ({COPY.noPriceLabel}) · </>}
               <a href={ex("address", r.address)}>The onchain record</a> · <Link href={`/lock/${address}?rerun=${r.seq}#rerun`}>Re-run this check</Link>
@@ -108,6 +110,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
           <dt>Release date</dt><dd>{when(lock.fallbackTs)}. After it, anyone can release everything still locked to the recipient; no checker signature is needed.{now >= lock.fallbackTs && !lock.fallbackDone ? " The date has passed." : ""}</dd>
           <dt>Recipient</dt><dd><a href={ex("address", lock.recipient.toBase58())}>{lock.recipient.toBase58()}</a>{lock.recipient.equals(lock.owner) ? " (the team itself)" : ""}</dd>
           <dt>Program</dt><dd>{v.upgradeAuthority ? `${COPY.upgradeableLabel}: upgrade key ${short(v.upgradeAuthority)}` : "Immutable: no one can change the program"}</dd>
+          {meta?.teamWallets && <><dt>Team wallets checked</dt><dd>{meta.teamWallets.length === 0 ? "None listed or found." : meta.teamWallets.map((t: any) => <span key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a> ({t.source}). </span>)}</dd></>}
           <dt>Still locked</dt><dd>{Number(v.vaultBalance ?? 0).toLocaleString("en-US")} tokens{meta?.standIn ? ` (${COPY.standInLabel})` : ""}</dd>
         </dl>
       </div>

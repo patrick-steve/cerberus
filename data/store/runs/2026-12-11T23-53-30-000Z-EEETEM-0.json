@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-11T23-53-30-000Z-EEETEM-0",
+  "at": 1797033210,
+  "lock": "EEETEMr2xvJ2QYkC3ixNXpYKeHuz1F8vKrLk3K7VdEn9",
+  "title": "USELESS date-release lock",
+  "tranche": 0,
+  "outcome": "NOT_YET",
+  "reason": "Window not over yet",
+  "explanation": "The 7-day hold window can't start before the lock did: only 0 minutes of 7 days had passed.",
+  "action": "recorded on chain",
+  "tx": "https://explorer.solana.com/tx/2mxm34i4khdt9pZEZPj7sTNmax3qrbVA2XkEcvBKiPu8AxhWM2ysofEFnKJDHUbsrsETUhCXRqDfodEDYFrLdJYg?cluster=devnet"
+}

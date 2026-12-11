@@ -8,7 +8,9 @@
     "matrix": "tsx scripts/matrix.ts",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:checker": "tsx scripts/checker-tests.ts",
+    "watch": "tsx scripts/watch.ts --every 15"
   },
   "dependencies": {
     "@solana/spl-token": "^0.4.15",

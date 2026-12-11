@@ -1,0 +1,300 @@
+{
+  "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+  "at": 1797033410,
+  "pools": [
+    {
+      "address": "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+      "name": "USELESS / SOL",
+      "dex": "raydium",
+      "kept": true,
+      "why": "the deepest market for this token"
+    },
+    {
+      "address": "HsQGWEh3ib6w59rBh5n1jXmi8VXFBqKEjxozL6PGfcgb",
+      "name": "USELESS / SOL",
+      "dex": "orca",
+      "kept": true,
+      "why": "deep enough to matter: at least a tenth of the main market"
+    },
+    {
+      "address": "8ztFxjFPfVUtEf4SLSapcFj8GW2dxyUA9no2bLPq7H7V",
+      "name": "USELESS / SOL",
+      "dex": "meteora",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "CCifuNxNLBZV9ch94GQ4QgdrmbBdG13xDfReomzqvhMC",
+      "name": "USELESS / SOL",
+      "dex": "orca",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "FZuTAARDYJapX7HqniQEzzDboNY8RT4FXCrakVFJap2R",
+      "name": "USEFUL / USELESS",
+      "dex": "raydium-clmm",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "AnDLiuVo9sSnZUVB3mFRn2LrGYt6PEpKpQ879ejCNTxb",
+      "name": "UNT / USELESS",
+      "dex": "meteora-damm-v2",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "FwzRabYpaNEbQBCTXsRZyExP9cjiw2zLasQTs5SnMind",
+      "name": "Fartcoin / USELESS",
+      "dex": "orca",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "2V3spcnWoKhtz8ovPcvbQL997CqQPkXLDx3HH4CZinMC",
+      "name": "USELESS / Coinomi",
+      "dex": "orca",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "GWe6KGwM4tUyBFMWe1xjLYZu7dmmEDex5ScoJ1oiuacY",
+      "name": "USELESS / SOL",
+      "dex": "meteora",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "8Ld9AwMBULdq2TVuM9BesmqVXa2EMJD1znoGxDa5WA8H",
+      "name": "USELESS / STONK",
+      "dex": "meteora",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "8jhbWjoYxKpPWfgBPtQkzkatFLFeAamxSXgAX2Sq8WQy",
+      "name": "BONKGUY / USELESS",
+      "dex": "raydium-clmm",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "8bCaqhnpeeVXXbx7oHyytsWecpHoiXhqeRBEdMEwEu7n",
+      "name": "USELESS / USDC",
+      "dex": "meteora",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "CYtD4YdcexX2g95pUjs5WHRVR6EXjFgUBDAYNWyxe7dj",
+      "name": "USELESS / USDC",
+      "dex": "orca",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "38K48AddR83Bdbm94H2pASyX3vQCh4QX7NoGRP8ZmWp4",
+      "name": "USELESS / SOL",
+      "dex": "meteora",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "6QQMtvj4k4Pr1mbFuM4u3cqn8ge4Giuq5KuzVNJm84kD",
+      "name": "USELESS / SOL",
+      "dex": "meteora",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "EJRrS1yPDJBDqrSitiTeHChmiG6L8UTkdJdrUipp1Hqu",
+      "name": "TRUSTLESS / USELESS",
+      "dex": "pump-fun",
+      "kept": false,
+      "why": "too new: created during the last week, so it could be set up to steer the result"
+    },
+    {
+      "address": "CgmpQPSE9MmC9Purtsj2j4XXYuxsdyX4qiLdjPjw35T2",
+      "name": "USELESS / USELESS",
+      "dex": "meteora-dbc",
+      "kept": false,
+      "why": "too new: created during the last week, so it could be set up to steer the result"
+    },
+    {
+      "address": "k1GXZF8M5HeQ7okWDKZHy6gvuRV4p2DgXfncbsgyxw4",
+      "name": "USELESS / USDC",
+      "dex": "hadron",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "5byS2sGSupT8Sb4z9VQNzwHCQm12XMcYrnM1oNeqAYgt",
+      "name": "USELESS / SOL",
+      "dex": "raydium-clmm",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    },
+    {
+      "address": "2nQJsyMjpwZHmkQo5YEysLGYJA9kLua8f4VCaL6hdLbo",
+      "name": "USELESS / MM",
+      "dex": "meteora",
+      "kept": false,
+      "why": "too thin: a small trade could move it, so it would let anyone steer the result"
+    }
+  ],
+  "team": [
+    {
+      "address": "HiKRdChJxa3jvpXAnv3YYCp2hFRt2h9KPjeZGifXxy3Q",
+      "source": "locked this token on Streamflow"
+    },
+    {
+      "address": "2BsfBDqoRsVB85rUDm7X1RVDSSqrfBDymdt1fQigbpXu",
+      "source": "locked this token on Streamflow"
+    },
+    {
+      "address": "G9czK9Z4eiRN9GH1BECpqTHd34qqjzkLk7wTL6bKxgH3",
+      "source": "locked this token on Streamflow"
+    }
+  ],
+  "traders": 53,
+  "trades": 387,
+  "coverageHours": 1.4,
+  "funding": {
+    "windowStart": 1797028537,
+    "windowEnd": 1797033411,
+    "buyers": 12,
+    "traced": 10,
+    "tracedShare": 0.999958855273155,
+    "teamLinkedShare": 0,
+    "hubShare": 0.7350347057489451,
+    "unlinkedShare": 0.1903312494512038,
+    "trails": [
+      {
+        "wallet": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "buyShare": 0.6754100351175898,
+        "trades": 188,
+        "end": "hub",
+        "path": [
+          "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+          "r8cnSPVCXCRw9FUYqXa9WChCsJEstNcDkpGPqa5xFVs",
+          "MfDu6WHqH5xFE7wShpoTQYzitkFFYS9qu4oRyNTbVWa"
+        ],
+        "hubSenders": 164,
+        "words": "MfDu…GVWa's money trail stops at MfDu…bVWa, which received SOL from 164+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+      },
+      {
+        "wallet": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "buyShare": 0.1879779701747718,
+        "trades": 10,
+        "end": "unlinked",
+        "path": [
+          "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp"
+        ],
+        "words": "FkaL…3MZp was funded by wallets with no link to the team within 2 hops and 30 days."
+      },
+      {
+        "wallet": "DcrAzY6CVrMWt7LA9LaBZ8PfqfJMXEXpSkPPhJ3vpAyB",
+        "buyShare": 0.051233308466383555,
+        "trades": 1,
+        "end": "hub",
+        "path": [
+          "DcrAzY6CVrMWt7LA9LaBZ8PfqfJMXEXpSkPPhJ3vpAyB",
+          "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF"
+        ],
+        "hubSenders": 124,
+        "words": "DcrA…pAyB's money trail stops at 6LY1…zkzF, which received SOL from 124+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+      },
+      {
+        "wallet": "GJvewfRjqTUPtx6WsBSUnaFbdgXwgXnWfpDyLm65T4YA",
+        "buyShare": 0.0396262936553892,
+        "trades": 8,
+        "end": "no-funding-found",
+        "path": [
+          "GJvewfRjqTUPtx6WsBSUnaFbdgXwgXnWfpDyLm65T4YA"
+        ],
+        "words": "GJve…T4YA received no SOL in the last 30 days; its funding is older."
+      },
+      {
+        "wallet": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
+        "buyShare": 0.017493833479977003,
+        "trades": 2,
+        "end": "no-funding-found",
+        "path": [
+          "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E"
+        ],
+        "words": "5g1m…dn8E received no SOL in the last 30 days; its funding is older."
+      },
+      {
+        "wallet": "JjPqcXGevf1JbcogBBTayVAU8tbNk1Zi6WpojS1d8zX",
+        "buyShare": 0.01747277293763981,
+        "trades": 2,
+        "end": "no-funding-found",
+        "path": [
+          "JjPqcXGevf1JbcogBBTayVAU8tbNk1Zi6WpojS1d8zX"
+        ],
+        "words": "JjPq…d8zX received no SOL in the last 30 days; its funding is older."
+      },
+      {
+        "wallet": "98Ku7DTjRju2p7wyoDMJ8oKUfjJmC5aok7myhe38umco",
+        "buyShare": 0.007242381353815292,
+        "trades": 1,
+        "end": "hub",
+        "path": [
+          "98Ku7DTjRju2p7wyoDMJ8oKUfjJmC5aok7myhe38umco",
+          "4e7q1cpTiGrAK7rLzd9oYn69in1A5ZCQaMwAV2vc3uo6",
+          "BYBm2LRM4rHywVKPDNoE1ropVB9Bf6ALiAkfJ1YjdgWJ"
+        ],
+        "hubSenders": 157,
+        "words": "98Ku…umco's money trail stops at BYBm…dgWJ, which received SOL from 157+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+      },
+      {
+        "wallet": "4jT8UeeMcPZqCxASRPpEaygziib5z2tUFZaU6j3pwFym",
+        "buyShare": 0.0023532792764320055,
+        "trades": 2,
+        "end": "unlinked",
+        "path": [
+          "4jT8UeeMcPZqCxASRPpEaygziib5z2tUFZaU6j3pwFym"
+        ],
+        "words": "4jT8…wFym was funded by wallets with no link to the team within 2 hops and 30 days."
+      },
+      {
+        "wallet": "4ePQH6SgrvgQroLnw1c6AJVY2Y2xLi1AWMyZEAX8HG1q",
+        "buyShare": 0.001094131995453765,
+        "trades": 1,
+        "end": "hub",
+        "path": [
+          "4ePQH6SgrvgQroLnw1c6AJVY2Y2xLi1AWMyZEAX8HG1q",
+          "2KbpLmCJSVWkW7PqjGsRJoLVhpSVGhduZAMmCv1DdQFo",
+          "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu"
+        ],
+        "hubSenders": 166,
+        "words": "4ePQ…HG1q's money trail stops at iGdF…Sdwu, which received SOL from 166+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+      },
+      {
+        "wallet": "FTAQKyCwGtCCHp2EBZJFSHf15atGeKSA6ojsjP5MYUAd",
+        "buyShare": 0.00005484881570279782,
+        "trades": 1,
+        "end": "hub",
+        "path": [
+          "FTAQKyCwGtCCHp2EBZJFSHf15atGeKSA6ojsjP5MYUAd",
+          "6Yo1p2NgcH7PoNNFBwNb68x4htR8aG1RvoC8419FUsSR"
+        ],
+        "hubSenders": 300,
+        "words": "FTAQ…YUAd's money trail stops at 6Yo1…UsSR, which received SOL from 300+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+      }
+    ],
+    "teamSet": [
+      "HiKRdChJxa3jvpXAnv3YYCp2hFRt2h9KPjeZGifXxy3Q",
+      "2BsfBDqoRsVB85rUDm7X1RVDSSqrfBDymdt1fQigbpXu",
+      "G9czK9Z4eiRN9GH1BECpqTHd34qqjzkLk7wTL6bKxgH3"
+    ],
+    "config": {
+      "topBuyers": 10,
+      "lookbackDays": 30,
+      "maxHops": 2,
+      "hubSenders": 25
+    }
+  },
+  "problems": []
+}

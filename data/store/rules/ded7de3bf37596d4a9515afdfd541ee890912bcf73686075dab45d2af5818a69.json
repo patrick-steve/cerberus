@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "network": "solana",
+  "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+  "pools": [
+    "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+    "HsQGWEh3ib6w59rBh5n1jXmi8VXFBqKEjxozL6PGfcgb"
+  ],
+  "start": 1797033180,
+  "mode": "live",
+  "baseline": {
+    "start": 1796428380,
+    "end": 1797033180
+  },
+  "hold_hours": 168,
+  "milestones": [
+    {
+      "x": 2
+    }
+  ],
+  "screens": {
+    "min_hour_coverage": 0.8,
+    "max_below_share": 0.1,
+    "edge_minutes": 5,
+    "quiet_minutes": 15,
+    "max_pool_divergence": 0.05,
+    "divergence_min_share": 0.05,
+    "min_traders_24h": 20,
+    "min_trades_24h": 50,
+    "max_team_share": 0.25
+  },
+  "team_wallets": [
+    "HiKRdChJxa3jvpXAnv3YYCp2hFRt2h9KPjeZGifXxy3Q",
+    "2BsfBDqoRsVB85rUDm7X1RVDSSqrfBDymdt1fQigbpXu",
+    "G9czK9Z4eiRN9GH1BECpqTHd34qqjzkLk7wTL6bKxgH3"
+  ],
+  "fallback_ts": 1797036780
+}

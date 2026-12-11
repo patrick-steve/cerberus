@@ -97,7 +97,7 @@ export async function fetchData(rule: Rule, T: number, now = Math.floor(Date.now
       d.errors.push(`pool ${pool.slice(0, 6)}: ${(e as Error).message}`);
     }
   }
-  if (isLive(rule, T, now)) {
+  if (isLive(rule, T, now) && T - rule.hold_hours * HOUR >= rule.start) { // no trade or funding pulls until the window can be over
     d.trades = {};
     for (const pool of rule.pools) {
       try {

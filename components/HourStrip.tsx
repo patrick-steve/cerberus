@@ -7,7 +7,7 @@ export function HourStrip({ mask, label }: { mask: string; label: string }) {
       <div className="strip" style={{ ["--n" as string]: mask.length }} role="img" aria-label={label}>
         {[...mask].map((c, i) => <i key={i} className={cls[c] ?? "hn"} />)}
       </div>
-      <div className="strip-axis" aria-hidden="true"><span>7 days before</span><span>check time</span></div>
+      <div className="strip-axis" aria-hidden="true"><span>{mask.length % 24 === 0 || mask.length > 160 ? `${Math.round(mask.length / 24)} day${Math.round(mask.length / 24) === 1 ? "" : "s"}` : `${mask.length} hours`} before</span><span>check time</span></div>
     </div>
   );
 }

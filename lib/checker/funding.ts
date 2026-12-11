@@ -11,9 +11,9 @@ export interface FundingConfig {
   topBuyers: number; // how many of the largest buyers to trace
   lookbackDays: number; // how far back to look for funding before the window ends
   maxHops: number; // 1 = direct funder; 2 = funder's funder
-  hubIncoming: number; // a wallet with at least this many incoming transfers in the lookback is a hub
+  hubSenders: number; // a wallet that received SOL from at least this many different wallets in the lookback is a hub
 }
-export const DEFAULT_FUNDING: FundingConfig = { topBuyers: 10, lookbackDays: 30, maxHops: 2, hubIncoming: 300 };
+export const DEFAULT_FUNDING: FundingConfig = { topBuyers: 10, lookbackDays: 30, maxHops: 2, hubSenders: 25 };
 
 export type TrailEnd = "team" | "hub" | "unlinked" | "no-funding-found";
 
@@ -23,8 +23,8 @@ export interface BuyerTrail {
   trades: number;
   end: TrailEnd;
   path: string[]; // buyer -> funder -> funder (addresses)
-  /** for a hub: incoming transfers seen in the lookback (300 = at least 300) */
-  hubIncoming?: number;
+  /** for a hub: distinct wallets seen sending it SOL in the lookback (a lower bound) */
+  hubSenders?: number;
   words: string;
 }
 
@@ -55,8 +55,9 @@ async function incomingSol(wallet: string, from: number, to: number, hubAt: numb
   const rows = (d?.data ?? []).map((x: any) => x.attributes);
   const funders = new Map<string, number>();
   for (const a of rows) if (a.token_address === SOL && a.from_address && a.from_address !== wallet) funders.set(a.from_address, (funders.get(a.from_address) ?? 0) + 1);
-  // A full page with more to come, or very many distinct senders, means an exchange or service.
-  const hub = (rows.length >= 300 && !!d?.meta?.next_cursor) || rows.length >= hubAt || funders.size >= 50;
+  // Many different wallets sending SOL in = deposits reaching an exchange or service.
+  // (A page holds 300 transfers, so on a busy wallet this is a lower bound.)
+  const hub = funders.size >= hubAt;
   const r = { funders, hub, rows: rows.length };
   cache.set(k, r);
   return r;
@@ -82,18 +83,26 @@ export async function traceFunding(trades: Trade[], teamWallets: string[], windo
       trails.push({ wallet, buyShare: share, trades: v.n, end: "team", path: [wallet], words: `${short(wallet)} is a team wallet.` });
       continue;
     }
-    // Breadth-first over funders, up to maxHops; stop a branch at a hub.
+    // A buyer that itself receives hundreds of transfers is a bot, exchange or service account:
+    // its money can't be traced to one source.
+    const own = await incomingSol(wallet, from, windowEnd, cfg.hubSenders);
+    if (own.hub) {
+      trails.push({ wallet, buyShare: share, trades: v.n, end: "hub", path: [wallet], hubSenders: own.funders.size, words: `${short(wallet)} itself received SOL from ${own.funders.size}+ different wallets in ${cfg.lookbackDays} days (an exchange or service account), so its money can't be traced to one source.` });
+      continue;
+    }
+    // Breadth-first over funders, up to maxHops; stop a branch at a hub; never revisit a wallet.
     let frontier: string[][] = [[wallet]];
     let found: BuyerTrail | null = null;
     let sawHub: string[] | null = null;
-    let hubRows = 0;
+    let hubN = 0;
     let sawAny = false;
     for (let hop = 1; hop <= cfg.maxHops && !found; hop++) {
       const next: string[][] = [];
       for (const path of frontier) {
-        const inc = await incomingSol(path[path.length - 1], from, windowEnd, cfg.hubIncoming);
-        if (inc.hub && path.length > 1) { if (!sawHub) { sawHub = path; hubRows = inc.rows; } continue; }
+        const inc = await incomingSol(path[path.length - 1], from, windowEnd, cfg.hubSenders);
+        if (inc.hub && path.length > 1) { if (!sawHub) { sawHub = path; hubN = inc.funders.size; } continue; }
         for (const f of inc.funders.keys()) {
+          if (path.includes(f)) continue;
           sawAny = true;
           const p = [...path, f];
           if (team.has(f)) { found = { wallet, buyShare: share, trades: v.n, end: "team", path: p, words: `${short(wallet)} was funded ${hop === 1 ? "directly" : "through " + short(p[1])} by team wallet ${short(f)}.` }; break; }
@@ -104,14 +113,14 @@ export async function traceFunding(trades: Trade[], teamWallets: string[], windo
       // the last hop's funders may themselves be hubs: check before giving up
       if (!found && hop === cfg.maxHops) {
         for (const p of next.slice(0, 5)) {
-          const inc = await incomingSol(p[p.length - 1], from, windowEnd, cfg.hubIncoming);
-          if (inc.hub) { if (!sawHub) { sawHub = p; hubRows = inc.rows; } break; }
+          const inc = await incomingSol(p[p.length - 1], from, windowEnd, cfg.hubSenders);
+          if (inc.hub) { if (!sawHub) { sawHub = p; hubN = inc.funders.size; } break; }
         }
       }
       frontier = next.slice(0, 5); // bound the walk: at most 5 funders per hop
     }
     if (found) trails.push(found);
-    else if (sawHub) trails.push({ wallet, buyShare: share, trades: v.n, end: "hub", path: sawHub, hubIncoming: hubRows, words: `${short(wallet)}'s money trail stops at ${short(sawHub[sawHub.length - 1])}, which received ${hubRows >= 300 ? "300+" : hubRows} transfers in ${cfg.lookbackDays} days (an exchange or service), so it can't be followed further.` });
+    else if (sawHub) trails.push({ wallet, buyShare: share, trades: v.n, end: "hub", path: sawHub, hubSenders: hubN, words: `${short(wallet)}'s money trail stops at ${short(sawHub[sawHub.length - 1])}, which received SOL from ${hubN}+ different wallets in ${cfg.lookbackDays} days (an exchange or service), so it can't be followed further.` });
     else if (sawAny) trails.push({ wallet, buyShare: share, trades: v.n, end: "unlinked", path: [wallet], words: `${short(wallet)} was funded by wallets with no link to the team within ${cfg.maxHops} hops and ${cfg.lookbackDays} days.` });
     else trails.push({ wallet, buyShare: share, trades: v.n, end: "no-funding-found", path: [wallet], words: `${short(wallet)} received no SOL in the last ${cfg.lookbackDays} days; its funding is older.` });
   }

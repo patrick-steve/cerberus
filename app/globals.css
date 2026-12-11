@@ -82,3 +82,10 @@ pre.rule { background: var(--paper); border: 1px solid var(--rule); border-radiu
   header.site { flex-direction: column; gap: 0.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.evidence { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.evidence details { margin-top: 0.75rem; }
+.evidence summary { cursor: pointer; font-weight: 600; }
+details.more { margin-top: 0.75rem; }
+details.more summary { cursor: pointer; font-weight: 600; }
+table.log td:first-child a { white-space: nowrap; }
