@@ -31,7 +31,17 @@ export const REASON_LABEL: Record<Reason, string> = {
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-const dur = (h: number) => (h >= 48 && h % 24 === 0 ? `${h / 24} days` : h === 1 ? "1 hour" : `${Math.round(h)} hours`);
+const dur = (h: number) => {
+  if (h >= 48 && h % 24 === 0) return `${h / 24} days`;
+  if (h >= 1.5) return `${Math.round(h)} hours`;
+  if (h >= 1) return "1 hour";
+  const m = Math.round(h * 60);
+  return m === 1 ? "1 minute" : `${m} minutes`;
+};
+const sinceStart = (e: Evidence) =>
+  e.sinceStartTradedMinutes > 0
+    ? ` In that time it was at or above the milestone in ${e.sinceStartAtOrAbove} of ${e.sinceStartTradedMinutes} traded minute${e.sinceStartTradedMinutes > 1 ? "s" : ""}.`
+    : "";
 
 /** One deterministic sentence for the public page. The agent may add context; this is the floor. */
 export function explain(reason: Reason, e: Evidence): string {
@@ -40,7 +50,7 @@ export function explain(reason: Reason, e: Evidence): string {
     case Reason.HELD:
       return `Held at or above the milestone in ${e.hoursAtOrAbove} of ${e.tradedHours} traded hours over ${window}, across ${e.poolsUsed} pool${e.poolsUsed > 1 ? "s" : ""}, and still above it at check time.`;
     case Reason.WINDOW_NOT_ELAPSED:
-      return `The ${window} window can't start before the lock did: ${dur(Math.floor(e.windowElapsedHours))} of ${window} have passed.`;
+      return `The ${window.replace(" days", "-day").replace(" hours", "-hour")} hold window can't start before the lock did: only ${dur(e.windowElapsedHours)} of ${window} had passed.` + sinceStart(e);
     case Reason.NOT_HELD:
       return e.hoursAtOrAbove === 0
         ? `Not held: at or above the milestone in 0 of ${e.tradedHours} traded hours over ${window}` +
@@ -49,7 +59,7 @@ export function explain(reason: Reason, e: Evidence): string {
     case Reason.BELOW_NOW:
       return `Held over the window, but below the milestone across pools in the last minutes. Checked again later.`;
     case Reason.TOO_THIN:
-      return `Too little trading to judge: trades in ${e.tradedHours} of ${e.windowHours} hours.`;
+      return `Too little trading to judge: trades in ${e.tradedHours} of ${e.fullHours} hours.`;
     case Reason.QUIET_NOW:
       return `No trades on any counted pool in the last minutes, so the current level can't be confirmed.`;
     case Reason.POOLS_DISAGREE:

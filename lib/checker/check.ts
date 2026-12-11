@@ -24,7 +24,10 @@ export interface CheckData {
 }
 
 export interface Evidence {
+  /** the rule's hold window, in hours */
   windowHours: number;
+  /** full clock hours inside the window (one fewer when the check isn't on the hour) */
+  fullHours: number;
   tradedHours: number;
   hoursAtOrAbove: number;
   /** consecutive hours (ending at T) whose traded hours were all at or above the milestone */
@@ -36,6 +39,9 @@ export interface Evidence {
   minutesChecked: number;
   tradedMinutes: number;
   minutesAtOrAbove: number;
+  /** traded minutes since the rule's start (within the minute data), and how many were at or above */
+  sinceStartTradedMinutes: number;
+  sinceStartAtOrAbove: number;
   poolsUsed: number;
   maxPoolDivergence: number | null;
   traders24h: number | null;
@@ -107,8 +113,8 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
   const s = rule.screens;
   const windowStart = T - rule.hold_hours * HOUR;
   const ev: Evidence = {
-    windowHours: rule.hold_hours, tradedHours: 0, hoursAtOrAbove: 0, streakHours: 0, windowRatio: null, edgeRatio: null,
-    minutesChecked: 0, tradedMinutes: 0, minutesAtOrAbove: 0, poolsUsed: rule.pools.length, maxPoolDivergence: null,
+    windowHours: rule.hold_hours, fullHours: 0, tradedHours: 0, hoursAtOrAbove: 0, streakHours: 0, windowRatio: null, edgeRatio: null,
+    minutesChecked: 0, tradedMinutes: 0, minutesAtOrAbove: 0, sinceStartTradedMinutes: 0, sinceStartAtOrAbove: 0, poolsUsed: rule.pools.length, maxPoolDivergence: null,
     traders24h: null, trades24h: null, teamBuyShare: null,
     windowElapsedHours: Math.max(0, Math.min(rule.hold_hours, (T - rule.start) / HOUR)), notes: [],
   };
@@ -136,15 +142,23 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
   ev.minutesChecked = Math.max(0, Math.round((T - firstMinute) / 60));
   ev.tradedMinutes = minuteAgg.size;
   ev.minutesAtOrAbove = [...minuteAgg.values()].filter((a) => a.num / a.den >= target).length;
+  const since = [...minuteAgg.entries()].filter(([t]) => t >= rule.start);
+  ev.sinceStartTradedMinutes = since.length;
+  ev.sinceStartAtOrAbove = since.filter(([, a]) => a.num / a.den >= target).length;
 
-  // --- hourly view over the hold window
+  // --- hourly view over the hold window: the full clock hours inside [windowStart, T).
+  // (Candles start on the hour; the minute edge test covers the part-hour at the end.)
+  const hStart = Math.ceil(windowStart / HOUR) * HOUR;
+  const hEnd = Math.floor(T / HOUR) * HOUR;
+  const fullHours = Math.max(0, (hEnd - hStart) / HOUR);
   const hours: { start: number; v: number | null }[] = [];
-  for (let h = windowStart; h < T; h += HOUR) {
+  for (let h = hStart; h < hEnd; h += HOUR) {
     const w = vwap(data.hourly, h, h + HOUR, HOUR);
     hours.push({ start: h, v: w ? w.v : null });
   }
   const traded = hours.filter((h) => h.v !== null);
   ev.tradedHours = traded.length;
+  ev.fullHours = fullHours;
   ev.hoursAtOrAbove = traded.filter((h) => (h.v as number) >= target).length;
   let streak = 0;
   for (let i = hours.length - 1; i >= 0; i--) {
@@ -153,7 +167,7 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
     streak++;
   }
   ev.streakHours = streak;
-  const whole = vwap(data.hourly, windowStart, T, HOUR);
+  const whole = vwap(data.hourly, hStart, hEnd, HOUR);
   ev.windowRatio = whole ? whole.v / target : null;
 
   const edge = vwap(data.minutes, T - s.edge_minutes * 60, T, 60);
@@ -163,7 +177,7 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
   if (whole && rule.pools.length > 1) {
     let maxDev = 0;
     for (const p of rule.pools) {
-      const w = vwap({ [p]: data.hourly[p] }, windowStart, T, HOUR);
+      const w = vwap({ [p]: data.hourly[p] }, hStart, hEnd, HOUR);
       if (w && w.vol >= s.divergence_min_share * whole.vol) maxDev = Math.max(maxDev, Math.abs(w.v / whole.v - 1));
     }
     ev.maxPoolDivergence = maxDev;
@@ -184,11 +198,14 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
 
   // --- decision, in a fixed order
   if (T - rule.hold_hours * HOUR < rule.start) return out(Outcome.NOT_YET, Reason.WINDOW_NOT_ELAPSED);
-  if (ev.tradedHours < s.min_hour_coverage * rule.hold_hours) return out(Outcome.NOT_YET, Reason.TOO_THIN);
-  const quiet = vwap(data.minutes, T - s.quiet_minutes * 60, T, 60);
-  if (!quiet || !edge) return out(Outcome.NOT_YET, Reason.QUIET_NOW);
+  if (ev.tradedHours === 0) return out(Outcome.NOT_YET, Reason.TOO_THIN);
+  // "Not held" is decided before coverage: a token that was below the milestone in its traded
+  // hours did not hold, however thin it was.
   const belowShare = 1 - ev.hoursAtOrAbove / ev.tradedHours;
   if (belowShare > s.max_below_share || (ev.windowRatio ?? 0) < 1) return out(Outcome.NOT_YET, Reason.NOT_HELD);
+  if (ev.tradedHours < s.min_hour_coverage * fullHours) return out(Outcome.NOT_YET, Reason.TOO_THIN);
+  const quiet = vwap(data.minutes, T - s.quiet_minutes * 60, T, 60);
+  if (!quiet || !edge) return out(Outcome.NOT_YET, Reason.QUIET_NOW);
   if ((ev.edgeRatio ?? 0) < 1) return out(Outcome.NOT_YET, Reason.BELOW_NOW);
   if (ev.maxPoolDivergence !== null && ev.maxPoolDivergence > s.max_pool_divergence) return out(Outcome.NOT_YET, Reason.POOLS_DISAGREE);
   if (live) {
@@ -203,4 +220,11 @@ export async function check(rule: Rule, tranche: number, T: number, now = Math.f
   const live = isLive(rule, T, now);
   const data = await fetchData(rule, T, now);
   return decide(rule, tranche, data, T, live);
+}
+
+/** Evidence safe to publish: counts, durations and shares only. Ratios to the milestone are
+ *  dropped, since with a public target (e.g. a Streamflow lock's) they would reveal a value. */
+export function publicEvidence(e: Evidence) {
+  const { windowRatio: _w, edgeRatio: _e, ...rest } = e;
+  return rest;
 }

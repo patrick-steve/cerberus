@@ -1,0 +1,44 @@
+{
+  "name": "zesty",
+  "token": "zesty",
+  "mint": "EDkDcWMPCgP4CAT8JQjd2oeF4TN9akBU21xA8q29pump",
+  "pools": [
+    "FnudgWBJCZLXwZmWS5wqfia7vn7rfApwBehAHTyxeuEw",
+    "2Ek791RytKuvzhkABLNq3BktB8A2xcUxjknwsikuRDDz"
+  ],
+  "replayedAt": "2025-07-09T00:23:42.000Z",
+  "lockCreated": "2025-06-07T00:56:42.000Z",
+  "streamflow": "Opened: a 2-lamport dust buy printed 37x the real price; 20M tokens unlocked 90 s later.",
+  "ours": {
+    "outcome": "NOT_YET",
+    "reason": "Did not hold",
+    "explanation": "Not held: at or above the milestone in 0 of 166 traded hours over 7 days."
+  },
+  "evidence": {
+    "windowHours": 168,
+    "fullHours": 167,
+    "tradedHours": 166,
+    "hoursAtOrAbove": 0,
+    "streakHours": 0,
+    "minutesChecked": 993,
+    "tradedMinutes": 212,
+    "minutesAtOrAbove": 0,
+    "sinceStartTradedMinutes": 212,
+    "sinceStartAtOrAbove": 0,
+    "poolsUsed": 2,
+    "maxPoolDivergence": 0,
+    "traders24h": null,
+    "trades24h": null,
+    "teamBuyShare": null,
+    "windowElapsedHours": 168,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ]
+  },
+  "txs": {
+    "dust_buy": "5fhrGETjHsz6CnGWYXuqnd9tiijCRKingNVgr7GNoCHPTGYz2iSic3PTqGZGR25U8yTJBpCpfS3dRpmmhp3syB8m",
+    "trigger": "X8LLUvcRDPKWN5mRupW4Th82ibdhQv7mdkWSjTFoJRfdTPdy1gx3N8UUSuXpqCc7CFkZCd191v1agEjEjgsxdNc",
+    "withdrawal": "3GhDLC3rheD1E2RwAQXrANVrDV6Z2rUhgJELzpFy6cm9vjNgBFjsNDogqhkKV6HibySutiCka5UvbPe5JkHG3559"
+  },
+  "label": "Replayed on CoinGecko's minute and hourly data for zesty, 2025-07-09"
+}

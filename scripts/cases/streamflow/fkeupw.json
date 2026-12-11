@@ -1,0 +1,5 @@
+{"name":"fkeupw","token":"FkeuPW","mint":"FkeuPW3QTtYh18wxzVqFrmjGTxN9TdGZryKEtQrpump",
+ "pools":["47wDxZdL2x6DWMr4SSswPGGrtXrjnxGjEzFPNUGPUmga","4EcJcFBhgeg74MZ8z2UyzzkeZtBXUHARVCLimmqDufVw"],
+ "lockCreated":1782931526,"trigger":1782931646,"target":0.00006,
+ "streamflow":"Opened 2 minutes after the lock was created; the owner sold all 784M tokens 7 s after withdrawing; -97% within the hour.",
+ "txs":{"withdrawal":"YTzWxhEAe3PC9Z2qCYomUUBt2QVhJdKZXpga3994hmz2Qg1C6hPKgUkCCg9AgfVSWPXZAzDzcokNhsufCfYHrhj"}}

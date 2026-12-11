@@ -1,0 +1,75 @@
+{
+  "program": "AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNNGXp9fLiiVE",
+  "at": "2026-12-11T23:17:43.734Z",
+  "allPass": true,
+  "note": "Verdicts signed by the pinned checker key with chosen outcomes: tests the program's rules, not market judgement.",
+  "results": [
+    {
+      "name": "create_lock with 4 tranches and a fallback date",
+      "want": "accept",
+      "pass": true,
+      "ok": true,
+      "code": null,
+      "why": "Program log: LOCKED 10000000 base units in 4 tranches; fallback 1828567012",
+      "tx": "https://explorer.solana.com/tx/5X35AELesdXLvhzgLmeDSNwJVywKeMDoJM8CpetRoBHSBK9UdrjPudkBf8zXucLt75AyJbNLT4AjLbuoB75bz9St?cluster=devnet"
+    },
+    {
+      "name": "fallback before the date",
+      "want": "reject",
+      "pass": true,
+      "ok": false,
+      "code": 28,
+      "why": "Program log: REJECT 28: fallback date has not arrived",
+      "tx": "https://explorer.solana.com/tx/4w6MgW16fyHdm6Hnt1C63ZfKv4Qu1Cp2htvXu6cTSf4pAr8J4FjqDJAR59s18gtpDkU626ZebbCR92Rb5NzV7rev?cluster=devnet"
+    },
+    {
+      "name": "create_lock with a fallback date 25 s away",
+      "want": "accept",
+      "pass": true,
+      "ok": true,
+      "code": null,
+      "why": "Program log: LOCKED 10000000 base units in 4 tranches; fallback 1797031044",
+      "tx": "https://explorer.solana.com/tx/3r3KpvbZLHDg1zSESr7KxWZBiHaVwtz7TDmk6bYyd589vLNce5UnnF2BvAH3Mi9uM7dz9587ivYFGCYiJJhWbnuJ?cluster=devnet"
+    },
+    {
+      "name": "close while tranches are still locked",
+      "want": "reject",
+      "pass": true,
+      "ok": false,
+      "code": 29,
+      "why": "Program log: REJECT 29: lock still holds unreleased tranches",
+      "tx": "https://explorer.solana.com/tx/5PoK1FrmiS8LJ9JCjsN3Hi8e45ihdPtFt2oHffsHWUUjcT4FSDwjpvb4C39GBfS5BspyvtF6ZnoTSRmyWGnN1hfa?cluster=devnet"
+    },
+    {
+      "name": "anyone releases everything after the fallback date",
+      "want": "accept",
+      "pass": true,
+      "ok": true,
+      "code": null,
+      "why": "Program log: FALLBACK released 10000000 base units",
+      "tx": "https://explorer.solana.com/tx/41SzR9nLQaPVkxfpWQUXmHhjdfz5cem6jSu747pjrWwQ36g5491gmdNiCwf3DRLctQZhpTTR39bEfJwZvCaBv2ma?cluster=devnet"
+    },
+    {
+      "name": "fallback released the whole remainder",
+      "pass": true
+    },
+    {
+      "name": "EARNED after the fallback released everything",
+      "want": "reject",
+      "pass": true,
+      "ok": false,
+      "code": 25,
+      "why": "Program log: REJECT 25: tranche already released",
+      "tx": "https://explorer.solana.com/tx/6aDTn7HpzYHppx2Pae6RSWVVhQ1ybobh9kzTG5nB89VdAyEpYbCrHuor3wytMoofszo69VxwtBU2QS4wUo2jQCs?cluster=devnet"
+    },
+    {
+      "name": "owner closes the emptied lock",
+      "want": "accept",
+      "pass": true,
+      "ok": true,
+      "code": null,
+      "why": "Program log: lock closed",
+      "tx": "https://explorer.solana.com/tx/3sVfBsfnE1LTxQcBFU97rSw5edzNW4movrigB5WZXVK37xCUeFwGo7CakqyT4MLu4khLTSmfDUYxDLZw1FXUdu1k?cluster=devnet"
+    }
+  ]
+}

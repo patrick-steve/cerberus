@@ -1,0 +1,43 @@
+{
+  "name": "0x",
+  "token": "0x",
+  "mint": "CMx1EUTXhnUKYF5xYMCSkDmJfvRSD7a4iwayW1DVpump",
+  "pools": [
+    "3fGANHkT84ZLgg449h1BguQtDdp1NMBXCb1oohAp32Ui",
+    "4NYfVt2oXNnRs9ULQuP6UtW6Kt9yEe6kDHCLMbY2YXGJ"
+  ],
+  "replayedAt": "2026-08-28T10:45:09.000Z",
+  "lockCreated": "2026-08-27T22:25:09.000Z",
+  "streamflow": "Opened: dust buys every 6-9 s for 5 minutes; the 5-minute cross-pool value was 56% of the target; the price was about 1/10 of the target within a day.",
+  "ours": {
+    "outcome": "NOT_YET",
+    "reason": "Window not over yet",
+    "explanation": "The 7-day hold window can't start before the lock did: only 12 hours of 7 days had passed. In that time it was at or above the milestone in 0 of 90 traded minutes."
+  },
+  "evidence": {
+    "windowHours": 168,
+    "fullHours": 167,
+    "tradedHours": 92,
+    "hoursAtOrAbove": 0,
+    "streakHours": 0,
+    "minutesChecked": 999,
+    "tradedMinutes": 106,
+    "minutesAtOrAbove": 0,
+    "sinceStartTradedMinutes": 90,
+    "sinceStartAtOrAbove": 0,
+    "poolsUsed": 2,
+    "maxPoolDivergence": 0,
+    "traders24h": null,
+    "trades24h": null,
+    "teamBuyShare": null,
+    "windowElapsedHours": 12.333333333333334,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ]
+  },
+  "txs": {
+    "trigger": "3ZHW3fuu4H5bHLYrHJEivpWh1Sot6W4ikJL7butvk9redAK68g37tyQcE1F2ygyMab8LqjjPZF7S5kJaL2EWWq1H",
+    "withdrawal": "3WsGdcmHNqLf615s9HCbYD8xHu4HoZCaw7YiBcurbmjJnLeshjWcKLcAxizbTLVLuNkcvwLpp8guqsyMcGg592tp"
+  },
+  "label": "Replayed on CoinGecko's minute and hourly data for 0x, 2026-08-28"
+}

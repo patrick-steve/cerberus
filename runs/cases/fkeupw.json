@@ -1,0 +1,42 @@
+{
+  "name": "fkeupw",
+  "token": "FkeuPW",
+  "mint": "FkeuPW3QTtYh18wxzVqFrmjGTxN9TdGZryKEtQrpump",
+  "pools": [
+    "47wDxZdL2x6DWMr4SSswPGGrtXrjnxGjEzFPNUGPUmga",
+    "4EcJcFBhgeg74MZ8z2UyzzkeZtBXUHARVCLimmqDufVw"
+  ],
+  "replayedAt": "2026-07-01T18:47:26.000Z",
+  "lockCreated": "2026-07-01T18:45:26.000Z",
+  "streamflow": "Opened 2 minutes after the lock was created; the owner sold all 784M tokens 7 s after withdrawing; -97% within the hour.",
+  "ours": {
+    "outcome": "NOT_YET",
+    "reason": "Window not over yet",
+    "explanation": "The 7-day hold window can't start before the lock did: only 2 minutes of 7 days had passed. In that time it was at or above the milestone in 1 of 1 traded minute."
+  },
+  "evidence": {
+    "windowHours": 168,
+    "fullHours": 167,
+    "tradedHours": 0,
+    "hoursAtOrAbove": 0,
+    "streakHours": 167,
+    "minutesChecked": 4,
+    "tradedMinutes": 4,
+    "minutesAtOrAbove": 1,
+    "sinceStartTradedMinutes": 1,
+    "sinceStartAtOrAbove": 1,
+    "poolsUsed": 2,
+    "maxPoolDivergence": null,
+    "traders24h": null,
+    "trades24h": null,
+    "teamBuyShare": null,
+    "windowElapsedHours": 0.03333333333333333,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ]
+  },
+  "txs": {
+    "withdrawal": "YTzWxhEAe3PC9Z2qCYomUUBt2QVhJdKZXpga3994hmz2Qg1C6hPKgUkCCg9AgfVSWPXZAzDzcokNhsufCfYHrhj"
+  },
+  "label": "Replayed on CoinGecko's minute and hourly data for FkeuPW, 2026-07-01"
+}

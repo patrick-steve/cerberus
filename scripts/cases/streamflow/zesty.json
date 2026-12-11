@@ -1,0 +1,5 @@
+{"name":"zesty","token":"zesty","mint":"EDkDcWMPCgP4CAT8JQjd2oeF4TN9akBU21xA8q29pump",
+ "pools":["FnudgWBJCZLXwZmWS5wqfia7vn7rfApwBehAHTyxeuEw","2Ek791RytKuvzhkABLNq3BktB8A2xcUxjknwsikuRDDz"],
+ "lockCreated":1749257802,"trigger":1752020622,"target":0.001,
+ "streamflow":"Opened: a 2-lamport dust buy printed 37x the real price; 20M tokens unlocked 90 s later.",
+ "txs":{"dust_buy":"5fhrGETjHsz6CnGWYXuqnd9tiijCRKingNVgr7GNoCHPTGYz2iSic3PTqGZGR25U8yTJBpCpfS3dRpmmhp3syB8m","trigger":"X8LLUvcRDPKWN5mRupW4Th82ibdhQv7mdkWSjTFoJRfdTPdy1gx3N8UUSuXpqCc7CFkZCd191v1agEjEjgsxdNc","withdrawal":"3GhDLC3rheD1E2RwAQXrANVrDV6Z2rUhgJELzpFy6cm9vjNgBFjsNDogqhkKV6HibySutiCka5UvbPe5JkHG3559"}}
