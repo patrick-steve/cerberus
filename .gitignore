@@ -20,3 +20,4 @@ dist/
 # private session memory
 .memsearch/
 *.tsbuildinfo
+runs/watcher.log
