@@ -7,7 +7,7 @@ import path from "node:path";
 import { loadEnv } from "../env";
 
 const BASE = "https://pro-api.coingecko.com/api/v3";
-const CACHE_DIR = path.resolve(process.cwd(), ".cache", "cg");
+const CACHE_DIR = process.env.CG_CACHE_DIR ?? (process.env.VERCEL ? "/tmp/cg" : path.resolve(/*turbopackIgnore: true*/ process.cwd(), ".cache", "cg"));
 export const stats = { net: 0, cached: 0, errors: 0 };
 let last = 0;
 

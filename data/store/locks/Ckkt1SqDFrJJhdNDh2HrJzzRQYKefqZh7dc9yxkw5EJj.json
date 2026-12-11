@@ -1,0 +1,16 @@
+{
+  "lock": "Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj",
+  "title": "USELESS replay lock",
+  "token": "USELESS",
+  "mode": "replay",
+  "standIn": true,
+  "label": "Hypothetical [NAME] rule on USELESS, replayed on CoinGecko data for 4 to 11 Sep 2026. The devnet token stands in for USELESS: no USELESS tokens moved.",
+  "milestoneWords": [
+    "2× its mid-August average",
+    "4× its mid-August average",
+    "8× its mid-August average",
+    "16× its mid-August average"
+  ],
+  "createTx": "https://explorer.solana.com/tx/2k7DyvX8H7PUBFyKTcTLV3YErDq2ZSmvUwezc3HiofjmJmXjNXs4V1f9B5UBNDEaRB7SHnKpZy544Ta6HDizB26A?cluster=devnet",
+  "ruleHash": "ae7e8aec39ab852dbac6a61238d0395c11fce9dcddcb46eeb38c9f7ec839300b"
+}

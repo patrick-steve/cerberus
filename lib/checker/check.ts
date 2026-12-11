@@ -33,6 +33,9 @@ export interface Evidence {
   fullHours: number;
   tradedHours: number;
   hoursAtOrAbove: number;
+  /** one character per full hour of the window, oldest first: "1" at or above the milestone,
+   *  "0" below, "-" no trades, "." before the lock existed. Drives the hour strip; carries no price. */
+  hourMask: string;
   /** consecutive hours (ending at T) whose traded hours were all at or above the milestone */
   streakHours: number;
   /** cross-pool value over the whole window divided by the milestone (1.00 = exactly at it) */
@@ -129,7 +132,7 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
   const s = rule.screens;
   const windowStart = T - rule.hold_hours * HOUR;
   const ev: Evidence = {
-    windowHours: rule.hold_hours, fullHours: 0, tradedHours: 0, hoursAtOrAbove: 0, streakHours: 0, windowRatio: null, edgeRatio: null,
+    windowHours: rule.hold_hours, fullHours: 0, tradedHours: 0, hoursAtOrAbove: 0, hourMask: "", streakHours: 0, windowRatio: null, edgeRatio: null,
     minutesChecked: 0, tradedMinutes: 0, minutesAtOrAbove: 0, sinceStartTradedMinutes: 0, sinceStartAtOrAbove: 0, poolsUsed: rule.pools.length, maxPoolDivergence: null,
     traders24h: null, trades24h: null, tradeCoverageHours: null, teamBuyShare: null, funding: null,
     windowElapsedHours: Math.max(0, Math.min(rule.hold_hours, (T - rule.start) / HOUR)), notes: [],
@@ -175,6 +178,7 @@ export function decide(rule: Rule, tranche: number, data: CheckData, T: number, 
   const traded = hours.filter((h) => h.v !== null);
   ev.tradedHours = traded.length;
   ev.fullHours = fullHours;
+  ev.hourMask = hours.map((h) => (h.start + HOUR <= rule.start ? "." : h.v === null ? "-" : h.v >= target ? "1" : "0")).join("");
   ev.hoursAtOrAbove = traded.filter((h) => (h.v as number) >= target).length;
   let streak = 0;
   for (let i = hours.length - 1; i >= 0; i--) {

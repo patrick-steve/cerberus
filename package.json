@@ -5,14 +5,22 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "e2e": "tsx scripts/e2e.ts",
-    "matrix": "tsx scripts/matrix.ts"
+    "matrix": "tsx scripts/matrix.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
   },
   "dependencies": {
     "@solana/spl-token": "^0.4.15",
-    "@solana/web3.js": "^1.99.0"
+    "@solana/web3.js": "^1.99.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }

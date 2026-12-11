@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { PublicKey } from "@solana/web3.js";
+import { lookup, LookupResult } from "@/lib/lookup/streamflow";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Check a token's locks" };
+
+const STATUS: Record<string, string> = {
+  waiting: "Waiting on a price",
+  "opened-on-price": "Opened on a price reading",
+  "opened-on-time": "Opened by time",
+  canceled: "Canceled",
+  "closed-below-floor": "Closed below its floor",
+};
+
+export default async function Check({ searchParams }: { searchParams: Promise<{ mint?: string }> }) {
+  const { mint } = await searchParams;
+  let result: LookupResult | null = null;
+  let error: string | null = null;
+  if (mint) {
+    try {
+      new PublicKey(mint.trim());
+      result = await lookup(mint.trim());
+    } catch (e) {
+      error = /Invalid public key|Non-base58/i.test(String(e))
+        ? "That isn't a Solana token address. Paste the token's mint address."
+        : "Solana mainnet didn't answer. Try again in a minute.";
+    }
+  }
+  return (
+    <>
+      <h1>Check a token&rsquo;s locks</h1>
+      <p className="lede">Paste a Solana token address to see what opens its Streamflow price locks, in plain words. Nothing moves; this only reads the chain.</p>
+      <form className="inline" action="/check">
+        <label htmlFor="mint" className="muted small" style={{ width: "100%" }}>Token mint address</label>
+        <input id="mint" name="mint" type="text" defaultValue={mint ?? ""} placeholder="e.g. Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" autoComplete="off" spellCheck={false} />
+        <button className="button" type="submit">Check locks</button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {result && (
+        <section aria-live="polite">
+          <h2>{result.summary}</h2>
+          {result.locks.map((l) => (
+            <div className="panel" key={l.contract.address}>
+              <p className="muted small">{STATUS[l.status] ?? l.status}</p>
+              <h3>{l.headline}</h3>
+              <ul>{l.details.map((d) => <li key={d}>{d}</li>)}</ul>
+              <a className="small" href={l.explorer}>The lock contract on Solscan</a>
+            </div>
+          ))}
+          {result.locks.some((l) => l.status === "waiting") && (
+            <div className="actions"><Link className="button" href={`/create?mint=${result.mint}`}>Move this to an earned lock</Link></div>
+          )}
+          <p className="muted small">Read from Streamflow&rsquo;s contracts on Solana mainnet. Targets are shown as multiples of the price when each lock was made, never as prices.</p>
+        </section>
+      )}
+    </>
+  );
+}

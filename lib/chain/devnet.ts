@@ -13,7 +13,7 @@ export const explorerAddr = (a: PublicKey | string) => `https://explorer.solana.
 
 export function loadKeypair(file = process.env.PAYER_FILE ?? "secrets/payer.local.json"): Keypair {
   if (process.env.PAYER_SECRET_JSON) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(process.env.PAYER_SECRET_JSON)));
-  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path.resolve(process.cwd(), file), "utf8"))));
+  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path.resolve(/*turbopackIgnore: true*/ process.cwd(), file), "utf8"))));
 }
 
 export interface SendResult {

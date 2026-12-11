@@ -1,0 +1,126 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { createHash } from "node:crypto";
+import { COPY } from "@/lib/copy";
+import { readLock } from "@/lib/chain/read";
+import { Outcome } from "@/lib/chain/program";
+import { storeGet, keys } from "@/lib/store";
+import { canonicalRule, Rule } from "@/lib/checker/rule";
+import { REASON_LABEL, Reason, explain } from "@/lib/checker/reasons";
+import { check } from "@/lib/checker/check";
+import { HourStrip, StripLegend } from "@/components/HourStrip";
+import { fmtDate } from "@/lib/cases";
+
+export const dynamic = "force-dynamic";
+const ex = (k: "tx" | "address", v: string) => `https://explorer.solana.com/${k}/${v}?cluster=devnet`;
+const when = (ts: number) => `${fmtDate(new Date(ts * 1000).toISOString())}, ${new Date(ts * 1000).toISOString().slice(11, 16)} UTC`;
+const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
+export default async function LockPage({ params, searchParams }: { params: Promise<{ address: string }>; searchParams: Promise<{ rerun?: string }> }) {
+  const { address } = await params;
+  const { rerun } = await searchParams;
+  let v;
+  try { v = await readLock(address); } catch { v = null; }
+  if (!v) notFound();
+  const { lock, config } = v;
+  const meta = storeGet(keys.lockMeta(address));
+  const hashHex = lock.ruleHash.toString("hex");
+  const rule = storeGet<Rule>(keys.rule(hashHex));
+  const ruleOk = !!rule && createHash("sha256").update(canonicalRule(rule)).digest("hex") === hashHex;
+  const dec = v.decimals ?? 0;
+  const amt = (x: bigint) => (Number(x) / 10 ** dec).toLocaleString("en-US");
+  const earned = lock.tranches.filter((_, i) => lock.releasedMask & (1 << i)).length;
+  const now = Math.floor(Date.now() / 1000);
+  const words = (i: number) => meta?.milestoneWords?.[i] ?? (rule ? ("x" in rule.milestones[i] ? `${(rule.milestones[i] as any).x}× the baseline` : "the lock's own target") : `milestone ${i + 1}`);
+
+  let rerunResult: { outcome: string; explanation: string; matches: boolean; mask?: string } | null = null;
+  if (rerun !== undefined && rule) {
+    const rec = v.verdicts.find((r) => r.seq === Number(rerun));
+    if (rec) {
+      const r = await check(rule, rec.tranche, rec.windowEnd);
+      rerunResult = { outcome: COPY.outcome[r.outcome], explanation: explain(r.reason, r.evidence), matches: r.outcome === rec.outcome && r.reason === rec.reason, mask: r.evidence.hourMask };
+    }
+  }
+
+  return (
+    <>
+      <p className="muted"><Link href="/">Home</Link></p>
+      <h1>{meta?.title ?? `Lock ${short(address)}`}</h1>
+      <p className="lede">{earned} of {lock.tranches.length} milestones earned. Anything not earned is released to the recipient on {when(lock.fallbackTs)}.</p>
+      {meta?.label && <p className="muted small">{meta.label}</p>}
+      <p className="small">
+        <img src={`/badge/${address}`} alt={`${earned} of ${lock.tranches.length} milestones earned`} height={20} />{" "}
+        <span className="muted">Badge for this lock: /badge/{short(address)}</span>
+      </p>
+
+      <h2>Milestones</h2>
+      <table className="log">
+        <thead><tr><th>Milestone</th><th>Slice</th><th>Status</th></tr></thead>
+        <tbody>
+          {lock.tranches.map((t, i) => {
+            const rel = lock.releasedMask & (1 << i);
+            const last = [...v.verdicts].reverse().find((r) => r.tranche === i);
+            return (
+              <tr key={i}>
+                <td>{i + 1}. {words(i)}</td>
+                <td>{amt(t)} tokens{meta?.standIn ? ` (${COPY.standInLabel})` : ""}</td>
+                <td>{rel ? (lock.fallbackDone && !(last?.outcome === Outcome.EARNED) ? "Released by date" : `Earned ${last ? when(last.recordedTs) : ""}`) : last ? `Not yet: ${REASON_LABEL[last.reason as Reason]}` : "Not checked yet"}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <h2 style={{ marginTop: "2rem" }}>Verdicts</h2>
+      {v.verdicts.length === 0 && <p className="muted">No verdicts yet. The checker writes one here each time it judges a milestone, including &ldquo;not yet&rdquo;.</p>}
+      {v.verdicts.map((r) => {
+        const ev = storeGet(keys.verdict(address, r.seq));
+        return (
+          <div className="panel" key={r.seq}>
+            <p className="muted small">Milestone {r.tranche + 1} · recorded {when(r.recordedTs)} · judged the window ending {when(r.windowEnd)}</p>
+            <div className={`verdict ${Outcome[r.outcome].toLowerCase()}`}>{COPY.outcome[r.outcome]}</div>
+            <p><strong>{REASON_LABEL[r.reason as Reason]}.</strong> {ev?.explanation ?? ""}</p>
+            {ev?.evidence?.hourMask && <><HourStrip mask={ev.evidence.hourMask} label={ev.explanation} /><StripLegend /></>}
+            {ev?.source === "replay" && <p className="muted small">{COPY.replayCardLabel}</p>}
+            <p className="small">
+              {ev?.tx && <><a href={ev.tx}>The verdict transaction</a> ({COPY.noPriceLabel}) · </>}
+              <a href={ex("address", r.address)}>The onchain record</a> · <Link href={`/lock/${address}?rerun=${r.seq}#rerun`}>Re-run this check</Link>
+            </p>
+          </div>
+        );
+      })}
+      {rerunResult && (
+        <div className="panel" id="rerun">
+          <h3>Re-run: {rerunResult.outcome}</h3>
+          <p>{rerunResult.explanation}</p>
+          {rerunResult.mask && <HourStrip mask={rerunResult.mask} label={rerunResult.explanation} />}
+          <p><span className={`tag ${rerunResult.matches ? "ok" : ""}`}>{rerunResult.matches ? "Matches the recorded verdict" : "Differs from the recorded verdict"}</span></p>
+          <p className="muted small">{COPY.rerunLabel}</p>
+        </div>
+      )}
+
+      <h2 style={{ marginTop: "2rem" }}>Who signs?</h2>
+      <div className="panel">
+        <dl className="facts">
+          <dt>Checker key</dt><dd><a href={ex("address", config.checker.toBase58())}>{config.checker.toBase58()}</a></dd>
+          <dt>Changing the checker</dt><dd>{config.pendingChecker ? `A change is pending; it can apply after ${when(config.pendingAfter)}.` : "No change pending. Any change waits 48 hours, in public, before it applies."}</dd>
+          <dt>Releases paused</dt><dd>{config.paused ? "Yes (the date below still applies)" : "No"}</dd>
+          <dt>Release date</dt><dd>{when(lock.fallbackTs)}. After it, anyone can release everything still locked to the recipient; no checker signature is needed.{now >= lock.fallbackTs && !lock.fallbackDone ? " The date has passed." : ""}</dd>
+          <dt>Recipient</dt><dd><a href={ex("address", lock.recipient.toBase58())}>{lock.recipient.toBase58()}</a>{lock.recipient.equals(lock.owner) ? " (the team itself)" : ""}</dd>
+          <dt>Program</dt><dd>{v.upgradeAuthority ? `${COPY.upgradeableLabel}: upgrade key ${short(v.upgradeAuthority)}` : "Immutable: no one can change the program"}</dd>
+          <dt>Still locked</dt><dd>{Number(v.vaultBalance ?? 0).toLocaleString("en-US")} tokens{meta?.standIn ? ` (${COPY.standInLabel})` : ""}</dd>
+        </dl>
+      </div>
+
+      <h2 style={{ marginTop: "2rem" }}>The rule</h2>
+      {rule ? (
+        <>
+          <p><span className={`tag ${ruleOk ? "ok" : ""}`}>{ruleOk ? "Fingerprint matches the one written into the lock" : "Fingerprint does NOT match the lock"}</span></p>
+          <p className="muted small">Fingerprint (sha256 of this exact text): {hashHex}. Anyone with a CoinGecko key can re-run the checker on this rule.</p>
+          <pre className="rule">{JSON.stringify(rule, null, 2)}</pre>
+        </>
+      ) : <p className="muted">This lock&rsquo;s rule hasn&rsquo;t been published here. Its fingerprint is {hashHex}.</p>}
+      <p className="muted small"><a href={ex("address", address)}>This lock on Solana Explorer</a> · {COPY.attribution}</p>
+    </>
+  );
+}

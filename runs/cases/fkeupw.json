@@ -19,6 +19,7 @@
     "fullHours": 167,
     "tradedHours": 0,
     "hoursAtOrAbove": 0,
+    "hourMask": ".......................................................................................................................................................................",
     "streakHours": 167,
     "minutesChecked": 4,
     "tradedMinutes": 4,
@@ -29,7 +30,9 @@
     "maxPoolDivergence": null,
     "traders24h": null,
     "trades24h": null,
+    "tradeCoverageHours": null,
     "teamBuyShare": null,
+    "funding": null,
     "windowElapsedHours": 0.03333333333333333,
     "notes": [
       "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"

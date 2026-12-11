@@ -1,0 +1,158 @@
+{
+  "name": "useless",
+  "token": "USELESS",
+  "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+  "pools": [
+    {
+      "address": "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+      "name": "USELESS / SOL",
+      "dex": "raydium"
+    },
+    {
+      "address": "HsQGWEh3ib6w59rBh5n1jXmi8VXFBqKEjxozL6PGfcgb",
+      "name": "USELESS / SOL",
+      "dex": "orca"
+    }
+  ],
+  "holdWindow": [
+    "2026-09-04T00:00:00.000Z",
+    "2026-09-11T00:00:00.000Z"
+  ],
+  "baselineWindow": [
+    "2026-08-14T00:00:00.000Z",
+    "2026-08-21T00:00:00.000Z"
+  ],
+  "milestones": [
+    {
+      "milestone": 2,
+      "outcome": "EARNED",
+      "reason": "Held for the whole window",
+      "explanation": "Held at or above the milestone in 168 of 168 traded hours over 7 days, across 2 pools, and still above it at check time.",
+      "evidence": {
+        "windowHours": 168,
+        "fullHours": 168,
+        "tradedHours": 168,
+        "hoursAtOrAbove": 168,
+        "hourMask": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "streakHours": 168,
+        "minutesChecked": 999,
+        "tradedMinutes": 954,
+        "minutesAtOrAbove": 954,
+        "sinceStartTradedMinutes": 954,
+        "sinceStartAtOrAbove": 954,
+        "poolsUsed": 2,
+        "maxPoolDivergence": 0.001219701918772076,
+        "traders24h": null,
+        "trades24h": null,
+        "tradeCoverageHours": null,
+        "teamBuyShare": null,
+        "funding": null,
+        "windowElapsedHours": 168,
+        "notes": [
+          "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+        ]
+      }
+    },
+    {
+      "milestone": 4,
+      "outcome": "EARNED",
+      "reason": "Held for the whole window",
+      "explanation": "Held at or above the milestone in 168 of 168 traded hours over 7 days, across 2 pools, and still above it at check time.",
+      "evidence": {
+        "windowHours": 168,
+        "fullHours": 168,
+        "tradedHours": 168,
+        "hoursAtOrAbove": 168,
+        "hourMask": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "streakHours": 168,
+        "minutesChecked": 999,
+        "tradedMinutes": 954,
+        "minutesAtOrAbove": 954,
+        "sinceStartTradedMinutes": 954,
+        "sinceStartAtOrAbove": 954,
+        "poolsUsed": 2,
+        "maxPoolDivergence": 0.001219701918772076,
+        "traders24h": null,
+        "trades24h": null,
+        "tradeCoverageHours": null,
+        "teamBuyShare": null,
+        "funding": null,
+        "windowElapsedHours": 168,
+        "notes": [
+          "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+        ]
+      }
+    },
+    {
+      "milestone": 8,
+      "outcome": "NOT_YET",
+      "reason": "Did not hold",
+      "explanation": "Not held: at or above the milestone in 0 of 168 traded hours over 7 days.",
+      "evidence": {
+        "windowHours": 168,
+        "fullHours": 168,
+        "tradedHours": 168,
+        "hoursAtOrAbove": 0,
+        "hourMask": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "streakHours": 0,
+        "minutesChecked": 999,
+        "tradedMinutes": 954,
+        "minutesAtOrAbove": 0,
+        "sinceStartTradedMinutes": 954,
+        "sinceStartAtOrAbove": 0,
+        "poolsUsed": 2,
+        "maxPoolDivergence": 0.001219701918772076,
+        "traders24h": null,
+        "trades24h": null,
+        "tradeCoverageHours": null,
+        "teamBuyShare": null,
+        "funding": null,
+        "windowElapsedHours": 168,
+        "notes": [
+          "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+        ]
+      }
+    }
+  ],
+  "rule": {
+    "v": 1,
+    "network": "solana",
+    "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+    "pools": [
+      "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+      "HsQGWEh3ib6w59rBh5n1jXmi8VXFBqKEjxozL6PGfcgb"
+    ],
+    "start": 1787270400,
+    "mode": "replay",
+    "baseline": {
+      "start": 1786665600,
+      "end": 1787270400
+    },
+    "hold_hours": 168,
+    "milestones": [
+      {
+        "x": 2
+      },
+      {
+        "x": 4
+      },
+      {
+        "x": 8
+      }
+    ],
+    "screens": {
+      "min_hour_coverage": 0.8,
+      "max_below_share": 0.1,
+      "edge_minutes": 5,
+      "quiet_minutes": 15,
+      "max_pool_divergence": 0.05,
+      "divergence_min_share": 0.05,
+      "min_traders_24h": 20,
+      "min_trades_24h": 50,
+      "max_team_share": 0.25
+    },
+    "team_wallets": [],
+    "fallback_ts": 1820620800
+  },
+  "label": "Replay on CoinGecko data for USELESS, 2026-09-04 to 2026-09-11"
+}

@@ -3,9 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 let loaded = false;
-export function loadEnv(file = path.resolve(process.cwd(), ".env")) {
+export function loadEnv(file = path.resolve(/*turbopackIgnore: true*/ process.cwd(), ".env")) {
   if (loaded) return;
   loaded = true;
+  if (process.env.NEXT_RUNTIME || process.env.VERCEL) return; // Next and the host load env themselves
   if (!existsSync(file)) return;
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);

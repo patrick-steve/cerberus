@@ -11,7 +11,7 @@ const PKCS8_ED25519 = Buffer.from("302e020100300506032b657004220420", "hex");
 function seed(create: boolean): Buffer {
   loadEnv();
   if (process.env.CHECKER_SECRET_HEX) return Buffer.from(process.env.CHECKER_SECRET_HEX, "hex");
-  const file = path.resolve(process.cwd(), process.env.CHECKER_SECRET_FILE ?? "secrets/checker.local");
+  const file = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.CHECKER_SECRET_FILE ?? "secrets/checker.local");
   if (!existsSync(file)) {
     if (!create) throw new Error("checker secret missing");
     mkdirSync(path.dirname(file), { recursive: true });

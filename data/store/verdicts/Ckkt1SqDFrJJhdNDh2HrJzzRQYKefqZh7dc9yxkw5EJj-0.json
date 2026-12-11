@@ -1,0 +1,32 @@
+{
+  "lock": "Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj",
+  "seq": 0,
+  "tranche": 0,
+  "outcome": "EARNED",
+  "reason": "Held for the whole window",
+  "explanation": "Held at or above the milestone in 168 of 168 traded hours over 7 days, across 2 pools, and still above it at check time.",
+  "evidence": {
+    "windowHours": 168,
+    "tradedHours": 168,
+    "hoursAtOrAbove": 168,
+    "streakHours": 168,
+    "minutesChecked": 999,
+    "tradedMinutes": 954,
+    "minutesAtOrAbove": 954,
+    "poolsUsed": 2,
+    "maxPoolDivergence": 0.001219701918772076,
+    "traders24h": null,
+    "trades24h": null,
+    "teamBuyShare": null,
+    "windowElapsedHours": 168,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ],
+    "hourMask": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "fullHours": 168
+  },
+  "tx": "https://explorer.solana.com/tx/4Wg3fJs2pudcdJKbX9riqeBueueVpGuCpCPxJ3MCJmpk3HDgXLFm5jRPGrcBAo1GxY6zu1Niv1gtEuvZYzSCTu7y?cluster=devnet",
+  "checkedAt": 1787270400,
+  "windowEnd": 1789084800,
+  "source": "replay"
+}
