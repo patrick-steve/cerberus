@@ -60,7 +60,11 @@ const BUILT = {
   ] as [string, string][],
 };
 
+// Marketing, judge run 5 (landing-pitch.md, 13 Dec): why not just an average price?
+const WHY_AVG: [string, string] = ["Why not just use an average price?", "An average still pays when the buying is fake: wallets trading with themselves, or buyers the team paid for. Cerberus also checks who was buying and where their money came from, and every decision is public, so a team can show holders it earned its payout."];
+
 const FAQ: [string, string][] = [
+  ["Why not just use an average price over time?", "An average price only looks at the price. If the buying behind it is fake (wallets trading with themselves, or buyers the team funded), the average still rises and still pays. Cerberus checks the price holds for a week and who was buying: how many real traders there were, how much of the buying traces back to wallets the team funded, and an AI review for patterns those checks miss. Every decision and its reason is public on Solana."],
   ["What is Cerberus?", "A lock for a crypto team’s own tokens. Some are released early when the price hits a target, but only after the price holds there for a week. On the end date, everything is released."],
   ["Why wait a week?", "Because a price can jump for a minute on one small market. A week is much harder to fake, and real growth still gets paid."],
   ["Which prices count?", "Only markets big enough and old enough to trust. Small or very new markets are left out, and Cerberus shows why."],
@@ -168,6 +172,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+      {/* Judge run 5: a quiet question and answer under the steps, outside the pinned stage so it never overflows it. */}
+      <p className="l-why"><strong>{WHY_AVG[0]}</strong> {WHY_AVG[1]}</p>
 
       {/* 5. Does it work: two benefit panels, then one compact row per team (N42, N44, N45). */}
       <section className="l-screen l-proof" data-scene="proof" aria-labelledby="proof-h">

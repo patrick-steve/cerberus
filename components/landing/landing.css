@@ -390,3 +390,12 @@ html.lenis, html.lenis body { height: auto; }
 }
 /* Attribution links standing on their own get a full-size tap area without moving the text. */
 .l-close .l-label a, .l-bt-small a:not(.l-count) { display: inline-block; padding-block: 0.8125rem; margin-block: -0.8125rem; }
+
+/* Judge run 5: the quiet "why not an average price?" line under How Cerberus works. */
+.l-why { position: relative; z-index: 1; max-width: 46rem; margin: 0 auto; padding: var(--s-500) var(--gut); font-size: 1.125rem; line-height: 1.75rem; color: var(--ink-2); text-align: center; text-wrap: pretty; }
+.l-why strong { display: block; margin-bottom: var(--s-50); font-weight: 600; color: var(--ink); }
+@media (max-width: 760px) {
+  .l-why { padding-block: var(--s-400); font-size: 1rem; line-height: 1.5rem; text-align: left; }
+}
+/* The lock-service answer holds a long feed URL: let it wrap at 320 instead of widening the list. */
+.l-faq-list dd { overflow-wrap: anywhere; }
