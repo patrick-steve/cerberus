@@ -59,12 +59,31 @@ Which markets count (`lib/checker/pools.ts`): the deepest market for the exact m
 
 Who counts as "team" (`lib/checker/team.ts`): wallets the team lists, wallets that locked the token on Streamflow, and the mint authority if it still exists.
 
+## How CoinGecko API is used
+
+CoinGecko's onchain API is the only market data Cerberus reads, and every decision comes from it. Prices are read privately and never published: the site and Solana show only verdicts and reasons.
+
+- **Which markets to trust** (`lib/checker/market.ts`): `/onchain/networks/solana/tokens/{mint}/pools` lists every market; the checker keeps those with enough depth, age and real trading, and says why each other one was left out.
+- **Did the price hold?** (`lib/checker/check.ts`): `/onchain/networks/solana/pools/{pool}/ohlcv/hour` (and minute candles for the last minutes) gives a cross-market hourly price for the whole hold window; one glitched trade can't pass a week of hours.
+- **Who was trading?** (`lib/checker/market.ts`, `lib/reviewer.ts`): `/onchain/networks/solana/pools/{pool}/trades` gives trader counts, wallets trading with themselves, and the team-linked share of buying.
+- **Where the buyers' money came from** (`lib/reviewer.ts`): `/onchain/networks/solana/wallets/{wallet}/transfers` lets the AI reviewer follow SOL back to shared funders (for example, one wallet that funded 85 of the 116 wallets trading JOB).
+- **Finding tokens and checks** (`/check`, `scripts/hunt.ts`): `/onchain/search/pools`, `/onchain/networks/solana/tokens/{mint}`, `tokens/multi`, `trending_pools` and `pools`.
+- **The backtest** (`runs/backtest/`): the same calls replayed over the history of all 137 Streamflow locks that opened on a price.
+
+## How Solana is used
+
+- **An onchain program holds the tokens** (`program/`, devnet `AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNNGXp9fLiiVE`): the vault, the rule's fingerprint and each price target live on chain. It releases a share only on an Ed25519-signed EARNED verdict from the checker key, and anyone can release what's left after the end date.
+- **Every decision is a transaction:** the watcher records each verdict on chain every 15 minutes, with the reason and no price, so each lock page links its history on Solana Explorer.
+- **Wallets:** a team can create a lock with its own Phantom or Solflare wallet as owner and recipient; the server pays the fee.
+- **Actions and Blinks:** `/api/actions/lock/{address}` (found through `/actions.json`) shows a lock's status and, after its end date, offers a release transaction anyone can sign, with the server paying the fee (a wallet holding 0 SOL released a test lock this way).
+- **Real Solana data for the problem:** the Streamflow numbers and the backtest read real Solana mainnet price locks.
+
 ## Onchain program
 
 Native Rust program `earned_lock` on devnet: `AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNNGXp9fLiiVE` (source in `program/`).
 
-- A lock holds the tokens in a vault, the rule's sha256 fingerprint, milestones as slices, a recipient and a release date.
-- `record_verdict` takes an Ed25519-signed verdict from the checker key (outcome, reason, window end; no price) and releases a slice on EARNED.
+- A lock holds the tokens in a vault, the rule's sha256 fingerprint, its price targets (each releasing a share), a recipient and a release date.
+- `record_verdict` takes an Ed25519-signed verdict from the checker key (outcome, reason, window end; no price) and releases a share on EARNED.
 - After the release date anyone can call the date release: no checker signature needed.
 - The checker key can be changed only after a public 48-hour notice. The program is still **upgradeable on devnet** (shown on every lock page).
 
@@ -101,7 +120,7 @@ solana program deploy program/target/deploy/earned_lock.so --url devnet --keypai
 # 3. point the app at it: set LOCK_PROGRAM_ID=<the printed program id> in .env.local
 # 4. end-to-end test: creates secrets/checker.local (a 32-byte hex seed) if missing,
 #    pins its public key in your program's config, locks a test token, records a signed
-#    verdict and releases the first slice
+#    verdict and releases the first share
 npm run e2e
 npm run watch                   # the watcher: a pass every 15 minutes
 ```
