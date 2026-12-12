@@ -130,6 +130,8 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
   },
   // Build, 12 Dec: plain labels over the saved ones, which said "stand-in devnet token" and "milestone".
   "9Mg7VFpsFrvoFWGeDckwAwepN3fwAVmVczePwyHX9Nko": {
+    title: "USELESS lock made with this site\u2019s form (test token)",
+    line: "Made the way a team would make one, on this site\u2019s create page. It watches USELESS\u2019s real market; the locked tokens are test tokens.",
     label: "A lock made with this site\u2019s create form, on USELESS\u2019s real market. It holds a test token, so no USELESS tokens move, and USELESS\u2019s team doesn\u2019t use Cerberus. Demo setting: a 24 hour hold instead of 7 days.",
   },
   EEETEMr2xvJ2QYkC3ixNXpYKeHuz1F8vKrLk3K7VdEn9: {

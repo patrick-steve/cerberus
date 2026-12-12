@@ -4,6 +4,7 @@ import { readLock, earnedCount } from "./chain/read";
 import { Outcome, PROGRAM_ID } from "./chain/program";
 import { REASON_LABEL, Reason } from "./checker/reasons";
 import { storeGet, keys } from "./store";
+import { LOCK_PLAIN, plainTitle, walletTitle } from "./plain";
 
 const ex = (kind: "address" | "tx", id: string) => `https://explorer.solana.com/${kind}/${id}?cluster=devnet`;
 
@@ -29,7 +30,7 @@ export async function lockStatus(address: string, origin: string) {
   const afterEnd = now >= v.lock.fallbackTs;
   const allOut = targets.every((t) => t.released);
   return {
-    lock: address, page: `${origin}/lock/${address}`, title: meta?.title ?? "Cerberus lock", network: "solana-devnet",
+    lock: address, page: `${origin}/lock/${address}`, title: LOCK_PLAIN[address]?.header ?? (meta?.createdBy === "wallet" ? walletTitle(meta?.token) : plainTitle(meta?.title)) ?? meta?.title ?? "Cerberus lock", network: "solana-devnet",
     program: PROGRAM_ID.toBase58(), owner: v.lock.owner.toBase58(), recipient: v.lock.recipient.toBase58(), token: v.lock.mint.toBase58(),
     status: allOut ? "released" : `${met} of ${targets.length} price targets met`,
     targets, holdHours: rule?.hold_hours ?? null, watchedToken: rule?.mint ?? null,

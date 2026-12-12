@@ -15,7 +15,7 @@ const time = (ts: number) => new Date(ts * 1000).toISOString().slice(11, 16);
 const ago = (s: number) => { const m = Math.max(0, Math.round(s / 60)); return m < 120 ? `${m} minute${m === 1 ? "" : "s"} ago` : `${Math.round(m / 60)} hours ago`; };
 
 export default async function Watcher() {
-  const log = await runLog(150);
+  const log = await runLog(100);
   const locks = await watchedLocks();
   const finished = (await finishedLocks()).filter((f) => f.address !== REPLAY_PAYOUT.lock);
   const all = locks.concat(log.map((e) => e.lock), finished.map((f) => f.address), [REPLAY_PAYOUT.lock]);
@@ -109,7 +109,8 @@ export default async function Watcher() {
             {quiet.length > 0 && (
               <details className="p-more">
                 <summary>{quiet.length} more checks with the same decision, noted here only</summary>
-                <LogTable rows={quiet} titles={titles} />
+                <LogTable rows={quiet.slice(0, 20)} titles={titles} />
+                {quiet.length > 20 && <p className="p-note">Showing the latest 20. Every decision is also on its lock&rsquo;s own page.</p>}
               </details>
             )}
           </>
