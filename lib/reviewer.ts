@@ -20,6 +20,7 @@ const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 const MODEL = "claude-opus-5-5";
 const CG_BUDGET = 320; // CoinGecko network calls one review may make
+const WRAP_UP_MS = 170_000, HARD_STOP_MS = 265_000;
 
 export interface ReviewStep { tool: string; input: string; saw: string }
 export interface ReviewFinding { question: string; looked_at: string; found: string; weight: "clears" | "neutral" | "concern" }
@@ -85,6 +86,11 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
   const steps: ReviewStep[] = [];
   const cgStart = stats.net;
   const overBudget = () => stats.net - cgStart > CG_BUDGET;
+  // A serverless request has 300 seconds. After WRAP_UP_MS the tools stop working and ask the agent
+  // to submit what it has; a review still running at HARD_STOP_MS ends as "no review" (it holds nothing back).
+  const t0 = Date.now();
+  const late = () => Date.now() - t0 > WRAP_UP_MS;
+  const LATE = "Time is up for this review: call submit_review now with what you have found, and say what you could not check.";
   const team = new Set(ctx.teamWallets);
   const kept = ctx.pools.filter((p) => p.kept).map((p) => p.address);
   const tradeCache = new Map<string, Trade[]>();
@@ -100,6 +106,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
     description: "Every market CoinGecko lists for the token: whether the fixed checks count it and why, its age in days, its depth as a share of the deepest market, its share of the last 24 hours' volume, and its turnover (24h volume divided by depth; ordinary markets are usually well under 5, wash-traded ones can be far higher). No prices.",
     inputSchema: z.object({}),
     run: async () => {
+      if (late()) return LATE;
       if (overBudget()) return "CoinGecko call budget for this review is used up.";
       const pools = await tokenPools(ctx.mint);
       const now = Date.now() / 1000;
@@ -122,6 +129,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
     description: "Wallet-level patterns in the latest trades CoinGecko returns for one market (up to 300, so on a busy token about an hour). Per top wallet: buys, sells, share of buy and sell volume, how much of its own volume nets out (round-tripping), and typical seconds between its trades. Also: trades repeating the exact same size, near-zero 'dust' trades, and the share of all volume from wallets that both bought and sold and nearly netted out. Counts and shares only.",
     inputSchema: z.object({ market: z.string().describe("Market address from market_profile; omit to use the largest counted market.").optional() }),
     run: async ({ market }) => {
+      if (late()) return LATE;
       if (overBudget()) return "CoinGecko call budget for this review is used up.";
       const pool = market ?? kept[0];
       if (!pool) return "No counted market to read.";
@@ -165,6 +173,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
     description: "Where one wallet's money came from: the wallets that sent it SOL in the look-back (up to 90 days), with transfer counts, share of SOL received and first date; whether it looks like an exchange or service (25+ different senders); and whether it received this token itself by transfer (not by buying), and from whom.",
     inputSchema: z.object({ wallet: z.string(), days: z.number().int().min(1).max(90).describe("Look-back in days; default 30").optional() }),
     run: async ({ wallet, days = 30 }) => {
+      if (late()) return LATE;
       if (overBudget()) return "CoinGecko call budget for this review is used up.";
       let all: TransferRow[];
       try { all = await transfersIn(wallet, days); }
@@ -192,6 +201,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
     description: "Walks several wallets' SOL funding back up to 4 hops and 90 days (5 largest senders per wallet per hop, stopping at exchanges or services) and reports any wallet that funded two or more of them: a sign the buyers are one party. Use it on the top buyers.",
     inputSchema: z.object({ wallets: z.array(z.string()).min(2).max(10), hops: z.number().int().min(1).max(4).optional(), days: z.number().int().min(7).max(90).optional() }),
     run: async ({ wallets, hops = 3, days = 60 }) => {
+      if (late()) return LATE;
       const reached = new Map<string, Map<string, number>>(); // ancestor -> (start wallet -> hops)
       const hubs = new Set<string>();
       let lookups = 0, failed = 0;
@@ -271,11 +281,22 @@ What the fixed checks found: ${ctx.deterministic}`;
       messages: [{ role: "user", content: user }],
     });
     let stop: string | null = null;
-    for await (const m of runner) {
-      usage.input += m.usage.input_tokens + (m.usage.cache_creation_input_tokens ?? 0);
-      usage.cacheRead += m.usage.cache_read_input_tokens ?? 0;
-      usage.output += m.usage.output_tokens;
-      stop = m.stop_reason;
+    const loop = (async () => {
+      for await (const m of runner) {
+        usage.input += m.usage.input_tokens + (m.usage.cache_creation_input_tokens ?? 0);
+        usage.cacheRead += m.usage.cache_read_input_tokens ?? 0;
+        usage.output += m.usage.output_tokens;
+        stop = m.stop_reason;
+        if (submitted) break;
+      }
+      return true;
+    })();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finished = await Promise.race([loop, new Promise<false>((res) => { timer = setTimeout(() => res(false), HARD_STOP_MS); })]);
+    clearTimeout(timer);
+    if (!finished && !submitted) {
+      usage.costUsd = Math.round(((usage.input * 4 + usage.cacheRead * 0.2 + usage.output * 20) / 1e6) * 100) / 100;
+      return { ...base, ...empty("the review ran out of time"), steps, usage };
     }
     usage.costUsd = Math.round(((usage.input * 4 + usage.cacheRead * 0.2 + usage.output * 20) / 1e6) * 100) / 100;
     if (stop === "refusal") return { ...base, ...empty("The agent declined to review this token."), steps, usage };
