@@ -14,6 +14,7 @@ export enum Reason {
   DATA_ERROR = 17,
   BASELINE_UNAVAILABLE = 18,
   SELF_DRIVEN = 20,
+  AGENT_FLAGGED = 21,
 }
 
 export const REASON_LABEL: Record<Reason, string> = {
@@ -28,6 +29,7 @@ export const REASON_LABEL: Record<Reason, string> = {
   [Reason.DATA_ERROR]: "Data unavailable (fails closed)",
   [Reason.BASELINE_UNAVAILABLE]: "No baseline data",
   [Reason.SELF_DRIVEN]: "Buying traced to the team",
+  [Reason.AGENT_FLAGGED]: "The agent reviewer found a concern",
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -72,5 +74,7 @@ export function explain(reason: Reason, e: Evidence): string {
       return `No trading in the baseline window, so the milestone can't be measured.`;
     case Reason.SELF_DRIVEN:
       return `${pct(e.teamBuyShare ?? 0)} of the buying in the last ${dur(e.tradeCoverageHours ?? 24)} came from team wallets or wallets they funded, so the rise doesn't count.`;
+    case Reason.AGENT_FLAGGED:
+      return "The fixed checks passed, but the agent reviewer investigated the market and found a concern strong enough to hold this slice back. Its review, with what it checked, is below.";
   }
 }

@@ -9,6 +9,8 @@ import { canonicalRule, Rule } from "@/lib/checker/rule";
 import { REASON_LABEL, Reason, explain } from "@/lib/checker/reasons";
 import { check } from "@/lib/checker/check";
 import { HourStrip, StripLegend } from "@/components/HourStrip";
+import { ReviewPanel } from "@/components/Review";
+import { latestReview } from "@/lib/reviewer";
 import { redirect } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
 import { releaseAfterDate } from "@/lib/chain/submit";
@@ -41,6 +43,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   const meta = storeGet(keys.lockMeta(address));
   const hashHex = lock.ruleHash.toString("hex");
   const rule = storeGet<Rule>(keys.rule(hashHex));
+  const liveReview = rule?.mode === "live" && meta?.watch ? latestReview(rule.mint) : null;
   const ruleOk = !!rule && createHash("sha256").update(canonicalRule(rule)).digest("hex") === hashHex;
   const dec = v.decimals ?? 0;
   const amt = (x: bigint) => (Number(x) / 10 ** dec).toLocaleString("en-US");
@@ -102,6 +105,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
             {ev?.evidence?.hourMask && <><HourStrip mask={ev.evidence.hourMask} label={ev.explanation} /><StripLegend /></>}
             {ev?.source === "replay" && <p className="muted small">{COPY.replayCardLabel}</p>}
             {(ev?.source === "watcher" || ev?.source === "staged") && ev.evidence && <EvidencePanel e={ev.evidence} pools={meta?.pools} devnet={ev.source === "staged"} />}
+            {ev?.review && <ReviewPanel r={ev.review} title="The agent's review for this verdict" />}
             {ev?.source === "staged" && (
               <p className="small"><strong>{COPY.stagedWithheldLabel}.</strong> Real devnet funding transfers: <a href={ev.fundingTxs?.fundTeam}>we fund the team wallet</a>, <a href={ev.fundingTxs?.teamFundsBuyers}>the team wallet funds two buyers and a middle wallet</a>, <a href={ev.fundingTxs?.middleFundsBuyer3}>the middle wallet funds the third buyer</a>. The market and trades are synthetic.</p>
             )}
@@ -120,6 +124,14 @@ export default async function LockPage({ params, searchParams }: { params: Promi
           <p><span className={`tag ${rerunResult.matches ? "ok" : ""}`}>{rerunResult.matches ? "Matches the recorded verdict" : "Differs from the recorded verdict"}</span></p>
           <p className="muted small">{COPY.rerunLabel}</p>
         </div>
+      )}
+
+      {liveReview && (
+        <>
+          <h2 style={{ marginTop: "2rem" }}>The agent&rsquo;s latest review</h2>
+          <p className="muted small">The watcher has the agent review this token after the hold window runs. It can hold a slice back, never release one.</p>
+          <ReviewPanel r={liveReview} title="The agent's latest review of this token" />
+        </>
       )}
 
       <h2 style={{ marginTop: "2rem" }}>Who signs?</h2>

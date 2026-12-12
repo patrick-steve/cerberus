@@ -14,6 +14,8 @@ import { storeGet, storePut, storeList, keys } from "./store";
 import { canonicalRule, Rule } from "./checker/rule";
 import { check, publicEvidence } from "./checker/check";
 import { explain, REASON_LABEL, Reason } from "./checker/reasons";
+import { agentAvailable } from "./agent";
+import { reviewToken, saveReview, latestReview, Review, REVIEW_LIMITS } from "./reviewer";
 
 const RECORD_EVERY = 6 * 3600;
 const MIN_SOL = 0.03;
@@ -21,6 +23,7 @@ const MIN_SOL = 0.03;
 export interface RunEntry {
   id: string; at: number; lock: string; title: string; tranche: number | null;
   outcome: string; reason: string; explanation: string; action: string; tx: string | null;
+  review?: { mint: string; headline: string; conclusion: string; withhold: boolean; confidence: string; tools: number; costUsd: number; at: number; fresh: boolean; changed: boolean };
 }
 
 function log(e: Omit<RunEntry, "id">): RunEntry {
@@ -68,6 +71,25 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
     for (let t = 0; t < n; t++) {
       if (v.lock.releasedMask & (1 << t)) continue;
       const verdict = await check(effective, t, T, now);
+      // The agent reviewer: only once the window has run, and it can only hold a slice back.
+      let review: Review | null = null, fresh = false, agentChanged = false;
+      if (agentAvailable() && verdict.reason !== Reason.WINDOW_NOT_ELAPSED && verdict.reason !== Reason.DATA_ERROR) {
+        const prev = latestReview(rule.mint);
+        const maxAge = verdict.outcome === Outcome.EARNED ? 3600 : REVIEW_LIMITS.watcherEveryHours * 3600;
+        if (prev && !prev.error && now - prev.at < maxAge) review = prev;
+        else {
+          const e = verdict.evidence;
+          review = await reviewToken({
+            mint: rule.mint, symbol: meta.token, teamWallets: rule.team_wallets,
+            pools: (meta.pools ?? rule.pools.map((p: string) => ({ address: p, name: p.slice(0, 6), dex: "" }))).map((p: any) => ({ ...p, kept: true, why: "counted by the fixed checks" })),
+            deterministic: `${explain(verdict.reason, e)} Traders: ${e.traders24h ?? "n/a"} wallets made ${e.trades24h ?? "n/a"} trades in the latest ${e.tradeCoverageHours ?? "n/a"} hours of trades. Team-linked share of buying: ${e.teamBuyShare === null ? "n/a" : Math.round(e.teamBuyShare * 100) + "%"} (top 10 buyers, 2 hops, 30 days).`,
+          }, { context: "watcher", lock: address });
+          saveReview(review); fresh = true;
+        }
+        if (verdict.outcome === Outcome.EARNED && review.withhold) {
+          verdict.outcome = Outcome.WITHHELD; verdict.reason = Reason.AGENT_FLAGGED; agentChanged = true;
+        }
+      }
       const sentence = explain(verdict.reason, verdict.evidence);
       const last = [...v.verdicts].reverse().find((r) => r.tranche === t);
       const changed = !last || last.outcome !== verdict.outcome || last.reason !== verdict.reason;
@@ -84,12 +106,14 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
             storePut(keys.verdict(address, v.lock.verdictSeq), {
               lock: address, seq: v.lock.verdictSeq, tranche: t, outcome: Outcome[verdict.outcome], reason: REASON_LABEL[verdict.reason as Reason],
               explanation: sentence, evidence: publicEvidence(verdict.evidence), tx, checkedAt: T, windowEnd: T, source: "watcher",
+              review: review ?? undefined,
             });
             v = (await readLock(address))!; // seq moved on
           } else action = `record failed: ${JSON.stringify(r.err)}`;
         }
       }
-      out.push(log({ ...base, tranche: t, outcome: Outcome[verdict.outcome], reason: REASON_LABEL[verdict.reason as Reason], explanation: sentence, action, tx }));
+      out.push(log({ ...base, tranche: t, outcome: Outcome[verdict.outcome], reason: REASON_LABEL[verdict.reason as Reason], explanation: sentence, action, tx,
+        review: review ? { mint: review.mint, headline: review.headline, conclusion: review.conclusion, withhold: review.withhold, confidence: review.confidence, tools: review.steps.length, costUsd: review.usage.costUsd, at: review.at, fresh, changed: agentChanged } : undefined }));
       if (verdict.outcome !== Outcome.EARNED) break; // higher milestones can't hold if this one didn't
     }
   }

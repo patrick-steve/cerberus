@@ -15,7 +15,9 @@ export default function Watcher() {
       <p className="lede">
         The watcher checks each live lock on a schedule, without anyone asking. It records every verdict change on chain,
         and records a repeat verdict every 6 hours. An earned milestone is recorded and paid out in the same transaction.
-        Once a lock&rsquo;s release date passes, the watcher releases what&rsquo;s left.
+        Once a lock&rsquo;s release date passes, the watcher releases what&rsquo;s left. After a lock&rsquo;s hold window has run,
+        the watcher also has the agent review the token&rsquo;s market (at most every 6 hours per token, and fresh before any release);
+        the agent can hold a slice back, never release one.
       </p>
       <p>Watching: {locks.map((a, i) => <span key={a}>{i ? ", " : ""}<Link href={`/lock/${a}`}>{storeGet(keys.lockMeta(a))?.title ?? a}</Link></span>)}</p>
       <h2>Run log</h2>
@@ -27,7 +29,8 @@ export default function Watcher() {
               <tr key={e.id}>
                 <td>{when(e.at)}</td>
                 <td><Link href={`/lock/${e.lock}`}>{storeGet(keys.lockMeta(e.lock))?.title ?? e.title}</Link>{e.tranche !== null && <span className="muted">, milestone {e.tranche + 1}</span>}</td>
-                <td><strong>{e.outcome.replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}</strong>: {e.reason}<br /><span className="muted small">{e.explanation}</span></td>
+                <td><strong>{e.outcome.replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}</strong>: {e.reason}<br /><span className="muted small">{e.explanation}</span>
+                  {e.review && <><br /><span className="small"><strong>Agent{e.review.changed ? " held this slice back" : ""}:</strong> {e.review.headline} <span className="muted">({e.review.fresh ? `new review, ${e.review.tools} investigation steps` : `review from ${when(e.review.at)} reused`})</span> · <Link href={`/token/${e.review.mint}#review`}>see it</Link></span></>}</td>
                 <td>{e.tx ? <a href={e.tx}>{e.action}</a> : e.action}</td>
               </tr>
             ))}

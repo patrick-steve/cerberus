@@ -3,6 +3,29 @@ import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
 import { marketEvidence } from "@/lib/checker/market";
 import { COPY, notUserCaption } from "@/lib/copy";
+import { redirect } from "next/navigation";
+import { agentAvailable } from "@/lib/agent";
+import { reviewToken, saveReview, latestReview, contextFromMarket, recentReviewCount, REVIEW_LIMITS } from "@/lib/reviewer";
+import { ReviewPanel } from "@/components/Review";
+
+async function askAgent(form: FormData) {
+  "use server";
+  const mint = String(form.get("mint") ?? "");
+  try { new PublicKey(mint); } catch { redirect("/"); }
+  const prev = latestReview(mint);
+  const now = Math.floor(Date.now() / 1000);
+  if (!agentAvailable()) redirect(`/token/${mint}?agent=off#review`);
+  if (prev && now - prev.at < REVIEW_LIMITS.perMintMinutes * 60) redirect(`/token/${mint}?agent=recent#review`);
+  if (recentReviewCount(3600, "on-request") >= REVIEW_LIMITS.perHourOnRequest || recentReviewCount(86400, "on-request") >= REVIEW_LIMITS.perDayOnRequest) redirect(`/token/${mint}?agent=busy#review`);
+  const e = await marketEvidence(mint);
+  saveReview(await reviewToken(contextFromMarket(e), { context: "on-request" }));
+  redirect(`/token/${mint}#review`);
+}
+const AGENT_NOTE: Record<string, string> = {
+  off: "The agent isn't set up on this server.",
+  recent: `This token was reviewed in the last ${REVIEW_LIMITS.perMintMinutes} minutes; the latest review is below.`,
+  busy: "The agent has reached its review limit for now. Try again later.",
+};
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -10,8 +33,10 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const END: Record<string, string> = { team: "Team-linked", hub: "Stops at an exchange or service", unlinked: "No team link found", "no-funding-found": "Funded before the look-back" };
 
-export default async function Token({ params }: { params: Promise<{ mint: string }> }) {
+export default async function Token({ params, searchParams }: { params: Promise<{ mint: string }>; searchParams: Promise<{ agent?: string }> }) {
   const { mint } = await params;
+  const { agent } = await searchParams;
+  const review = latestReview(mint);
   try { new PublicKey(mint); } catch { notFound(); }
   const e = await marketEvidence(mint);
   const f = e.funding;
@@ -63,6 +88,16 @@ export default async function Token({ params }: { params: Promise<{ mint: string
           </table>
           <p className="muted small">An exchange or service here is a wallet that received SOL from 25 or more different wallets in 30 days; past it, money can&rsquo;t be traced to one owner. {COPY.attribution}.</p>
         </>
+      )}
+      <h2 id="review" style={{ marginTop: "2rem" }}>The agent&rsquo;s judgement</h2>
+      <p>The fixed checks above follow set rules. The agent reviewer goes further: it reads the trading patterns, follows buyers&rsquo; money past where the rules stop, and looks for one party behind the activity. It can hold a slice back; it can never release one.</p>
+      {agent && AGENT_NOTE[agent] && <p className="panel" role="status">{AGENT_NOTE[agent]}</p>}
+      {review ? <ReviewPanel r={review} title="The agent's latest review of this token" /> : <p className="muted">No review of this token yet.</p>}
+      {agentAvailable() && (
+        <form action={askAgent}><input type="hidden" name="mint" value={mint} />
+          <button className="button" type="submit">Ask the agent to review this token now</button>
+          <span className="muted small"> Takes one to three minutes.</span>
+        </form>
       )}
       <div className="actions"><Link className="button" href={`/create?mint=${mint}`}>Create a lock on this token</Link></div>
     </>

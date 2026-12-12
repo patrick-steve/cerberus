@@ -1,6 +1,6 @@
 {
   "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
-  "at": 1797046796,
+  "at": 1797048040,
   "pools": [
     {
       "address": "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
@@ -157,36 +157,33 @@
       "source": "locked this token on Streamflow"
     }
   ],
-  "traders": 60,
-  "trades": 336,
+  "traders": 53,
+  "trades": 340,
   "coverageHours": 1.8,
   "funding": {
-    "windowStart": 1797040428,
-    "windowEnd": 1797046797,
-    "buyers": 19,
+    "windowStart": 1797041595,
+    "windowEnd": 1797048041,
+    "buyers": 15,
     "traced": 10,
-    "tracedShare": 0.9984878639554495,
+    "tracedShare": 0.9993887892526148,
     "teamLinkedShare": 0,
-    "hubShare": 0.7166364284037532,
-    "unlinkedShare": 0.0023638123809019214,
+    "hubShare": 0.03549677114620421,
+    "unlinkedShare": 0.552194772785358,
     "trails": [
       {
         "wallet": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
-        "buyShare": 0.6850094587245296,
-        "trades": 106,
-        "end": "hub",
+        "buyShare": 0.5463413800397229,
+        "trades": 82,
+        "end": "unlinked",
         "path": [
-          "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
-          "BgZxg37XPFkMU3Qg6qd4gbs5oxqTyFmg5bUiugUsqeM7",
-          "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu"
+          "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa"
         ],
-        "hubSenders": 174,
-        "words": "MfDu…GVWa's money trail stops at iGdF…Sdwu, which received SOL from 174+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+        "words": "MfDu…GVWa was funded by wallets with no link to the team within 2 hops and 30 days."
       },
       {
         "wallet": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
-        "buyShare": 0.24358184957244922,
-        "trades": 35,
+        "buyShare": 0.41169724532105256,
+        "trades": 53,
         "end": "no-funding-found",
         "path": [
           "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp"
@@ -194,19 +191,9 @@
         "words": "FkaL…3MZp received no SOL in the last 30 days; its funding is older."
       },
       {
-        "wallet": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
-        "buyShare": 0.02960686076977147,
-        "trades": 2,
-        "end": "no-funding-found",
-        "path": [
-          "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E"
-        ],
-        "words": "5g1m…dn8E received no SOL in the last 30 days; its funding is older."
-      },
-      {
         "wallet": "8StkTM9BXnsWwWcbihCL8pUn9xBePvjQfXHqTkNjuyGD",
-        "buyShare": 0.02196773701985945,
-        "trades": 3,
+        "buyShare": 0.016690905226404908,
+        "trades": 2,
         "end": "hub",
         "path": [
           "8StkTM9BXnsWwWcbihCL8pUn9xBePvjQfXHqTkNjuyGD"
@@ -216,7 +203,7 @@
       },
       {
         "wallet": "GJvewfRjqTUPtx6WsBSUnaFbdgXwgXnWfpDyLm65T4YA",
-        "buyShare": 0.005637015725656708,
+        "buyShare": 0.006425195629684955,
         "trades": 1,
         "end": "hub",
         "path": [
@@ -228,18 +215,56 @@
         "words": "GJve…T4YA's money trail stops at 6LYf…fw6E, which received SOL from 83+ different wallets in 30 days (an exchange or service), so it can't be followed further."
       },
       {
-        "wallet": "GxDC9e7SP9mzhDo4re5HbpLa2RW7gB9DtmThx4i4pXSq",
-        "buyShare": 0.00430162833980675,
-        "trades": 3,
-        "end": "no-funding-found",
+        "wallet": "9KKWV2C5nPTPCtPBEUDKRHc4yWnFdYsLmUnhL2QKJw81",
+        "buyShare": 0.003741761890064881,
+        "trades": 8,
+        "end": "hub",
         "path": [
-          "GxDC9e7SP9mzhDo4re5HbpLa2RW7gB9DtmThx4i4pXSq"
+          "9KKWV2C5nPTPCtPBEUDKRHc4yWnFdYsLmUnhL2QKJw81",
+          "HjwCpHZzE7urAQVjWEeRVvkx1TzfKQZfWHXNrkqnvmsh",
+          "6qK1dxayPiRhwzXtVHXesVMQXQzeSS4QuTj9jyt4iand"
         ],
-        "words": "GxDC…pXSq received no SOL in the last 30 days; its funding is older."
+        "hubSenders": 70,
+        "words": "9KKW…Jw81's money trail stops at 6qK1…iand, which received SOL from 70+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+      },
+      {
+        "wallet": "8AngTCfYTHS55tz29movBRCNWukbcovMiGSyPKFBrniz",
+        "buyShare": 0.003668392911989866,
+        "trades": 8,
+        "end": "hub",
+        "path": [
+          "8AngTCfYTHS55tz29movBRCNWukbcovMiGSyPKFBrniz",
+          "HjwCpHZzE7urAQVjWEeRVvkx1TzfKQZfWHXNrkqnvmsh",
+          "6qK1dxayPiRhwzXtVHXesVMQXQzeSS4QuTj9jyt4iand"
+        ],
+        "hubSenders": 70,
+        "words": "8Ang…rniz's money trail stops at 6qK1…iand, which received SOL from 70+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+      },
+      {
+        "wallet": "6WqXvh9ZJnrsvt3kntoc8y8iXzgAggumFdKv8UusEPGA",
+        "buyShare": 0.0035950250319620376,
+        "trades": 8,
+        "end": "hub",
+        "path": [
+          "6WqXvh9ZJnrsvt3kntoc8y8iXzgAggumFdKv8UusEPGA",
+          "DoAsxPQgiyAxyaJNvpAAUb2ups6rbJRdYrCPyWxwRxBb"
+        ],
+        "hubSenders": 147,
+        "words": "6WqX…EPGA's money trail stops at DoAs…RxBb, which received SOL from 147+ different wallets in 30 days (an exchange or service), so it can't be followed further."
+      },
+      {
+        "wallet": "A3ZcnXcCnLDWsCgxMDryqFPLCP6dpMGEs5eaHHwjm6Sg",
+        "buyShare": 0.00315906693241479,
+        "trades": 1,
+        "end": "unlinked",
+        "path": [
+          "A3ZcnXcCnLDWsCgxMDryqFPLCP6dpMGEs5eaHHwjm6Sg"
+        ],
+        "words": "A3Zc…m6Sg was funded by wallets with no link to the team within 2 hops and 30 days."
       },
       {
         "wallet": "4jT8UeeMcPZqCxASRPpEaygziib5z2tUFZaU6j3pwFym",
-        "buyShare": 0.0023638123809019214,
+        "buyShare": 0.0026943258132204042,
         "trades": 1,
         "end": "unlinked",
         "path": [
@@ -248,37 +273,16 @@
         "words": "4jT8…wFym was funded by wallets with no link to the team within 2 hops and 30 days."
       },
       {
-        "wallet": "G3wduAjRKB1dnjGCEEqwNtRKodeKJ4VBDbbiG5HfLLMB",
-        "buyShare": 0.002013035966366595,
+        "wallet": "G6un3wnaXLD4TNyHwNZgkqcuvi2mSk4KZQXGNC8jKzhi",
+        "buyShare": 0.0013754904560975643,
         "trades": 1,
         "end": "hub",
         "path": [
-          "G3wduAjRKB1dnjGCEEqwNtRKodeKJ4VBDbbiG5HfLLMB"
+          "G6un3wnaXLD4TNyHwNZgkqcuvi2mSk4KZQXGNC8jKzhi",
+          "8JUEoHNMbWM4eegcMvx6ZQJt3V3fbo8JNjpWiCtJgxfF"
         ],
-        "hubSenders": 267,
-        "words": "G3wd…LLMB itself received SOL from 267+ different wallets in 30 days (an exchange or service account), so its money can't be traced to one source."
-      },
-      {
-        "wallet": "Jd97uyw9wb6PxV2jawAjS7aU6XUMHbcfn4En8xRP7Mg",
-        "buyShare": 0.00200918096734098,
-        "trades": 1,
-        "end": "hub",
-        "path": [
-          "Jd97uyw9wb6PxV2jawAjS7aU6XUMHbcfn4En8xRP7Mg",
-          "3AVieqUyGdEcjgXqpazg9UrdjKRLuk8eTEcZvboeZ6jT"
-        ],
-        "hubSenders": 44,
-        "words": "Jd97…P7Mg's money trail stops at 3AVi…Z6jT, which received SOL from 44+ different wallets in 30 days (an exchange or service), so it can't be followed further."
-      },
-      {
-        "wallet": "A8A9GoxfmcjY2QAQ8tYS98SqDBF6hUFDmxAKBsLw29sL",
-        "buyShare": 0.0019972844887670062,
-        "trades": 1,
-        "end": "no-funding-found",
-        "path": [
-          "A8A9GoxfmcjY2QAQ8tYS98SqDBF6hUFDmxAKBsLw29sL"
-        ],
-        "words": "A8A9…29sL received no SOL in the last 30 days; its funding is older."
+        "hubSenders": 231,
+        "words": "G6un…Kzhi's money trail stops at 8JUE…gxfF, which received SOL from 231+ different wallets in 30 days (an exchange or service), so it can't be followed further."
       }
     ],
     "teamSet": [
