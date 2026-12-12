@@ -28,6 +28,7 @@ export default async function Case({ params }: { params: Promise<{ name: string 
       <header className="p-top">
         <p className="p-kicker">{c.token}</p>
         <h1 className="p-meaning">{p.meaning}</h1>
+        {p.descriptor && <p className="p-descriptor">{p.descriptor}</p>}
         <div className="p-badges">
           {p.badges.map((b) => <span key={b.text} className={`p-badge ${b.tone}`}><i className="p-dot" aria-hidden="true" />{b.text}</span>)}
         </div>

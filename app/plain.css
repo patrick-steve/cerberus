@@ -322,3 +322,6 @@
 /* zesty: what we checked about the tiny trade's buyer (marketing, 13 Dec). Landing links here as #buyer. */
 .p-buyer { margin-top: var(--s-400); padding-top: var(--s-300); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + var(--s-300)); }
 .p-buyer h3 { margin: 0 0 var(--s-200); font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: var(--ink); }
+
+/* Case pages: what the case name is, where the bare name reads like an error (judge run 4). */
+.p-top .p-descriptor { margin: var(--s-200) 0 0; font-size: 1rem; line-height: 1.5rem; color: var(--ink-2); }

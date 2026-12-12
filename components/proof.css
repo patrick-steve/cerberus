@@ -5,7 +5,7 @@
 .l-panel h3 { font-size: 2.25rem; line-height: 2.625rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; margin: 0; }
 .l-panel p { font-size: 1.25rem; line-height: 1.875rem; color: var(--ink-2); margin: var(--s-200) 0 0; max-width: 46ch; text-wrap: pretty; }
 .l-table { width: 100%; max-width: 88rem; margin: var(--s-700) auto var(--s-200); border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: left; }
-.l-table .c-team { width: 14%; } .l-table .c-did { width: 28%; } .l-table .c-cerb { width: 30%; }
+.l-table .c-team { width: 13%; } .l-table .c-did { width: 24%; } .l-table .c-cerb { width: 27%; }
 .l-table th, .l-table td { padding: var(--s-300) var(--s-300); vertical-align: middle; border-bottom: 1px solid var(--line); }
 .l-table thead th { vertical-align: bottom; padding-block: var(--s-200); font-size: 0.9375rem; line-height: 1.375rem; font-weight: 600; color: var(--ink-3); text-wrap: balance; }
 .l-table tbody th { font-size: 1.5rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
@@ -29,7 +29,7 @@
   .l-table th, .l-table td { padding: var(--s-200); }
   .l-table tbody th { font-size: 1.25rem; line-height: 1.75rem; }
   .l-table td { font-size: 1rem; line-height: 1.5rem; }
-  .l-table .c-team { width: 15%; } .l-table .c-did { width: 27%; } .l-table .c-cerb { width: 30%; }
+  .l-table .c-team { width: 14%; } .l-table .c-did { width: 24%; } .l-table .c-cerb { width: 28%; }
 }
 
 @media (max-width: 960px) {

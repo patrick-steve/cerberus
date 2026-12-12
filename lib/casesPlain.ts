@@ -8,9 +8,9 @@ export const CASES_PAGE = {
   spikeIntro: "These locks, on a popular Solana lock service, Streamflow, released tokens on a single price reading. We checked the same moment the way Cerberus would.",
   spikeCols: ["Lock", "What happened", "Under Cerberus"],
   spikeRows: [
-    { name: "zesty", lock: "zesty, 9 Jul 2025", happened: "A trade worth less than a cent showed a price 37 times the real price at that moment, on one market. 90 seconds later, 20 million tokens were released.", under: "Would have stayed locked. The price had held the target in 0 of 166 traded hours that week." }, // N20, N22
-    { name: "0x", lock: "0x, 28 Aug 2026", happened: "Tiny buys every 6 to 9 seconds for 5 minutes. Across markets, the price over those 5 minutes was only 56% of the target. Within a day it was about a tenth of it.", under: "Would have stayed locked. The lock was 12 hours old, and the price has to hold a week." }, // N21
-    { name: "fkeupw", lock: "FkeuPW, 1 Jul 2026", happened: "The lock opened 2 minutes after it was made. The owner sold all 784 million tokens 7 seconds after the tokens reached them, and the price fell 97% within the hour.", under: "Would have stayed locked. The lock was 2 minutes old, and the price has to hold a week." }, // N21
+    { name: "zesty", lock: "A token called zesty, 9 Jul 2025", happened: "A trade worth less than a cent showed a price 37 times the real price at that moment, on one market. 90 seconds later, 20 million tokens were released.", under: "Would have stayed locked. The price had held the target in 0 of 166 traded hours that week." }, // N20, N22
+    { name: "0x", lock: "A token called 0x, 28 Aug 2026", happened: "Tiny buys every 6 to 9 seconds for 5 minutes. Across markets, the price over those 5 minutes was only 56% of the target. Within a day it was about a tenth of it.", under: "Would have stayed locked. The lock was 12 hours old, and the price has to hold a week." }, // N21
+    { name: "fkeupw", lock: "A token known by its address, FkeuPW…, 1 Jul 2026", happened: "The lock opened 2 minutes after it was made. The owner sold all 784 million tokens 7 seconds after the tokens reached them, and the price fell 97% within the hour.", under: "Would have stayed locked. The lock was 2 minutes old, and the price has to hold a week." }, // N21
   ],
   spikeLabel: "Replay on past price data: what Cerberus would have done at the second each lock opened. Price hold test only. Data by CoinGecko API.",
   dealsHead: "Real founder pay deals",
@@ -32,6 +32,7 @@ export interface CasePlain {
   sowhat?: [string, string]; // the "so what", set apart in the withheld tone: [bold lead, rest]
   evidence?: string[];
   txs?: boolean; // show the transaction links as evidence
+  descriptor?: string; // judge run 4: a small line under the title where the case name reads like an error
   buyer?: { head: string; text: string }; // zesty: what we checked about the tiny trade's buyer (N50), anchored #buyer
 }
 
@@ -75,6 +76,7 @@ export const CASE_PLAIN: Record<string, CasePlain> = {
   },
   zesty: {
     kind: "spike",
+    descriptor: "A token called zesty, 9 Jul 2025",
     meaning: "One trade worth less than a cent released 20 million tokens. Under Cerberus, they would have stayed locked through the spike.", // N20, N22
     badges: [{ text: "The real lock: Opened", tone: "withheld" }, { text: "Under Cerberus: Would have stayed locked", tone: "neutral" }],
     // The chain in marketing's checked words (N47, N22, N50, N48, N49): a sequence, never "the rounding caused the release".
@@ -88,6 +90,7 @@ export const CASE_PLAIN: Record<string, CasePlain> = {
   },
   "0x": {
     kind: "spike",
+    descriptor: "A token called 0x, 28 Aug 2026",
     meaning: "A burst of tiny buys opened this lock. Under Cerberus it would have stayed locked: the price has to hold a week, and the lock was 12 hours old.",
     badges: [{ text: "The real lock: Opened", tone: "withheld" }, { text: "Under Cerberus: Would have stayed locked", tone: "neutral" }],
     happened: "On 28 Aug 2026, tiny buys came every 6 to 9 seconds for 5 minutes. Across markets, the price over those 5 minutes was only 56% of the target, yet the lock opened. Within a day the price was about a tenth of the target.",
@@ -95,6 +98,7 @@ export const CASE_PLAIN: Record<string, CasePlain> = {
   },
   fkeupw: {
     kind: "spike",
+    descriptor: "A token known by its address, FkeuPW…, 1 Jul 2026",
     meaning: "This lock opened 2 minutes after it was made, and the owner sold everything 7 seconds later. Under Cerberus, it couldn’t have opened before a week had passed.",
     badges: [{ text: "The real lock: Opened", tone: "withheld" }, { text: "Under Cerberus: Would have stayed locked", tone: "neutral" }],
     happened: "On 1 Jul 2026, the lock opened 2 minutes after it was created. The owner sold all 784 million tokens 7 seconds after the tokens reached them. The price fell 97% within the hour.",

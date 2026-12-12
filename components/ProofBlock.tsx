@@ -21,7 +21,7 @@ export const PROOF = {
   tradeoff: ["The tradeoff:", "a week is faster than three months, so a week that later fades still passes the first share’s price test, as with Umbra. Cerberus guards against spikes, not against every later dip. Each later share needs its own target to hold a week."] as [string, string],
 };
 const TABLE: { name: string; did: string; without: Cell; with: Cell }[] = [
-  { name: "ripcars", did: "Doubled and held there for months.", without: ["pays", "Their three month average first reached double 54 days later, on the first day it had 90 days of data."], with: ["pays", "Would pass 30 Aug 2026, after a week held."] }, // N44, N45, N51
+  { name: "ripcars", did: "Doubled and held there for months.", without: ["pays", "Their three month average first reached double 54 days later. Most of that gap is the test’s length: a three month average needs three months of data."], with: ["pays", "Would pass 30 Aug 2026, after a week held."] }, // N44, N45, N51
   { name: "avici", did: "Held double for a week in June.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would pass 18 Jun 2026."] }, // N44, N45
   { name: "umbra", did: "Held double for one week, just barely, then slipped back.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would pass 10 Nov 2026, for the one week it held."] }, // N44, N45
   { name: "credible", did: "Touched double on 24 days, never for a week.", without: ["spike", "Their own rule hasn’t reached double either. A lock that opens on one price reading would have paid on any of those 24 days."], with: ["no", "Wouldn’t pass. A spike isn’t growth."] }, // N42, N44
