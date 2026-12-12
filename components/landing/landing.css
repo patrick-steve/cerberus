@@ -117,27 +117,6 @@ html.lenis, html.lenis body { height: auto; }
 
 /* 5. Does it work: one plain table, a row per team; Cerberus's column is raised and its head lamp amber. */
 .l-proof { justify-content: flex-start; }
-.l-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-300); width: 100%; max-width: 88rem; margin: var(--s-700) auto 0; text-align: left; }
-.l-panel { background: var(--raised); border-radius: var(--r-3xl); padding: var(--s-600); }
-.l-panel h3 { font-size: 2.25rem; line-height: 2.625rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; margin: 0; }
-.l-panel p { font-size: 1.25rem; line-height: 1.875rem; color: var(--ink-2); margin: var(--s-200) 0 0; max-width: 46ch; text-wrap: pretty; }
-.l-table { width: 100%; max-width: 88rem; margin: var(--s-700) auto var(--s-200); border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: left; }
-.l-table .c-team { width: 14%; } .l-table .c-did { width: 28%; } .l-table .c-cerb { width: 30%; }
-.l-table th, .l-table td { padding: var(--s-300) var(--s-300); vertical-align: middle; border-bottom: 1px solid var(--line); }
-.l-table thead th { vertical-align: bottom; padding-block: var(--s-200); font-size: 0.9375rem; line-height: 1.375rem; font-weight: 600; color: var(--ink-3); text-wrap: balance; }
-.l-table tbody th { font-size: 1.5rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
-.l-table td { font-size: 1.125rem; line-height: 1.625rem; color: var(--ink-2); text-wrap: pretty; }
-.l-table .is-c { background: var(--raised); color: var(--ink); font-weight: 600; border-bottom-color: color-mix(in srgb, var(--line) 60%, var(--raised)); }
-.l-table thead .is-c { color: var(--earned); font-size: 1.0625rem; border-radius: var(--r-2xl) var(--r-2xl) 0 0; }
-.l-table tbody tr:last-child .is-c { border-radius: 0 0 var(--r-2xl) var(--r-2xl); border-bottom-color: transparent; }
-.l-table tbody tr:last-child > * { border-bottom-color: transparent; }
-.l-out { display: block; padding-left: 1.375rem; text-indent: -1.375rem; }
-.l-mark { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.625rem; border-radius: 50%; border: 2px solid var(--ink-3); vertical-align: 0.0625rem; }
-.l-mark.pays { background: var(--ink-3); }
-.l-mark.spike { background: var(--withheld); border-color: var(--withheld); }
-.l-table td:has(.l-mark.spike) { color: var(--withheld); }
-.l-table .is-c .l-mark { border-color: var(--earned); }
-.l-table .is-c .l-mark.pays { background: var(--earned); }
 .l-proof .l-take { margin-top: var(--s-500); max-width: 52ch; }
 
 /* A. What changes: one huge line given the whole screen, then three readers in hairline columns. */
@@ -200,9 +179,6 @@ html.lenis, html.lenis body { height: auto; }
 .l-faq-list dt { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; color: var(--ink); text-wrap: balance; }
 .l-faq-list dd { margin: 0; font-size: 1rem; line-height: 1.5rem; color: var(--ink-2); max-width: 62ch; text-wrap: pretty; }
 
-/* Tablet and phone: the vault on top, the words under it; each step is a numbered dot on its part. */
-@media (max-width: 1100px) {
-}
 @media (max-width: 900px) {
   .l-how { height: 360vh; }
   .l-stage { display: flex; flex-direction: column; padding: calc(var(--nav-h) + var(--s-100)) var(--gut) var(--s-300); }
@@ -258,9 +234,8 @@ html.lenis, html.lenis body { height: auto; }
   .l-changes { padding-bottom: var(--s-700); }
   .l-changes-top { min-height: 90svh; padding: var(--s-800) 0; }
   .l-huge { font-size: 2.25rem; line-height: 2.625rem; letter-spacing: -0.02em; }
-  .l-panel { padding: var(--s-300); border-radius: var(--r-2xl); }
-  .l-panel h3, .l-for-one h3 { font-size: 1.375rem; line-height: 1.875rem; }
-  .l-panel p, .l-for-one p { font-size: 1rem; line-height: 1.5rem; }
+  .l-for-one h3 { font-size: 1.375rem; line-height: 1.875rem; }
+  .l-for-one p { font-size: 1rem; line-height: 1.5rem; }
   .l-flow { padding-left: 3.25rem; }
   .l-flow::before { left: 1.125rem; }
   .l-flow-n { left: -3.25rem; width: 2.25rem; height: 2.25rem; }
@@ -280,16 +255,6 @@ html.lenis, html.lenis body { height: auto; }
   .l-faq-list > div { padding: var(--s-300) 0; }
   .l-faq-list dt { font-size: 1.125rem; line-height: 1.75rem; }
 }
-/* Mid widths: the same table, one size smaller; the timeline's big numerals fit their column. */
-@media (max-width: 1200px) {
-  .l-panel { padding: var(--s-400); }
-  .l-panel h3 { font-size: 1.75rem; line-height: 2.125rem; }
-  .l-panel p { font-size: 1.125rem; line-height: 1.75rem; }
-  .l-table th, .l-table td { padding: var(--s-200); }
-  .l-table tbody th { font-size: 1.25rem; line-height: 1.75rem; }
-  .l-table td { font-size: 1rem; line-height: 1.5rem; }
-  .l-table .c-team { width: 15%; } .l-table .c-did { width: 27%; } .l-table .c-cerb { width: 30%; }
-}
 @media (min-width: 761px) and (max-width: 1100px) {
   .l-tl-big { font-size: 5rem; left: var(--s-200); }
 }
@@ -299,18 +264,6 @@ html.lenis, html.lenis body { height: auto; }
   .l-for-one { padding: var(--s-300) 0; }
   .l-for-one + .l-for-one { border-left: 0; border-top: 1px solid var(--line); }
   .l-built-cols { grid-template-columns: 1fr; gap: var(--s-600); max-width: 40rem; }
-  .l-panels { grid-template-columns: 1fr; max-width: 40rem; }
-  .l-table, .l-table tbody, .l-table tr, .l-table th, .l-table td { display: block; width: auto; }
-  .l-table { margin-top: var(--s-500); max-width: 40rem; }
-  .l-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .l-table tbody tr { padding: var(--s-400) 0; border-top: 1px solid var(--line); }
-  .l-table tbody th, .l-table td, .l-table .is-c { padding: 0; border: 0; }
-  .l-table tbody th { font-size: 1.375rem; line-height: 1.875rem; }
-  .l-table td.is-did { margin: var(--s-75) 0 var(--s-200); font-size: 1rem; line-height: 1.5rem; }
-  .l-table tbody td[data-label] { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: var(--s-200); padding: var(--s-100) 0; font-size: 1rem; line-height: 1.5rem; }
-  .l-table td[data-label]::before { content: attr(data-label); color: var(--ink-3); font-weight: 500; }
-  .l-table td.is-c, .l-table tbody tr:last-child td.is-c { margin-top: var(--s-100); padding: 0.75rem var(--s-200); border-radius: var(--r-xl); }
-  .l-table td.is-c::before { color: var(--earned); font-weight: 600; }
 }
 
 @media (prefers-reduced-motion: reduce) {

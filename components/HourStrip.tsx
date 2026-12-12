@@ -1,4 +1,4 @@
-// One cell per hour of the hold window. Green: at or above the milestone across pools.
+// One cell per hour of the hold window. Green: at or above the price target across trusted markets.
 // Grey: below. Hatched: no trades. Dashed: before the lock existed. No price axis, by design.
 export function HourStrip({ mask, label }: { mask: string; label: string }) {
   const cls: Record<string, string> = { "1": "h1", "0": "h0", "-": "hn", ".": "hp" };
@@ -16,7 +16,7 @@ export function HourStrip({ mask, label }: { mask: string; label: string }) {
 export function StripLegend() {
   return (
     <div className="legend strip-legend" aria-hidden="true">
-      <span><b className="h1" />held at or above the milestone</span>
+      <span><b className="h1" />at or above the price target</span>
       <span><b className="h0" />below it</span>
       <span><b className="hn" />no trades</span>
       <span><b className="hp" />before the lock existed</span>

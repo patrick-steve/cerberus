@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { COPY } from "@/lib/copy";
-import { loadCase, StreamflowCase, IcoCase } from "@/lib/cases";
+import { loadCase, StreamflowCase } from "@/lib/cases";
 import Vault from "@/components/landing/Vault";
 import Scroll from "@/components/landing/Scroll";
 import { CountUp } from "@/components/landing/CountUp";
 import { TaglineReveal } from "@/components/landing/TaglineReveal";
+import { ProofBlock, PROOF } from "@/components/ProofBlock";
 import "@/components/landing/landing.css";
 
 // Words: Longtail/landing-pitch.md, "FINAL PLAIN LANDING (12 Dec)", verbatim (marketing). Numbers: VERIFIED-NUMBERS.md only
@@ -24,27 +25,6 @@ const STEPS: [string, string, string][] = [
   ["release", "Pay out.", "Then that share is released. If over a quarter of the buying traces back to wallets the team funded, it’s held back."], // N29
 ];
 
-// Screen 5 (v3): how Cerberus would have helped, then one compact row per team (N42, N44, N45).
-// Words: Longtail/landing-pitch.md, "### 5 (v3, 12 Dec…)", verbatim (marketing).
-// A cell is [mark, words]: "pays" filled dot, "no" empty dot, "spike" the bad payout (red).
-type Cell = ["pays" | "no" | "spike", string];
-const PROOF = {
-  head: "What Cerberus would have done for 4 real teams",
-  sub: "On MetaDAO, a Solana launch platform, founders get more tokens as the price rises. We replayed four of these deals at the same first target, double the sale price, hour by hour.",
-  panels: [
-    ["For founders: real growth gets paid sooner.", "Rip Cars held double, and Cerberus would have paid it 54 days before its own three month rule. Avici held double in June; Cerberus would have paid then, and its own rule hasn’t reached it yet."], // N44, N45
-    ["For holders: a spike can’t pay the team out.", "Credible touched double on 24 days but never held a week. A spike lock would have paid the team; Cerberus wouldn’t have."], // N42, N44
-  ],
-  cols: ["Team", "What happened", "Without Cerberus", "With Cerberus"],
-  takeaway: "Cerberus pays when growth holds for a week. Not on a spike, and not months later.",
-};
-const TABLE: { name: string; did: string; without: Cell; with: Cell }[] = [
-  { name: "ripcars", did: "Doubled and kept holding.", without: ["pays", "Their own rule would pay 54 days later."], with: ["pays", "Would be paid 30 Aug 2026, as soon as it held a week."] }, // N44, N45
-  { name: "avici", did: "Held double for a week in June.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would be paid 18 Jun 2026."] }, // N44, N45
-  { name: "umbra", did: "Held double for one week, just barely, then slipped back.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would be paid 10 Nov 2026, for the one week it held."] }, // N44, N45
-  { name: "credible", did: "Touched double on 24 days, never for a week.", without: ["spike", "A spike lock would pay the team on a spike."], with: ["no", "Would not be paid. A spike isn’t growth."] }, // N42, N44
-];
-const Mark = ({ c }: { c: Cell }) => <span className="l-out"><span className={`l-mark ${c[0]}`} aria-hidden="true" />{c[1]}</span>;
 
 // Screens A and B: Longtail/landing-pitch.md, "## SCREENS A and B (12 Dec…)", verbatim (marketing).
 const CHANGES = {
@@ -87,7 +67,6 @@ const FAQ: [string, string][] = [
 
 export default function Home() {
   const z = loadCase<StreamflowCase>("zesty")!;
-  const cases = Object.fromEntries(TABLE.map((r) => [r.name, loadCase<IcoCase>(r.name)!]));
 
   return (
     <div className="landing">
@@ -169,30 +148,7 @@ export default function Home() {
           <h2 id="proof-h" className="l-head">{PROOF.head}</h2>
           <p className="l-intro">{PROOF.sub}</p>
         </header>
-        <div className="l-panels">
-          {PROOF.panels.map(([h, t]) => (
-            <article key={h} className="l-panel">
-              <h3>{h}</h3>
-              <p>{t}</p>
-            </article>
-          ))}
-        </div>
-        <table className="l-table" aria-label={PROOF.head}>
-          <colgroup><col className="c-team" /><col className="c-did" /><col /><col className="c-cerb" /></colgroup>
-          <thead>
-            <tr>{PROOF.cols.map((h, i) => <th key={h} scope="col" className={i === 3 ? "is-c" : undefined}>{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {TABLE.map((r) => (
-              <tr key={r.name}>
-                <th scope="row">{cases[r.name].token}</th>
-                <td className="is-did">{r.did}</td>
-                <td data-label={PROOF.cols[2]}><Mark c={r.without} /></td>
-                <td data-label={PROOF.cols[3]} className="is-c"><Mark c={r.with} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ProofBlock />
         <p className="l-take">{PROOF.takeaway}</p>
         <p className="l-label">{REPLAY_LABEL}</p>
         <Link className="l-link" href="/cases">See each case<span aria-hidden="true"> →</span></Link>

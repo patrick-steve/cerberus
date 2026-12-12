@@ -1,87 +1,113 @@
 import { COPY } from "@/lib/copy";
 import Link from "next/link";
-import { runLog, watchedLocks } from "@/lib/watcher";
-import { storeGetMany, keys } from "@/lib/store";
+import { runLog, watchedLocks, RunEntry } from "@/lib/watcher";
+import { storeGetMany, storeBeat, keys } from "@/lib/store";
+import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone } from "@/lib/plain";
+import "../plain.css";
 
+// Words: Longtail/pages-plain.md, "## /watcher", verbatim (marketing). N31 (24 hour test hold), N33 (15 minutes, 6 hours).
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Watcher run log" };
-const day = (ts: number) => new Date(ts * 1000).toISOString().slice(0, 10);
-const time = (ts: number) => new Date(ts * 1000).toISOString().slice(11, 16) + " UTC";
-const when = (ts: number) => `${day(ts)} ${time(ts)}`;
-const words = (s: string) => s.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
-const cls = (o: string) => (o === "EARNED" ? "earned" : o === "WITHHELD" ? "withheld" : "");
+export const metadata = { title: "The watcher" };
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = (ts: number) => { const d = new Date(ts * 1000); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const time = (ts: number) => new Date(ts * 1000).toISOString().slice(11, 16);
+const ago = (s: number) => { const m = Math.max(0, Math.round(s / 60)); return m < 120 ? `${m} minute${m === 1 ? "" : "s"} ago` : `${Math.round(m / 60)} hours ago`; };
 
 export default async function Watcher() {
   const log = await runLog(150);
   const locks = await watchedLocks();
-  const titles = Object.fromEntries((await storeGetMany(locks.concat(log.map((e) => e.lock)).map((a) => keys.lockMeta(a)))).map((m, i) => [locks.concat(log.map((e) => e.lock))[i], m?.title]));
-  // Rows where something happened stay in view; a repeat that only logged the same verdict is folded,
-  // except each lock's newest row, which shows where it stands now.
-  const newest = new Set<string>();
-  const isQuiet = (e: (typeof log)[number]) => !e.tx && !e.review && /^logged only/.test(e.action);
-  const shown: typeof log = [], quiet: typeof log = [];
+  const all = locks.concat(log.map((e) => e.lock));
+  const titles = Object.fromEntries((await storeGetMany(all.map((a) => keys.lockMeta(a)))).map((m, i) => [all[i], plainTitle(m?.title as string | undefined)]));
+  // Each lock's newest row shows where it stands now; later repeats that only noted the same decision are folded.
+  const newest = new Map<string, RunEntry>();
+  const isQuiet = (e: RunEntry) => !e.tx && !e.review && /^logged only/.test(e.action);
+  const shown: RunEntry[] = [], quiet: RunEntry[] = [];
   for (const e of log) {
-    if (!newest.has(e.lock)) { newest.add(e.lock); shown.push(e); }
+    if (!newest.has(e.lock)) { newest.set(e.lock, e); shown.push(e); }
     else (isQuiet(e) ? quiet : shown).push(e);
   }
-  const onChain = log.filter((e) => e.tx).length;
+  const written = log.filter((e) => e.tx).length;
+  const now = Date.now() / 1000;
+  // The last finished pass from any watcher (PC, schedule or cron); without Redis, the newest log row.
+  const last = (await storeBeat("watch")) ?? log[0]?.at ?? null;
+  const late = last !== null && now - last > 30 * 60; // honesty rule: never hide a stalled watcher
+
   return (
-    <>
-      <h1>The watcher</h1>
-      <p className="lede">It checks every live lock on its own, every 15 minutes, records each verdict on Solana, and on a lock&rsquo;s date releases what&rsquo;s left. No one has to ask or sign.</p>
-      <div className="pulse-line" role="status">
-        {log[0] && <span>Last pass <b>{when(log[0].at)}</b></span>}
-        <span><b>{locks.length}</b> lock{locks.length === 1 ? "" : "s"} watched</span>
-        <span><b>{onChain}</b> onchain action{onChain === 1 ? "" : "s"} in the latest {log.length} checks</span>
+    <div className="p-page">
+      <header className="p-top">
+        <h1>The watcher</h1>
+        <p className="p-lede">Cerberus checks every live lock by itself, every 15 minutes. It writes each new decision to Solana&rsquo;s public record, and on a lock&rsquo;s end date it releases what&rsquo;s left. Nobody has to press a button.</p>
+      </header>
+
+      <div className="p-tiles" role="status">
+        <div className={`p-tile${late ? " is-late" : ""}`}>
+          {last === null ? <><span className="p-tile-k">Last check</span><b>None yet</b></>
+            : late ? <><span className="p-tile-k"><i className="p-dot late" aria-hidden="true" />Running late</span><b>last check {time(last)} UTC</b><span className="p-tile-s">{day(last)}</span></>
+            : <><span className="p-tile-k"><i className="p-dot live" aria-hidden="true" />Last check</span><b>{time(last)} UTC</b><span className="p-tile-s">({ago(now - last)})</span></>}
+        </div>
+        <div className="p-tile"><span className="p-tile-k">Locks being watched</span><b>{locks.length}</b></div>
+        <div className="p-tile"><span className="p-tile-k">Decisions written to Solana</span><b>{written}</b><span className="p-tile-s">in the latest {log.length} checks</span></div>
       </div>
-      <ul className="watch-list" aria-label="Locks the watcher checks">
-        {locks.map((a) => <li key={a}><Link href={`/lock/${a}`}>{titles[a] ?? a}</Link></li>)}
-      </ul>
 
-      <h2>Run log, newest first</h2>
-      {log.length === 0 ? <p className="muted">No passes yet.</p> : (
-        <>
-          <LogTable rows={shown} titles={titles} />
-          {quiet.length > 0 && (
-            <details className="more small">
-              <summary>{quiet.length} repeat checks that changed nothing (same verdict, logged only)</summary>
-              <LogTable rows={quiet} titles={titles} />
-            </details>
-          )}
-        </>
-      )}
-      <p className="muted small">Verdicts from {COPY.name}&rsquo;s checker on CoinGecko market data. {COPY.attribution}.</p>
-
-      <div className="panel" data-reveal>
-        <h3>How it runs</h3>
-        <ul>
-          <li>Every verdict change is recorded on chain; a repeat verdict is recorded every 6 hours, and logged only in between.</li>
-          <li>An earned milestone is recorded and paid out in the same transaction.</li>
-          <li>Once a lock&rsquo;s release date passes, the watcher releases what&rsquo;s left, with no checker signature.</li>
-          <li>After a lock&rsquo;s hold window has run, the watcher has the agent review the token&rsquo;s market (at most every 6 hours per token, and fresh before any release). The agent can hold a slice back, never release one.</li>
+      {locks.length > 0 && (
+        <ul className="p-cards" aria-label="Locks being watched">
+          {locks.map((a) => {
+            const e = newest.get(a);
+            return (
+              <li key={a} className="p-card">
+                <h2>{titles[a] ?? a}</h2>
+                <p className={`p-status ${e ? outcomeTone(e.outcome) : "waiting"}`}><i className="p-dot" aria-hidden="true" />{e ? plainStatus(e.outcome, e.reason) : "Not yet"}</p>
+                <Link className="p-go" href={`/lock/${a}`}>Open this lock<span aria-hidden="true"> →</span></Link>
+              </li>
+            );
+          })}
         </ul>
-      </div>
-    </>
+      )}
+      <p className="p-note">Test locks use a 24 hour hold, so you can see results sooner. Real locks use a week.</p>
+
+      <section className="p-sec" aria-labelledby="log-h">
+        <h2 id="log-h" className="p-h2">Every check, newest first</h2>
+        {log.length === 0 ? <p className="p-note">No checks yet.</p> : (
+          <>
+            <LogTable rows={shown} titles={titles} />
+            {quiet.length > 0 && (
+              <details className="p-more">
+                <summary>{quiet.length} more checks with the same decision, noted here only</summary>
+                <LogTable rows={quiet} titles={titles} />
+              </details>
+            )}
+          </>
+        )}
+        <p className="p-foot">Solana&rsquo;s record holds only each decision and its reason, never a price. <a href={COPY.attributionUrl}>{COPY.attribution}</a>.</p>
+      </section>
+    </div>
   );
 }
 
-function LogTable({ rows, titles }: { rows: Awaited<ReturnType<typeof runLog>>; titles: Record<string, string | undefined> }) {
+function LogTable({ rows, titles }: { rows: RunEntry[]; titles: Record<string, string | undefined> }) {
   return (
-    <table className="log runs">
-      <thead><tr><th>Time</th><th>Lock</th><th>Verdict</th><th>What it did</th></tr></thead>
+    <table className="p-log">
+      <thead><tr><th scope="col">When</th><th scope="col">Lock</th><th scope="col">Decision</th><th scope="col">Why</th><th scope="col">What happened</th></tr></thead>
       <tbody>
-        {rows.map((e) => (
-          <tr key={e.id}>
-            <td className="time"><b>{time(e.at)}</b>{day(e.at)}</td>
-            <td><Link href={`/lock/${e.lock}`}>{titles[e.lock] ?? e.title}</Link>{e.tranche !== null && <span className="muted">, milestone {e.tranche + 1}</span>}</td>
-            <td>
-              <span className={`st ${cls(e.outcome)}`}>{words(e.outcome)}</span>: {e.reason}
-              <span className="why">{e.explanation}</span>
-              {e.review && <span className="agent"><strong>Agent{e.review.changed ? " held this slice back" : ""}:</strong> {e.review.headline} <span className="muted">({e.review.fresh ? `new review, ${e.review.tools} investigation steps` : `review from ${when(e.review.at)} reused`})</span> <Link href={`/token/${e.review.mint}#review`}>See the review</Link></span>}
-            </td>
-            <td className="did">{e.tx ? <><span>{words(e.action)}</span><br /><a href={e.tx}>Transaction</a></> : <span className="quiet-act">{words(e.action)}</span>}</td>
-          </tr>
-        ))}
+        {rows.map((e) => {
+          const why = plainWhy(e.reason, e.explanation);
+          const act = plainAction(e.action);
+          return (
+            <tr key={e.id}>
+              <td data-label="When" className="p-when"><b>{time(e.at)} UTC</b><span>{day(e.at)}</span></td>
+              <td data-label="Lock" className="p-lock"><Link href={`/lock/${e.lock}`}>{titles[e.lock] ?? plainTitle(e.title)}</Link></td>
+              <td data-label="Decision"><span className={`p-status ${outcomeTone(e.outcome)}`}><i className="p-dot" aria-hidden="true" />{plainOutcome(e.outcome)}</span></td>
+              <td data-label="Why" className="p-why">
+                <span>{why ?? e.explanation}</span>
+                {why && <small>The checker&rsquo;s exact words: {e.explanation}</small>}
+                {e.review && <small className="p-agent">AI reviewer{e.review.changed ? ", held this share back" : ""}: {e.review.headline} <Link href={`/token/${e.review.mint}#review`}>See the review</Link></small>}
+              </td>
+              <td data-label="What happened" className="p-did">
+                {act.link && e.tx ? <>{act.text} (<a href={e.tx}>See it<span aria-hidden="true"> →</span></a>)</> : <span className="p-quiet">{act.text}</span>}
+              </td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

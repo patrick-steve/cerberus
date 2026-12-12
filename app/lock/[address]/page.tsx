@@ -18,8 +18,14 @@ import { releaseAfterDate } from "@/lib/chain/submit";
 
 import { fmtDate } from "@/lib/cases";
 import { EvidencePanel } from "@/components/Evidence";
+import { storeBeat } from "@/lib/store";
+import { plainOutcome, plainWhy, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS } from "@/lib/plain";
+import "../../plain.css";
+
+// Words: Longtail/pages-plain.md, "## Lock page" (marketing), verbatim. The checker's own sentences stay as small print.
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Lock" };
 const ex = (k: "tx" | "address", v: string) => `https://explorer.solana.com/${k}/${v}?cluster=devnet`;
 const when = (ts: number) => `${fmtDate(new Date(ts * 1000).toISOString())}, ${new Date(ts * 1000).toISOString().slice(11, 16)} UTC`;
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -63,127 +69,177 @@ export default async function LockPage({ params, searchParams }: { params: Promi
     }
   }
 
-  const statusCls = (o?: number) => (o === Outcome.EARNED ? "earned" : o === Outcome.WITHHELD ? "withheld" : "");
   const sig = typeof tx === "string" && /^[1-9A-HJ-NP-Za-km-z]{60,100}$/.test(tx) ? tx : null;
   const newestFirst = v.verdicts.map((r, vi) => ({ r, ev: verdictEvidence[vi] })).reverse();
   const SHOWN = 3;
 
-  const card = ({ r, ev }: (typeof newestFirst)[number]) => (
-    <div className="verdict-card" key={r.seq}>
-      <p className="meta">Milestone {r.tranche + 1}: {words(r.tranche)}. Recorded {when(r.recordedTs)}; judged the window ending {when(r.windowEnd)}.</p>
-      {ev?.source === "staged" && <p className="staged-label"><strong>{COPY.stagedWithheldLabel}</strong></p>}
-      <div className={`verdict ${Outcome[r.outcome].toLowerCase()}`}>{COPY.outcome[r.outcome]}</div>
-      <p><strong>{REASON_LABEL[r.reason as Reason]}.</strong> {ev?.explanation ?? ""}</p>
-      {ev?.evidence?.hourMask && <><HourStrip mask={ev.evidence.hourMask} label={ev.explanation} /><StripLegend /></>}
-      {ev?.source === "replay" && <p className="muted small">{COPY.replayCardLabel}</p>}
-      {(ev?.source === "watcher" || ev?.source === "staged") && ev.evidence && <EvidencePanel e={ev.evidence} pools={meta?.pools} devnet={ev.source === "staged"} />}
-      {ev?.review && <ReviewPanel r={ev.review} title="The agent's review for this verdict" />}
-      {ev?.source === "staged" && (
-        <p className="small"><strong>{COPY.stagedWithheldLabel}.</strong> Real devnet funding transfers: <a href={ev.fundingTxs?.fundTeam}>we fund the team wallet</a>, <a href={ev.fundingTxs?.teamFundsBuyers}>the team wallet funds two buyers and a middle wallet</a>, <a href={ev.fundingTxs?.middleFundsBuyer3}>the middle wallet funds the third buyer</a>. The market and trades are synthetic.</p>
-      )}
-      <p className="links">
-        {ev?.tx && <><a href={ev.tx}>The verdict transaction</a> ({COPY.noPriceLabel}) · </>}
-        <a href={ex("address", r.address)}>The onchain record</a>{ev?.source !== "staged" && <> · <Link href={`/lock/${address}?rerun=${r.seq}#rerun`}>Rerun this check</Link></>} · {COPY.attribution}
-      </p>
-    </div>
-  );
+  const staged = meta?.token === "staged";
+  const m = lock.tranches.length;
+  const newest = newestFirst[0];
+  const lastEarned = [...v.verdicts].reverse().find((r) => r.outcome === Outcome.EARNED);
+  const target = (i: number) => {
+    const ms = rule?.milestones[i] as any;
+    if (ms && "x" in ms) return `${ms.x} times its average in the week before the lock`;
+    return words(i).replace(/(\d+(?:\.\d+)?)× its average over the week before the lock/, "$1 times its average in the week before the lock");
+  };
+  let next = "";
+  if (SHOW_NEXT_CHECK && meta?.watch && !lock.fallbackDone) {
+    const beat = await storeBeat("watch");
+    next = ` Next check in about ${beat ? Math.max(1, Math.ceil((beat + 900 - now) / 60)) : 15} minutes.`;
+  }
+  let status: string, tone: string;
+  if (lock.fallbackDone) { status = "Released on its end date: everything left went to the recipient."; tone = "released"; }
+  else if (newest?.r.outcome === Outcome.WITHHELD) {
+    status = staged ? STAGED_STATUS : REASON_LABEL[newest.r.reason as Reason] === "Buying traced to the team" ? "Held back: the buying traced back to wallets the team funded." : "Held back.";
+    tone = "withheld";
+  } else if (earned > 0 && lastEarned) { status = `${earned} of ${m} price targets met. ${amt(lock.tranches[lastEarned.tranche])} tokens released on ${fmtDate(new Date(lastEarned.recordedTs * 1000).toISOString())}.`; tone = "earned"; }
+  else { status = `Locked. ${earned} of ${m} price targets met.${next}`; tone = "waiting"; }
+
+  const decision = ({ r, ev }: (typeof newestFirst)[number]) => {
+    const name = Outcome[r.outcome];
+    const reason = REASON_LABEL[r.reason as Reason];
+    const why = plainWhy(reason, ev?.explanation ?? "");
+    return (
+      <li className="p-dec" key={r.seq}>
+        <div className="p-dec-top">
+          <span className={`p-status ${outcomeTone(name)}`}><i className="p-dot" aria-hidden="true" />{plainOutcome(name)}</span>
+          <span className="p-dec-meta">Price target {r.tranche + 1}: {target(r.tranche)} · {when(r.recordedTs)}</span>
+        </div>
+        <p className="p-dec-why">{why ?? `${reason}. ${ev?.explanation ?? ""}`}</p>
+        {why && <p className="p-exact">The checker&rsquo;s exact words: {reason}. {ev?.explanation ?? ""}</p>}
+        {ev?.evidence?.hourMask && <div className="p-strip"><HourStrip mask={ev.evidence.hourMask} label={ev.explanation} /><StripLegend /></div>}
+        {ev?.source === "replay" && <p className="p-exact">{COPY.replayCardLabel}</p>}
+        {ev?.review && <ReviewPanel r={ev.review} title="The agent's review for this decision" />}
+        {(ev?.source === "watcher" || ev?.source === "staged") && ev.evidence && (
+          <details className="p-more"><summary>The evidence</summary><EvidencePanel e={ev.evidence} pools={meta?.pools} devnet={ev.source === "staged"} /></details>
+        )}
+        {ev?.source === "staged" && (
+          <p className="p-exact">Real test-network money transfers: <a href={ev.fundingTxs?.fundTeam}>we fund the team wallet</a>, <a href={ev.fundingTxs?.teamFundsBuyers}>the team wallet funds two buyers and a middle wallet</a>, <a href={ev.fundingTxs?.middleFundsBuyer3}>the middle wallet funds the third buyer</a>. The market and trades are made up.</p>
+        )}
+        <p className="p-dec-links">
+          {ev?.tx && <>Written to Solana: <a href={ev.tx}>see it<span aria-hidden="true"> →</span></a> · </>}
+          <a href={ex("address", r.address)}>The record on Solana</a>{ev?.source !== "staged" && <> · <Link href={`/lock/${address}?rerun=${r.seq}#rerun`}>Rerun this check</Link></>}
+        </p>
+      </li>
+    );
+  };
+
+  const xs = rule?.milestones.map((ms: any) => ("x" in ms ? ms.x : null)) ?? [];
+  const plainRule = rule && xs.length && xs.every((x) => x !== null)
+    ? `Release ${lock.tranches.every((t) => t === lock.tranches[0]) ? `${amt(lock.tranches[0])} tokens` : "a share"} each time the price reaches ${xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} and then ${xs[xs.length - 1]}`} times its average from the week before the lock and holds there for ${holdWords(rule.hold_hours)} on trusted markets. That needs at least ${rule.screens.min_traders_24h} traders and ${rule.screens.min_trades_24h} trades, and no more than ${Math.round(rule.screens.max_team_share * 100)}% of the buying from wallets the team funded.`
+    : null;
 
   return (
-    <>
-      <p className="crumb"><Link href="/watcher">&lsaquo; The watcher</Link></p>
+    <div className="p-page p-lockpage">
+      <p className="p-crumb"><Link href="/watcher"><span aria-hidden="true" className="p-back">←</span>The watcher</Link></p>
       {created && (
-        <div className="banner" role="status">
-          <span className="ok-mark">Confirmed on Solana devnet.</span>
-          <p>The lock is created and its rule is written into it.{sig && <> <a href={ex("tx", sig)}>View the transaction</a>.</>} The watcher checks it on its next pass; its first verdict is &ldquo;not yet&rdquo; until the hold window can be over.</p>
+        <div className="p-banner" role="status">
+          <p><b>Locked. Your lock is live on Solana&rsquo;s test network.</b>{sig && <> <a href={ex("tx", sig)}>View the transaction</a></>}</p>
         </div>
       )}
-      {released === "1" && <div className="banner" role="status"><span className="ok-mark">Released.</span><p>Everything still locked went to the recipient; no checker signature was needed.</p></div>}
-      {released === "0" && <div className="banner bad" role="alert"><span className="bad-mark">Not released.</span><p>The release transaction failed on devnet. Try again in a minute.</p></div>}
-      <h1 className="title-sm">{meta?.title ?? `Lock ${short(address)}`}</h1>
-      <p className="sub">{earned} of {lock.tranches.length} milestones earned. {lock.fallbackDone ? `The release date (${when(lock.fallbackTs)}) has passed and everything not earned has gone to the recipient.` : `Anything not earned is released to the recipient on ${when(lock.fallbackTs)}.`}</p>
-      {meta?.label && <p className="muted small">{meta.label}</p>}
-      {notUserCaption(meta?.token) && <p className="labels small"><strong>{notUserCaption(meta?.token)}.</strong></p>}
-      <div className="badge-row">
-        <img src={`/badge/${address}`} alt={`${COPY.name} badge: ${earned} of ${lock.tranches.length} milestones earned`} height={20} />
-        <span>Badge for this lock: <span className="mono-addr">/badge/{short(address)}</span></span>
-      </div>
-      <nav aria-label="On this page"><ul className="jump">
-        <li><a href="#milestones">Milestones</a></li>
-        <li><a href="#verdicts">Verdicts</a></li>
+      {released === "1" && <div className="p-banner" role="status"><p><b>Released.</b> The end date passed, so everything still locked went to the recipient. No approval was needed.</p></div>}
+      {released === "0" && <div className="p-banner bad" role="alert"><p><b>Not released.</b> The release transaction failed on Solana&rsquo;s test network. Try again in a minute.</p></div>}
+
+      <header className="p-top">
+        <p className="p-kicker">{plainTitle(meta?.title) ?? `Lock ${short(address)}`}</p>
+        <h1 className={`p-statusline ${tone}`}>{status}</h1>
+        {!lock.fallbackDone && <p className="p-lede">Anything not paid out is released on {when(lock.fallbackTs)}. After that, anyone can release it.</p>}
+        {staged ? <p className="p-label p-label-strong">{STAGED_LABEL}</p> : meta?.label && <p className="p-label">{meta.label}</p>}
+        {notUserCaption(meta?.token) && <p className="p-label"><strong>{notUserCaption(meta?.token)}.</strong></p>}
+      </header>
+
+      <nav aria-label="On this page"><ul className="p-jump">
+        <li><a href="#targets">Price targets</a></li>
+        <li><a href="#decisions">Decisions</a></li>
         <li><a href="#who-signs">Who signs?</a></li>
         <li><a href="#rule">The rule</a></li>
       </ul></nav>
 
-      <h2 id="milestones" className="section-h">Milestones</h2>
-      <table className="log stack">
-        <thead><tr><th>Milestone</th><th>Slice</th><th>Status</th></tr></thead>
-        <tbody>
-          {lock.tranches.map((t, i) => {
-            const rel = lock.releasedMask & (1 << i);
-            const last = [...v.verdicts].reverse().find((r) => r.tranche === i);
-            const byDate = rel && lock.fallbackDone && !(last?.outcome === Outcome.EARNED);
-            return (
-              <tr key={i}>
-                <td>{i + 1}. {words(i)}</td>
-                <td>{amt(t)} tokens{meta?.standIn ? ` (${COPY.standInLabel})` : ""}</td>
-                <td>{rel ? (byDate ? <span className="st">Released by date</span> : <><span className="st earned">Earned</span> {last ? when(last.recordedTs) : ""}</>) : last ? <><span className={`st ${statusCls(last.outcome)}`}>{COPY.outcome[last.outcome]}</span>: {REASON_LABEL[last.reason as Reason]}</> : "Not checked yet"}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <section className="p-sec" aria-labelledby="targets">
+        <h2 id="targets" className="p-h2">Price targets</h2>
+        <table className="p-log p-targets">
+          <thead><tr><th scope="col">Target</th><th scope="col">Share</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            {lock.tranches.map((t, i) => {
+              const rel = lock.releasedMask & (1 << i);
+              const last = [...v.verdicts].reverse().find((r) => r.tranche === i);
+              const byDate = rel && lock.fallbackDone && !(last?.outcome === Outcome.EARNED);
+              const [txt, tn] = rel ? (byDate ? ["Released on its end date", "released"] : ["Met, paid out", "earned"]) : last?.outcome === Outcome.WITHHELD ? ["Held back", "withheld"] : ["Waiting", "waiting"];
+              return (
+                <tr key={i}>
+                  <td data-label="Target" className="p-tgt"><b>{i + 1}.</b> {target(i)}</td>
+                  <td data-label="Share">{amt(t)} tokens{meta?.standIn ? " (test token)" : ""}</td>
+                  <td data-label="Status"><span className={`p-status ${tn}`}><i className="p-dot" aria-hidden="true" />{txt}</span>{rel && !byDate && last ? <span className="p-sub"> {when(last.recordedTs)}</span> : null}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
 
-      <h2 id="verdicts" className="section-h">Verdicts, newest first</h2>
-      {lastRun && <p className="muted small">The watcher last checked this lock at {when(lastRun.at)}: {lastRun.outcome.replace("_", " ").toLowerCase()} ({lastRun.reason.toLowerCase()}); {lastRun.tx ? "recorded on chain" : "same verdict as the newest record below, so logged only"}. <Link href="/watcher">Run log</Link></p>}
-      {v.verdicts.length === 0 && <p className="muted">No verdicts yet. The checker writes one here each time it judges a milestone, including &ldquo;not yet&rdquo;.</p>}
-      {newestFirst.slice(0, SHOWN).map(card)}
-      {newestFirst.length > SHOWN && (
-        <details className="more"><summary>{newestFirst.length - SHOWN} earlier verdict{newestFirst.length - SHOWN === 1 ? "" : "s"}</summary>{newestFirst.slice(SHOWN).map(card)}</details>
-      )}
-      {rerunResult && (
-        <div className="panel" id="rerun">
-          <h3>Rerun: {rerunResult.outcome}</h3>
-          <p>{rerunResult.explanation}</p>
-          {rerunResult.mask && <HourStrip mask={rerunResult.mask} label={rerunResult.explanation} />}
-          <p><span className={`tag ${rerunResult.matches ? "ok" : ""}`}>{rerunResult.matches ? "Matches the recorded verdict" : "Differs from the recorded verdict"}</span></p>
-          <p className="muted small">{COPY.rerunLabel} {COPY.attribution}.</p>
-        </div>
-      )}
+      <section className="p-sec" aria-labelledby="decisions">
+        <h2 id="decisions" className="p-h2">Every decision, newest first</h2>
+        {lastRun && <p className="p-intro">Last check: {when(lastRun.at)}. {plainOutcome(lastRun.outcome)}. {lastRun.tx ? "Written to Solana." : "Noted here only: same decision as the last one written."} <Link href="/watcher">The watcher</Link></p>}
+        {v.verdicts.length === 0 && <p className="p-intro">No decisions yet. The checker writes one here each time it judges a price target, including &ldquo;not yet&rdquo;.</p>}
+        <ol className="p-decs">{newestFirst.slice(0, SHOWN).map(decision)}</ol>
+        {newestFirst.length > SHOWN && (
+          <details className="p-more"><summary>{newestFirst.length - SHOWN} earlier decision{newestFirst.length - SHOWN === 1 ? "" : "s"}</summary><ol className="p-decs">{newestFirst.slice(SHOWN).map(decision)}</ol></details>
+        )}
+        {rerunResult && (
+          <div className="p-warn" id="rerun">
+            <h3 className="p-h3">Rerun: {rerunResult.outcome}</h3>
+            <p>{rerunResult.explanation}</p>
+            {rerunResult.mask && <HourStrip mask={rerunResult.mask} label={rerunResult.explanation} />}
+            <p><span className={`tag ${rerunResult.matches ? "ok" : ""}`}>{rerunResult.matches ? "Matches the recorded decision" : "Differs from the recorded decision"}</span></p>
+            <p className="p-exact">{COPY.rerunLabel} {COPY.attribution}.</p>
+          </div>
+        )}
+        <p className="p-foot">Solana&rsquo;s record holds only the decision and its reason, never a price. <a href={COPY.attributionUrl}>{COPY.attribution}</a>.</p>
+      </section>
 
       {liveReview && (
-        <>
-          <h2 className="section-gap">The agent&rsquo;s latest review</h2>
-          <p className="muted small">The watcher has the agent review this token after the hold window runs. It can hold a slice back, never release one.</p>
+        <section className="p-sec">
+          <h2 className="p-h2">The agent&rsquo;s latest review</h2>
+          <p className="p-intro">The watcher has the agent review this token after the hold window runs. It can hold a slice back, never release one.</p>
           <ReviewPanel r={liveReview} title="The agent's latest review of this token" />
-        </>
+        </section>
       )}
 
-      <h2 id="who-signs" className="section-gap">Who signs?</h2>
-      <div className="panel signs">
-        <dl className="facts">
-          <dt>Checker key</dt><dd><a className="mono-addr" href={ex("address", config.checker.toBase58())}>{config.checker.toBase58()}</a></dd>
-          <dt>Changing the checker</dt><dd>{config.pendingChecker ? `A change is pending; it can apply after ${when(config.pendingAfter)}.` : "No change pending. Any change waits 48 hours, in public, before it applies."}</dd>
-          <dt>Releases paused</dt><dd>{config.paused ? "Yes (the date below still applies)" : "No"}</dd>
-          <dt>Release date</dt><dd>{when(lock.fallbackTs)}. After it, anyone can release everything still locked to the recipient; no checker signature is needed.{lock.fallbackDone ? " Done: released by date." : ""}
+      <section className="p-sec" aria-labelledby="who-signs">
+        <h2 id="who-signs" className="p-h2">Who signs?</h2>
+        <dl className="p-rows">
+          <dt>Who approves early payouts</dt><dd>Cerberus&rsquo;s checker (approval key <a href={ex("address", config.checker.toBase58())}>{short(config.checker.toBase58())}</a>)</dd>
+          <dt>Changing the approval key</dt><dd>Waits 48 hours, in public, before it applies. {config.pendingChecker ? `A change is pending; it can apply after ${when(config.pendingAfter)}.` : "No change pending."}</dd>
+          <dt>Payouts paused</dt><dd>{config.paused ? "Yes (the end date still applies)" : "No"}</dd>
+          <dt>End date</dt><dd>{when(lock.fallbackTs)}. After it, anyone can release everything left, with no approval.{lock.fallbackDone ? " Done: released on its end date." : ""}
             {now >= lock.fallbackTs && !lock.fallbackDone && (
-              <form action={releaseNow}><input type="hidden" name="lock" value={address} /><button className="button" type="submit">Release after the date (anyone)</button></form>
+              <form action={releaseNow} className="p-release"><input type="hidden" name="lock" value={address} /><button className="button" type="submit">Release after the date (anyone)</button></form>
             )}</dd>
-          <dt>Recipient</dt><dd><a className="mono-addr" href={ex("address", lock.recipient.toBase58())}>{lock.recipient.toBase58()}</a>{lock.recipient.equals(lock.owner) ? " (the team itself)" : ""}</dd>
-          <dt>Program</dt><dd>{v.upgradeAuthority ? `${COPY.upgradeableLabel}: upgrade key ${short(v.upgradeAuthority)}` : "Immutable: no one can change the program"}</dd>
-          {meta?.teamWallets && <><dt>Team wallets checked</dt><dd>{meta.teamWallets.length === 0 ? "None listed or found." : meta.teamWallets.map((t: any) => <span key={t.address}><a href={meta?.token === "staged" ? ex("address", t.address) : `https://solscan.io/account/${t.address}`}>{short(t.address)}</a> ({t.source}). </span>)}</dd></>}
-          <dt>Still locked</dt><dd>{Number(v.vaultBalance ?? 0).toLocaleString("en-US")} tokens{meta?.standIn ? ` (${COPY.standInLabel})` : ""}</dd>
+          <dt>Who receives the tokens</dt><dd><a href={ex("address", lock.recipient.toBase58())}>{short(lock.recipient.toBase58())}</a>{lock.recipient.equals(lock.owner) ? " (the team itself)" : ""}</dd>
+          <dt>Can the program change?</dt><dd>{v.upgradeAuthority ? "Yes, in this test version. A real launch would lock it." : "No: no one can change the program."}</dd>
         </dl>
-      </div>
+      </section>
 
-      <h2 id="rule" className="section-gap">The rule</h2>
-      {rule ? (
-        <>
-          <p><span className={`tag ${ruleOk ? "ok" : ""}`}>{ruleOk ? "Fingerprint matches the one written into the lock" : "Fingerprint does NOT match the lock"}</span></p>
-          <p className="muted small">Fingerprint (sha256 of this exact text): <span className="mono-addr">{hashHex}</span>. {meta?.token === "staged" ? "This rule points at a synthetic market, so it can't be run again on CoinGecko data." : "Anyone with a CoinGecko key can run the checker again on this rule."}</p>
-          <pre className="rule">{JSON.stringify(rule, null, 2)}</pre>
-        </>
-      ) : <p className="muted">This lock&rsquo;s rule hasn&rsquo;t been published here. Its fingerprint is <span className="mono-addr">{hashHex}</span>.</p>}
-      <p className="muted small"><a href={ex("address", address)}>This lock on Solana Explorer</a> · {COPY.attribution}</p>
-    </>
+      <section className="p-sec" aria-labelledby="rule">
+        <h2 id="rule" className="p-h2">The rule</h2>
+        {plainRule && <p className="p-rule">{plainRule}</p>}
+        {rule ? (
+          <>
+            <p><span className={`tag ${ruleOk ? "ok" : ""}`}>{ruleOk ? "Fingerprint matches the one written into the lock" : "Fingerprint does NOT match the lock"}</span></p>
+            <details className="p-more p-exactrule">
+              <summary>Exact rule details</summary>
+              {meta?.teamWallets && <><h3 className="p-h3">Team wallets checked</h3>{meta.teamWallets.length === 0 ? <p className="p-quiet">None listed or found.</p> : <ul className="p-team">{meta.teamWallets.map((t: any) => <li key={t.address}><a href={staged ? ex("address", t.address) : `https://solscan.io/account/${t.address}`}>{short(t.address)}</a> ({t.source})</li>)}</ul>}</>}
+              <p className="p-quiet">Fingerprint (sha256 of this exact text): <span className="mono">{hashHex}</span>. {staged ? "This rule points at a made up market, so it can't be run again on CoinGecko data." : "Anyone with a CoinGecko key can run the checker again on this rule."}</p>
+              <pre className="rule">{JSON.stringify(rule, null, 2)}</pre>
+            </details>
+          </>
+        ) : <p className="p-quiet">This lock&rsquo;s rule hasn&rsquo;t been published here. Its fingerprint is <span className="mono">{hashHex}</span>.</p>}
+        <p className="p-foot"><a href={ex("address", address)}>This lock on Solana Explorer</a> · <a href={COPY.attributionUrl}>{COPY.attribution}</a></p>
+        <div className="p-badge-row">
+          <img src={`/badge/${address}`} alt={`${COPY.name} badge: ${earned} of ${m} price targets met`} height={20} />
+          <span>Badge for this lock: <span className="mono">/badge/{short(address)}</span></span>
+        </div>
+      </section>
+    </div>
   );
 }

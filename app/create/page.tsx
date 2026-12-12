@@ -7,6 +7,7 @@ import { COPY } from "@/lib/copy";
 import { agentAvailable, settingsFromWords, AgentSettings } from "@/lib/agent";
 import { WorkingButton } from "./Working";
 import { MintField } from "@/components/MintField";
+import "../plain.css";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -29,6 +30,7 @@ async function createLock(form: FormData) {
     label: `Live rule on ${d.symbol ?? "this token"}, judged by the watcher on CoinGecko data. The lock holds a ${COPY.standInLabel}: no ${d.symbol ?? "real"} tokens move.${d.rule.hold_hours < 168 ? ` Demo setting: a ${d.rule.hold_hours} hour hold window.` : ""}`,
     milestoneWords: d.rule.milestones.map((m: any) => `${m.x}× its average over the week before the lock`), pools: d.pools, team: d.team,
   });
+  // Words: Longtail/pages-plain.md, "## /create" (marketing), verbatim; older approved lines kept with the word swaps.
   // Pass only the signature on; the lock page rebuilds the explorer link itself.
   const sig = r.tx?.match(/\/tx\/([1-9A-HJ-NP-Za-km-z]{60,100})/)?.[1];
   redirect(`/lock/${r.lock}?created=1${sig ? `&tx=${sig}` : ""}`);
@@ -72,49 +74,62 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
   const leftOut = d?.pools.filter((p) => !p.kept) ?? [];
 
   const form = (
-    <form action="/create" id="lock-form">
+    <form action="/create" id="lock-form" className="p-form">
       <input type="hidden" name="draft" value="1" />
       <div className="sentence">
-        <label htmlFor="words">Describe the lock in one sentence</label>
+        <label htmlFor="words" className="p-step-h"><span className="p-num" aria-hidden="true">1</span>Describe it</label>
         <textarea id="words" name="words" rows={3} defaultValue={words} disabled={!agentOn}
           placeholder="e.g. Lock 40% for 12 months. Release 25% early each time the price doubles and holds a week." />
-        <p className="hint">{agentOn ? "The AI agent turns your sentence into an exact rule and reads it back. Nothing is created until you approve it." : "The agent that reads plain words isn't switched on in this demo. Fill in the settings below."}</p>
-        {agentOn && <p className="hint">Your sentence is sent to Anthropic&rsquo;s API to draft the rule, so don&rsquo;t type anything private.</p>}
+        {agentOn ? <p className="hint">Your sentence is sent to Anthropic&rsquo;s API to draft the rule, so don&rsquo;t type anything private.</p>
+          : <p className="hint">The agent that reads plain words isn&rsquo;t switched on in this demo. Fill in the settings below.</p>}
       </div>
       <div className="mint-row">
-        <label htmlFor="mint">Token mint address</label>
-        <MintField defaultValue={mint} placeholder="the token's Solana mint address" />
+        <label htmlFor="mint">Token<span className="p-hint-in">its address on Solana</span></label>
+        <MintField defaultValue={mint} placeholder="the token's address on Solana" />
       </div>
       <details className="settings" open={!agentOn || (!!q.draft && !words) || undefined}>
-        <summary>Settings<span>{agentOn ? "the agent fills these in from your sentence" : "milestones, hold, release date, team wallets"}</span></summary>
+        <summary>Settings<span>{agentOn ? "filled in from your sentence, and you can change them" : "price targets, hold, end date, team wallets"}</span></summary>
         <div className="settings-grid">
-          <label className="wide">Milestones, as multiples of the token&rsquo;s average in the week before the lock<input type="text" name="milestones" defaultValue={ms} /></label>
-          <label>How long each milestone must hold
+          <label className="wide">Price targets<span className="p-hint-in">each one a multiple of the token&rsquo;s average price in the week before the lock</span><input type="text" name="milestones" defaultValue={ms} /></label>
+          <label>How long the price must hold
             <select name="hold" defaultValue={holdDays}>
-              <option value="7">7 days</option><option value="14">14 days</option><option value="3">3 days</option>
-              <option value="1">1 day (demo setting)</option>
+              <option value="7">7 days (recommended)</option><option value="14">14 days</option><option value="3">3 days</option>
+              <option value="1">1 day (quick demo)</option>
               {!["7", "14", "3", "1"].includes(holdDays) && <option value={holdDays}>{holdDays} days</option>}
             </select>
           </label>
-          <label>Release date for anything not earned<input type="date" name="release" defaultValue={release} /></label>
-          <label className="wide">Team wallets, one per line <span className="muted small">Optional: wallets that locked this token on Streamflow, and the mint authority, are added automatically.</span>
+          <label>End date<span className="p-hint-in">anything not paid out is released then</span><input type="date" name="release" defaultValue={release} /></label>
+          <label className="wide">Team wallets (optional)<span className="p-hint-in">buying traced back to these doesn&rsquo;t count. Cerberus also adds the wallets that locked this token on the lock service Streamflow, and the wallet that can create more of the token.</span>
             <textarea name="team" rows={3} defaultValue={team} spellCheck={false} />
           </label>
         </div>
       </details>
       <WorkingButton label={drafted ? "Draft it again" : "Draft the lock"} working={words && agentOn ? "The agent is reading your sentence and writing the rule. This can take up to a minute." : "Reading the token's markets on CoinGecko."} skeleton />
-      <p className="try-line">Try it free: we create a stand-in devnet token and lock it for you, with no wallet needed.</p>
+      <p className="try-line">Try it free: we create a test token and lock it for you, with no wallet needed.</p>
     </form>
   );
 
+  const steps = (
+    <ol className="p-steps" aria-label="Steps">
+      {["Describe it", "Check it", "Lock it"].map((t, i) => (
+        <li key={t} className={(drafted ? 1 : 0) === i ? "is-now" : (drafted ? 1 : 0) > i ? "is-done" : undefined} aria-current={(drafted ? 1 : 0) === i ? "step" : undefined}>
+          <span className="p-num" aria-hidden="true">{i + 1}</span>{t}
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
-    <>
+    <div className="p-page p-create">
       {q.error && <div className="banner bad" role="alert"><span className="bad-mark">Not created.</span><p>{ERR[q.error] ?? "Something went wrong. Draft the lock again."}</p></div>}
+      <header className="p-top">
+        <h1>Create a lock</h1>
+        <p className="p-lede">Describe your lock in one sentence. An AI turns it into an exact rule and reads it back to you. Nothing is made until you approve it.</p>
+      </header>
+      {steps}
 
       {!drafted && (
         <>
-          <h1>Create a lock</h1>
-          <p className="lede">Lock a slice of the team&rsquo;s tokens for each milestone. Before anything is signed, the checker reads it back in plain words and shows which markets it will and won&rsquo;t count.</p>
           {agent?.note && <p className="panel" role="status">{agent.note}</p>}
           {d && d.problems.length > 0 && <div className="panel" role="alert"><h3>Fix these first</h3><ul>{d.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>}
           {form}
@@ -122,74 +137,74 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
       )}
 
       {d && drafted && (
-        <section aria-live="polite" aria-labelledby="draft-title">
-          <div className="draft-head">
-            <h1 className="title-sm" id="draft-title">Your lock, read back{d.symbol ? `, on ${d.symbol}` : ""}</h1>
-            <a className="button quiet" href="#change">Change the lock</a>
-          </div>
-          {words ? <p className="you-wrote">You wrote <q>{words}</q></p> : <p className="you-wrote">Drafted from the settings below.</p>}
-          {d.problems.length > 0 && <div className="panel" role="alert"><h3>Fix these first</h3><ul>{d.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>}
-
-          <div className="draft">
-            <div className="panel">
-              <h3>What this lock does</h3>
-              <ol className="readback">{d.readBack.map((s) => <li key={s}>{s}</li>)}</ol>
-              {agent?.settings && (agent.settings.assumptions.length > 0 || agent.settings.cannot_express.length > 0) && (
-                <p className="agent-read">
-                  {agent.settings.assumptions.length > 0 && <><strong>The agent assumed:</strong> {agent.settings.assumptions.join(" ")} </>}
-                  {agent.settings.cannot_express.length > 0 && <><strong>A lock like this can&rsquo;t do:</strong> {agent.settings.cannot_express.join(" ")}</>}
-                </p>
-              )}
-              {d.hash && (
-                <form action={createLock} className="confirm">
-                  <input type="hidden" name="hash" value={d.hash} />
-                  <WorkingButton label="Approve and create on devnet" working="Creating the lock on Solana devnet." />
-                </form>
-              )}
+        <>
+          <section className="p-step" aria-live="polite" aria-labelledby="check-h">
+            <div className="p-step-top">
+              <h2 id="check-h" className="p-step-h"><span className="p-num" aria-hidden="true">2</span>Check it{d.symbol ? <span className="p-on">on {d.symbol}</span> : null}</h2>
+              <a className="button quiet" href="#change">Change the lock</a>
             </div>
+            {words ? <p className="you-wrote">You wrote <q>{words}</q></p> : <p className="you-wrote">Drafted from the settings below.</p>}
+            {d.problems.length > 0 && <div className="panel" role="alert"><h3>Fix these first</h3><ul>{d.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>}
 
-            <div className="side">
-              {d.warnings.length > 0 && (
-                <div className="panel warnings">
-                  <h3>Before you lock</h3>
-                  <ul>{d.warnings.map((w) => <li key={w.text} className={w.level}>{w.level === "stop" ? <strong>Serious: </strong> : null}{w.text}</li>)}</ul>
-                </div>
-              )}
-              <div className="panel">
-                <h3>{kept.length} of {d.pools.length} markets count</h3>
-                <ul className="pool-list">
-                  {[...kept, ...leftOut.slice(0, LEFT_OUT_SHOWN)].map((p) => (
-                    <li key={p.address}>
-                      <span className={p.kept ? "kept" : "out"}>{p.kept ? "Counted" : "Left out"}</span>
-                      <span><span className="name">{p.name} <span className="muted">on {p.dex}</span></span><span className="why">{p.why}</span></span>
-                    </li>
-                  ))}
-                </ul>
-                {leftOut.length > LEFT_OUT_SHOWN && <p className="muted small agent-read">{leftOut.length - LEFT_OUT_SHOWN} more left out for the same reasons. <Link href={`/token/${d.rule.mint}`}>Every market and why</Link></p>}
-              </div>
-            </div>
-          </div>
+            <ol className="p-readback">{d.readBack.map((s) => <li key={s}>{s}</li>)}</ol>
+            {agent?.settings && (agent.settings.assumptions.length > 0 || agent.settings.cannot_express.length > 0) && (
+              <p className="agent-read p-assume">
+                {agent.settings.assumptions.length > 0 && <><strong>The agent assumed:</strong> {agent.settings.assumptions.join(" ")} </>}
+                {agent.settings.cannot_express.length > 0 && <><strong>A lock like this can&rsquo;t do:</strong> {agent.settings.cannot_express.join(" ")}</>}
+              </p>
+            )}
 
-          <div className="after-draft">
-            <div className="draft">
+            <div className="p-markets">
               <div>
-                <h3>Wallets that count as the team</h3>
-                {d.team.length ? <ul>{d.team.map((t) => <li key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a>: {t.source}</li>)}</ul> : <p className="muted">None. Add the team&rsquo;s wallets in the settings so buying they funded can be caught.</p>}
+                <h3 className="p-h3">Markets Cerberus will trust</h3>
+                {kept.length ? <ul className="p-mlist">{kept.map((p) => <li key={p.address}><i className="p-dot kept" aria-hidden="true" /><span><b>{p.name}</b> <span className="p-dex">on {p.dex}</span><small>{p.why}</small></span></li>)}</ul> : <p className="p-quiet">None.</p>}
               </div>
-              {d.hash && (
-                <div>
-                  <h3>The rule</h3>
-                  <p className="muted small">Rule fingerprint <span className="mono">{d.hash}</span>, written into the lock. The full rule is published on the lock&rsquo;s page so anyone can re-run the checker on it.</p>
-                  <details><summary>Show the rule</summary><pre className="rule">{JSON.stringify(d.rule, null, 2)}</pre></details>
-                </div>
-              )}
+              <div>
+                <h3 className="p-h3">Left out, and why</h3>
+                {leftOut.length ? <ul className="p-mlist">{leftOut.slice(0, LEFT_OUT_SHOWN).map((p) => <li key={p.address}><i className="p-dot" aria-hidden="true" /><span><b>{p.name}</b> <span className="p-dex">on {p.dex}</span><small>{p.why}</small></span></li>)}</ul> : <p className="p-quiet">None.</p>}
+                {leftOut.length > LEFT_OUT_SHOWN && <p className="p-more-link">{leftOut.length - LEFT_OUT_SHOWN} more left out for the same reasons. <Link href={`/token/${d.rule.mint}`}>Every market and why</Link></p>}
+              </div>
             </div>
-            <p className="muted small">On {COPY.devnetLabel}, the lock holds a {COPY.standInLabel}, one slice per milestone; the rule and its verdicts use the real token&rsquo;s CoinGecko data. The watcher starts checking it right away. {COPY.attribution}.</p>
-            <h2 id="change" className="section-gap">Change the lock</h2>
+
+            {d.warnings.length > 0 && (
+              <div className="p-warn">
+                <h3 className="p-h3">Before you lock</h3>
+                <ul>{d.warnings.map((w) => <li key={w.text} className={w.level}>{w.level === "stop" ? <strong>Serious: </strong> : null}{w.text}</li>)}</ul>
+              </div>
+            )}
+
+            <details className="p-more p-exactrule">
+              <summary>Exact rule details</summary>
+              <h3 className="p-h3">Team wallets</h3>
+              {d.team.length ? <ul className="p-team">{d.team.map((t) => <li key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a>: {t.source}</li>)}</ul> : <p className="p-quiet">None. Add the team&rsquo;s wallets in the settings so buying they funded can be caught.</p>}
+              {d.hash && (
+                <>
+                  <h3 className="p-h3">The rule</h3>
+                  <p className="p-quiet">Rule fingerprint <span className="mono">{d.hash}</span>, written into the lock. The full rule is published on the lock&rsquo;s page so anyone can re-run the checker on it.</p>
+                  <pre className="rule">{JSON.stringify(d.rule, null, 2)}</pre>
+                </>
+              )}
+            </details>
+          </section>
+
+          {d.hash && (
+            <section className="p-step p-lockit" aria-labelledby="lock-h">
+              <h2 id="lock-h" className="p-step-h"><span className="p-num" aria-hidden="true">3</span>Lock it</h2>
+              <form action={createLock} className="confirm">
+                <input type="hidden" name="hash" value={d.hash} />
+                <WorkingButton label="Create the lock" working="Creating the lock on Solana's test network." />
+              </form>
+              <p className="try-line">Try it free: we create a test token and lock it for you, with no wallet needed.</p>
+            </section>
+          )}
+
+          <p className="p-label">{COPY.attribution}.</p>
+          <section className="p-step" aria-labelledby="change">
+            <h2 id="change" className="p-h2">Change the lock</h2>
             {form}
-          </div>
-        </section>
+          </section>
+        </>
       )}
-    </>
+    </div>
   );
 }

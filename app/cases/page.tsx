@@ -1,64 +1,45 @@
 import Link from "next/link";
-import { COPY } from "@/lib/copy";
-import { loadCase, fmtDate, sfWords, ICO_CASES, IcoCase, STREAMFLOW_CASES, StreamflowCase } from "@/lib/cases";
-import { theirRule, icoVerdict } from "./theirs";
+import { CASES_PAGE as P } from "@/lib/casesPlain";
+import { ProofBlock, PROOF } from "@/components/ProofBlock";
+import "../plain.css";
 
+// Words: Longtail/pages-plain.md, "## /cases" (marketing), verbatim. Section 2 is the landing's 4-team block, word for word.
 export const metadata = { title: "Cases" };
+const LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus, and none of their payouts is due yet. Data by CoinGecko API.";
 
 export default function Cases() {
-  const ico = ICO_CASES.map((n) => loadCase<IcoCase>(n)).filter((c): c is IcoCase => !!c);
-  const sf = STREAMFLOW_CASES.map((n) => ({ n, c: loadCase<StreamflowCase>(n) })).filter((x): x is { n: string; c: StreamflowCase } => !!x.c);
   return (
-    <>
-      <h1>9 Solana teams (MetaDAO) promise their founders pay at 2× their sale price</h1>
-      <p className="lede">
-        We replayed four of their packages with {COPY.name}&rsquo;s exact checker, run every 15 minutes on CoinGecko&rsquo;s hourly data,
-        and asked when 2× the ICO price would first have been earned. Each one is a counterfactual; its page says why.
-      </p>
+    <div className="p-page">
+      <header className="p-top">
+        <h1>{P.title}</h1>
+        <p className="p-lede">{P.lede}</p>
+      </header>
 
-      <div className="list-head" aria-hidden="true"><span>Team</span><span>{COPY.name}, seven day hold</span><span>Their own rule, 90 day average</span><span /></div>
-      <ul className="case-list">
-        {ico.map((c) => {
-          const t = theirRule(c);
-          const earned = c.ours.outcome === "EARNED";
-          return (
-            <li key={c.name}>
-              <Link className="case-link" href={`/cases/${c.name}`}>
-                <span className="team">{c.token}<span>{c.milestone}</span></span>
-                <span className="ours">
-                  <span className={`verdict ${c.ours.outcome.toLowerCase()}`}>{icoVerdict(c.ours.outcome)}</span>
-                  <small>{earned ? `${/^The first check/.test(c.windowChosen) ? "Would first have earned" : "Would have earned at the earliest check the data allows,"} ${fmtDate(c.holdWindow[1])}; ${c.evidence.hoursAtOrAbove} of ${c.evidence.tradedHours} traded hours held` : `Never held a week, so it would never have earned; its best week held ${c.evidence.hoursAtOrAbove} of ${c.evidence.tradedHours} traded hours`}</small>
-                </span>
-                <span className="theirs">
-                  {t?.reached ? <><b>Reached 2× on {t.reached}</b>{t.daysAfter !== null && <small>{t.daysAfter} days after {COPY.name}</small>}</> : <><b>Never reached 2×</b><small>{t?.rest}</small></>}
-                </span>
-                <span className="go" aria-hidden="true">&rsaquo;</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="list-labels">Replay on CoinGecko data · counterfactuals: each case page says why · not {COPY.name} users · {COPY.attribution}</p>
+      <section className="p-sec" aria-labelledby="spike-h">
+        <h2 id="spike-h" className="p-h2">{P.spikeHead}</h2>
+        <p className="p-intro">{P.spikeIntro}</p>
+        <table className="p-cmp">
+          <thead><tr>{P.spikeCols.map((h, i) => <th key={h} scope="col" className={i === 2 ? "is-c" : undefined}>{h}</th>)}</tr></thead>
+          <tbody>
+            {P.spikeRows.map((r) => (
+              <tr key={r.name}>
+                <th scope="row"><Link href={`/cases/${r.name}`}>{r.lock}<span aria-hidden="true"> →</span></Link></th>
+                <td data-label={P.spikeCols[1]}><span className="p-out"><i className="p-dot opened" aria-hidden="true" />{r.happened}</span></td>
+                <td data-label={P.spikeCols[2]} className="is-c"><span className="p-out"><i className="p-dot locked" aria-hidden="true" />{r.under}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="p-label">{P.spikeLabel}</p>
+      </section>
 
-      <h2 className="section-gap">Streamflow price locks that opened on a spike</h2>
-      <p className="sub">Real locks that released tokens on one price reading. The same moment, checked by {COPY.name}&rsquo;s seven day rule.</p>
-      <div className="list-head" aria-hidden="true"><span>Lock</span><span>{COPY.name}, at the second it opened</span><span>Streamflow&rsquo;s price lock</span><span /></div>
-      <ul className="case-list">
-        {sf.map(({ n, c }) => (
-          <li key={n}>
-            <Link className="case-link" href={`/cases/${n}`}>
-              <span className="team">{c.token}<span>{fmtDate(c.replayedAt)}</span></span>
-              <span className="ours">
-                <span className={`verdict ${c.ours.outcome.toLowerCase()}`}>{COPY.outcomeByName[c.ours.outcome]}</span>
-                <small>{c.ours.reason}</small>
-              </span>
-              <span className="theirs"><b className="st withheld">Opened</b><small>{sfWords(c.streamflow)}</small></span>
-              <span className="go" aria-hidden="true">&rsaquo;</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="list-labels">{COPY.replayCardLabel}</p>
-    </>
+      <section className="p-sec" aria-labelledby="deals-h">
+        <h2 id="deals-h" className="p-h2">{P.dealsHead}</h2>
+        <h3 className="p-h3">{PROOF.head}</h3>
+        <p className="p-intro">{PROOF.sub}</p>
+        <div className="p-proof"><ProofBlock link /></div>
+        <p className="p-label">{LABEL}</p>
+      </section>
+    </div>
   );
 }
