@@ -1,0 +1,30 @@
+{
+  "lock": "7d5aNyK1cTznS4B4wf7teXPwPAtvpP7cxqYyZtg5eRoM",
+  "title": "Withheld: an illustration",
+  "token": "staged",
+  "mode": "live",
+  "standIn": true,
+  "watch": false,
+  "label": "illustration · staged on devnet with our own wallets. The funding transfers are real devnet transactions between our own wallets; the market, candles and trades are synthetic, because devnet has no CoinGecko market. The verdict was signed by the real checker key and recorded by the program.",
+  "milestoneWords": [
+    "2× the staged baseline"
+  ],
+  "teamWallets": [
+    {
+      "address": "42xq6teDyadcneKXgwUyM72WvQ1Wvis4bH2fgdcaXtVG",
+      "source": "the staged team wallet"
+    }
+  ],
+  "pools": [
+    {
+      "address": "B78SjujuFymQeMBHfv7RqZHrM27srLQiNTjLDGEG5qn9",
+      "name": "Staged market",
+      "dex": "none"
+    }
+  ],
+  "poolsLeftOut": 0,
+  "createTx": "https://explorer.solana.com/tx/2VyGVTQ8crUg3a6SbwchsEGcN8XJnAi9z36SZKkpYYoRzcCsWrCAAstLm81jq5FqWUJ47je1hfVmhj2fUehyAQUA?cluster=devnet",
+  "ruleHash": "17e76d0c551e94661e84f766c83213ed22b184b499843428f441852bfe1084bd",
+  "createdBy": "script",
+  "createdAt": 1797045673
+}

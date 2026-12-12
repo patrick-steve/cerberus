@@ -65,6 +65,8 @@ export default function Home() {
       </div>
       <p className="muted small">
         Other replays: <Link href="/cases/0x">0x, 28 Aug 2026</Link> and <Link href="/cases/fkeupw">FkeuPW, 1 Jul 2026</Link>.
+        What a withheld milestone looks like: <Link href="/lock/7d5aNyK1cTznS4B4wf7teXPwPAtvpP7cxqYyZtg5eRoM">an illustration staged on devnet with our own wallets</Link>.
+        The checker at work: <Link href="/watcher">the watcher&rsquo;s run log</Link>.
       </p>
     </>
   );

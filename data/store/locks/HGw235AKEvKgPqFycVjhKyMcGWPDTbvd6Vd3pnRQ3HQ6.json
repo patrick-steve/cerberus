@@ -1,0 +1,19 @@
+{
+  "lock": "HGw235AKEvKgPqFycVjhKyMcGWPDTbvd6Vd3pnRQ3HQ6",
+  "title": "Release-button test",
+  "token": "staged",
+  "mode": "live",
+  "standIn": true,
+  "watch": false,
+  "label": "Test lock for the release-after-date button: stand-in token, synthetic market, release date two minutes after creation.",
+  "milestoneWords": [
+    "2× (test)"
+  ],
+  "teamWallets": [],
+  "pools": [],
+  "poolsLeftOut": 0,
+  "createTx": "https://explorer.solana.com/tx/51THUUKWxj5QVDC1BgdFa38NQRibt5ZebtncRt1gRWN1ajAhutotjeeJdLqi5W413EoEFeJCSU3qVpgNgheey7j4?cluster=devnet",
+  "ruleHash": "c4f28e4ede4baf49633a8236ab7374bab29b32bdaefef301bd712a48606f07cc",
+  "createdBy": "script",
+  "createdAt": 1797045806
+}

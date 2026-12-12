@@ -1,6 +1,6 @@
 // Server-side reads of the lock program on devnet, with retries (public RPCs rate-limit).
 import { Connection, PublicKey } from "@solana/web3.js";
-import { PROGRAM_ID, configPda, decodeConfig, decodeLock, decodeVerdict, verdictPda, LockState, VerdictRecord, ConfigState } from "./program";
+import { PROGRAM_ID, configPda, decodeConfig, decodeLock, decodeVerdict, verdictPda, LockState, VerdictRecord, ConfigState, Outcome } from "./program";
 import { loadEnv } from "../env";
 
 loadEnv();
@@ -40,4 +40,9 @@ export async function readLock(address: string): Promise<LockView | null> {
     address, lock, config: decodeConfig(Buffer.from(conf!.data)), upgradeAuthority, vaultBalance, decimals,
     verdicts: recs.map((r, i) => (r ? { ...decodeVerdict(Buffer.from(r.data)), address: recKeys[i].toBase58() } : null)).filter((x): x is VerdictRecord & { address: string } => !!x),
   };
+}
+
+/** Milestones earned through an EARNED verdict; a slice released by date does not count as earned. */
+export function earnedCount(v: LockView): number {
+  return v.lock.tranches.filter((_, i) => (v.lock.releasedMask & (1 << i)) && v.verdicts.some((r) => r.tranche === i && r.outcome === Outcome.EARNED)).length;
 }

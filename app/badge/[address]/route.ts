@@ -1,4 +1,4 @@
-import { readLock } from "@/lib/chain/read";
+import { readLock, earnedCount } from "@/lib/chain/read";
 import { COPY } from "@/lib/copy";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +11,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ address
     const v = await readLock(address);
     if (v) {
       const n = v.lock.tranches.length;
-      const e = v.lock.tranches.filter((_, i) => v.lock.releasedMask & (1 << i)).length;
-      text = `${e} of ${n} milestones earned`;
+      const e = earnedCount(v);
+      text = `${e} of ${n} milestones earned${v.lock.fallbackDone && e < n ? ", rest released by date" : ""}`;
       color = e > 0 ? "#1f7a54" : "#18233a";
     }
   } catch { /* fall through */ }

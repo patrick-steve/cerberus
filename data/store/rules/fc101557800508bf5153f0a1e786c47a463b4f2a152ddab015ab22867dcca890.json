@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "network": "solana",
+  "mint": "7zyPhLWzh6rGNihfehbKEbg3tB1J3pqx3dP5Wux4jcrK",
+  "pools": [
+    "7jiN487otHcmNYs5pg86EfdbGzDD8YRTWvKVQQ3tBDfD"
+  ],
+  "start": 1797045780,
+  "mode": "live",
+  "baseline": {
+    "start": 1796440980,
+    "end": 1797045780
+  },
+  "hold_hours": 168,
+  "milestones": [
+    {
+      "x": 2
+    }
+  ],
+  "screens": {
+    "min_hour_coverage": 0.8,
+    "max_below_share": 0.1,
+    "edge_minutes": 5,
+    "quiet_minutes": 15,
+    "max_pool_divergence": 0.05,
+    "divergence_min_share": 0.05,
+    "min_traders_24h": 20,
+    "min_trades_24h": 50,
+    "max_team_share": 0.25
+  },
+  "team_wallets": [],
+  "fallback_ts": 1797045900
+}

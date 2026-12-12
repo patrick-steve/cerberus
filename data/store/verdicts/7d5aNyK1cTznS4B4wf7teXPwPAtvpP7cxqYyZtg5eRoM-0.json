@@ -1,0 +1,94 @@
+{
+  "lock": "7d5aNyK1cTznS4B4wf7teXPwPAtvpP7cxqYyZtg5eRoM",
+  "seq": 0,
+  "tranche": 0,
+  "outcome": "WITHHELD",
+  "reason": "Buying traced to the team",
+  "explanation": "92% of the buying in the last 24 hours came from team wallets or wallets they funded, so the rise doesn't count.",
+  "evidence": {
+    "windowHours": 168,
+    "fullHours": 167,
+    "tradedHours": 167,
+    "hoursAtOrAbove": 167,
+    "hourMask": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "streakHours": 167,
+    "minutesChecked": 1000,
+    "tradedMinutes": 1000,
+    "minutesAtOrAbove": 1000,
+    "sinceStartTradedMinutes": 1000,
+    "sinceStartAtOrAbove": 1000,
+    "poolsUsed": 1,
+    "maxPoolDivergence": null,
+    "traders24h": 40,
+    "trades24h": 160,
+    "tradeCoverageHours": 24,
+    "teamBuyShare": 0.9230769230769231,
+    "funding": {
+      "windowStart": 1797042060,
+      "windowEnd": 1797045660,
+      "buyers": 23,
+      "traced": 3,
+      "tracedShare": 0.9230769230769231,
+      "teamLinkedShare": 0.9230769230769231,
+      "hubShare": 0,
+      "unlinkedShare": 0,
+      "trails": [
+        {
+          "wallet": "EmfCwpFruFeBWZZfGDKZjeb1RRC2QMKbtbBtccVacvkT",
+          "buyShare": 0.3076923076923077,
+          "trades": 20,
+          "end": "team",
+          "path": [
+            "EmfCwpFruFeBWZZfGDKZjeb1RRC2QMKbtbBtccVacvkT",
+            "42xq6teDyadcneKXgwUyM72WvQ1Wvis4bH2fgdcaXtVG"
+          ],
+          "words": "EmfC…cvkT was funded directly by team wallet 42xq…XtVG."
+        },
+        {
+          "wallet": "Bea68MWLb6uWd5qtQiEhK97RJhb2N3HV61xUKEpK1PV6",
+          "buyShare": 0.3076923076923077,
+          "trades": 20,
+          "end": "team",
+          "path": [
+            "Bea68MWLb6uWd5qtQiEhK97RJhb2N3HV61xUKEpK1PV6",
+            "42xq6teDyadcneKXgwUyM72WvQ1Wvis4bH2fgdcaXtVG"
+          ],
+          "words": "Bea6…1PV6 was funded directly by team wallet 42xq…XtVG."
+        },
+        {
+          "wallet": "7i6srwrcU8eV59QJqp4jyfA6Np6xTRTdouLFxUj9NJtr",
+          "buyShare": 0.3076923076923077,
+          "trades": 20,
+          "end": "team",
+          "path": [
+            "7i6srwrcU8eV59QJqp4jyfA6Np6xTRTdouLFxUj9NJtr",
+            "vmRyaC3F3opB9uQyxnzMgyDFjyyYWmqrUytGjseEJBq",
+            "42xq6teDyadcneKXgwUyM72WvQ1Wvis4bH2fgdcaXtVG"
+          ],
+          "words": "7i6s…NJtr was funded through vmRy…EJBq by team wallet 42xq…XtVG."
+        }
+      ],
+      "teamSet": [
+        "42xq6teDyadcneKXgwUyM72WvQ1Wvis4bH2fgdcaXtVG"
+      ],
+      "config": {
+        "topBuyers": 10,
+        "lookbackDays": 30,
+        "maxHops": 2,
+        "hubSenders": 25
+      }
+    },
+    "windowElapsedHours": 168,
+    "notes": []
+  },
+  "tx": "https://explorer.solana.com/tx/2cWJ8ad23vmxdpQxZihMLrnyMG7N9fQcPejqoX5rKNkTD1EQ8bk4Y7jLxA7665UMjWsneZqi5Q15ZmnAGw9Y9N9E?cluster=devnet",
+  "checkedAt": 1797045660,
+  "windowEnd": 1797045660,
+  "source": "staged",
+  "cluster": "devnet",
+  "fundingTxs": {
+    "fundTeam": "https://explorer.solana.com/tx/5KkDzqxaGcWzqt91Z8wRFQWt1FM1XbMsGzHjCKToaXhqswsgX7Soy4jHS8ttREfwyCDxhY33VmjZJBHWcnJsqiAs?cluster=devnet",
+    "teamFundsBuyers": "https://explorer.solana.com/tx/PsHHMWG7TeQwZjBVdgvRDMSB3kVDN1LmPUs5wvP3yEZyjfrWWZ2b4EseDATciRVoBsvmT1C29C9RUEeQqe8HeZ6?cluster=devnet",
+    "middleFundsBuyer3": "https://explorer.solana.com/tx/jQZoTe85NXD88C27bKLtBqhQrPq2wqMAJiym4xmwZwddtxRhmpTWFXFB3H2RS5jvJh7PYquUReTu8cowGC3CtV7?cluster=devnet"
+  }
+}

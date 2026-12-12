@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-12T00-58-28-000Z-EEETEM-x",
+  "at": 1797037108,
+  "lock": "EEETEMr2xvJ2QYkC3ixNXpYKeHuz1F8vKrLk3K7VdEn9",
+  "title": "USELESS date-release lock",
+  "tranche": null,
+  "outcome": "Released by date",
+  "reason": "Date reached",
+  "explanation": "The lock's date has passed, so everything still locked went to the recipient. No checker signature was needed.",
+  "action": "released",
+  "tx": "https://explorer.solana.com/tx/4EifvQ6TTxpcHSjGVb7ZxReVmrAk82GLZQNpUSuqrA3LF43vPFcvNPN542r8qpmvxvLo1Rm19a4jZ4FXqxZTxUre?cluster=devnet"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-12T02-13-36-000Z-9Mg7VF-0",
+  "at": 1797041616,
+  "lock": "9Mg7VFpsFrvoFWGeDckwAwepN3fwAVmVczePwyHX9Nko",
+  "title": "USELESS lock",
+  "tranche": 0,
+  "outcome": "NOT_YET",
+  "reason": "Window not over yet",
+  "explanation": "The 24-hour hold window can't start before the lock did: only 2 hours of 24 hours had passed. In that time it was at or above the milestone in 0 of 64 traded minutes.",
+  "action": "logged only (same verdict as the last onchain record, under 6 hours ago)",
+  "tx": null
+}

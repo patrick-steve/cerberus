@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-12T00-13-21-000Z-EEETEM-0",
+  "at": 1797034401,
+  "lock": "EEETEMr2xvJ2QYkC3ixNXpYKeHuz1F8vKrLk3K7VdEn9",
+  "title": "USELESS date-release lock",
+  "tranche": 0,
+  "outcome": "NOT_YET",
+  "reason": "Window not over yet",
+  "explanation": "The 7-day hold window can't start before the lock did: only 20 minutes of 7 days had passed. In that time it was at or above the milestone in 0 of 11 traded minutes.",
+  "action": "logged only (same verdict as the last onchain record, under 6 hours ago)",
+  "tx": null
+}

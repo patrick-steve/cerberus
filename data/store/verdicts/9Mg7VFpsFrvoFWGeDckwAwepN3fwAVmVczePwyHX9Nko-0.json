@@ -1,0 +1,36 @@
+{
+  "lock": "9Mg7VFpsFrvoFWGeDckwAwepN3fwAVmVczePwyHX9Nko",
+  "seq": 0,
+  "tranche": 0,
+  "outcome": "NOT_YET",
+  "reason": "Window not over yet",
+  "explanation": "The 24-hour hold window can't start before the lock did: only 9 minutes of 24 hours had passed. In that time it was at or above the milestone in 0 of 6 traded minutes.",
+  "evidence": {
+    "windowHours": 24,
+    "fullHours": 23,
+    "tradedHours": 23,
+    "hoursAtOrAbove": 0,
+    "hourMask": ".......................",
+    "streakHours": 0,
+    "minutesChecked": 998,
+    "tradedMinutes": 484,
+    "minutesAtOrAbove": 0,
+    "sinceStartTradedMinutes": 6,
+    "sinceStartAtOrAbove": 0,
+    "poolsUsed": 2,
+    "maxPoolDivergence": 0.0013126925682180879,
+    "traders24h": null,
+    "trades24h": null,
+    "tradeCoverageHours": null,
+    "teamBuyShare": null,
+    "funding": null,
+    "windowElapsedHours": 0.1438888888888889,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ]
+  },
+  "tx": "https://explorer.solana.com/tx/5WWQ3B5TFjf2nw3Jd82SvKuEAbqVXPpP6kZN7iWHqUfVGuEQmmZZfuLHBNAmUMZMkGvRpferX9qQM7AAAjXtTCBv?cluster=devnet",
+  "checkedAt": 1797034380,
+  "windowEnd": 1797034380,
+  "source": "watcher"
+}
