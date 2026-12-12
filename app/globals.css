@@ -114,6 +114,7 @@ pre.rule { background: var(--stage); border: 1px solid var(--line); border-radiu
   header.site nav { overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
   header.site nav a { padding: 0.5rem 0.6rem; font-size: 0.8125rem; white-space: nowrap; }
   .case { padding: 1.25rem; }
+  .panel, .review { padding: 1.1rem 1.15rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
