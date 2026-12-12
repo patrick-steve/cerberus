@@ -1,0 +1,88 @@
+{
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "symbol": "WBTC",
+  "at": 1797049230,
+  "model": "claude-opus-5-5",
+  "context": "hunt",
+  "deterministic": "5 of 20 markets count. 411 wallets made 785 trades in the latest 0.4 hours of trades. 207 buying wallets; the top 10 made 66% of buying; team-linked share 0%, exchange-or-service 2%, no link found 21%. Top buyers: 2Vnno1tnQiVErfu8c1XFdw932Zeb8Zz3Qy7H17T65TsJ (15%, no-funding-found), 3nUmFAbwe9sMHGByFZStounmxK5B3Y2u7vQafp8QFJXu (10%, unlinked), 67Z4J3UtS3hqdAmXrN9xSPey384ix5ScSHQwGsGH2eFE (8%, no-funding-found), CentJXtUDdHL1x9WQdpfxPoqKk38w24fKZNecjCK1Aex (8%, no-funding-found), 3gD4jWdsSxRF4SGdea3RoXkNZF99bWtLBmTbmUZkUTrt (6%, unlinked), 5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E (5%, no-funding-found), FUBVxWEmxHbm3H9TbLgEQQ6d8bvsdw4sgkNJysFeSLRG (4%, no-funding-found), FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT (4%, unlinked), HuHYymADNTPUXzmofAdHcDdZ9UVRsw5XFLP6GyUTzxo (3%, no-funding-found), 2zp9BHmhKQm8SPqMfDJwVFreCaaoumuKo1wXme9fCxyQ (2%, hub).",
+  "conclusion": "no_concern",
+  "withhold": false,
+  "confidence": "medium",
+  "headline": "WBTC trading looks like a real, liquid market with normal arbitrage bots, and nothing ties the top buyers to the team.",
+  "why": "I checked the 12 markets and the wallet-level trading on the two main WBTC/SOL pools. I traced the top 10 buyers back 4 hops over 90 days, both alone and together with the two team wallets. The busiest wallet (5g1m…) trades across four pools, about 55–62% of its own volume nets out, and it funded one other top buyer (3gD4…). That looks like one arbitrage operator, which is normal for a bridged BTC token with many pools. It is not wash trading by the team. Overall, trading is mostly selling by many separate wallets: round-trip wallets account for only 0.4–5.7% of volume, very few trades repeat the same size, and no funding path or token transfer leads to either team wallet.",
+  "findings": [
+    {
+      "question": "Is the activity in the deepest market a few wallets trading with themselves?",
+      "looked_at": "trading_patterns on WBTC/SOL orca (B5Ew…): 300 trades, 189 wallets, 35 minutes",
+      "found": "Round-trip wallets accounted for 5.7% of volume, only 3 trades repeated an exact size 3 or more times, and most top wallets only sold. One wallet (5g1m…) made 37.7% of buy volume, and 61.7% of its own volume nets out.",
+      "weight": "clears"
+    },
+    {
+      "question": "Is the high-turnover Meteora WBTC/SOL pool (turnover 19.5) wash-traded?",
+      "looked_at": "trading_patterns on 4kdx…WQqT: 300 trades, 170 wallets, 40 minutes",
+      "found": "Round-trip wallets accounted for only 0.4% of volume. The same 5g1m… wallet made 50.4% of buy volume, and 55% of its volume nets out. Selling was spread across many wallets, and one seller trading every 2 seconds looks like a bot.",
+      "weight": "neutral"
+    },
+    {
+      "question": "Are the top buyers one party, or linked to the team, beyond 2 hops and 30 days?",
+      "looked_at": "common_funders on the top 10 buyers (4 hops, 90 days, 60 wallets read), then a second run on 4 top buyers plus the 2 team wallets (30 wallets read)",
+      "found": "Only buyers 3nUm… and 3gD4… share funders, at 2–4 hops, and none of those funders is a team wallet. The run that included the team wallets found no shared funders.",
+      "weight": "neutral"
+    },
+    {
+      "question": "Who is behind the largest buying wallet, and did buyers get tokens by transfer from the team?",
+      "looked_at": "wallet_funding for 5g1m… and 3gD4… (90 days)",
+      "found": "5g1m… received no SOL in the window. It got its tokens from pool swaps across 4 counted pools, which fits cross-pool arbitrage. It supplied 60.4% of 3gD4…'s SOL and sent it 5 token transfers, so the two are one operator. Neither got tokens from a team wallet.",
+      "weight": "neutral"
+    },
+    {
+      "question": "Is a young or thin market carrying the activity?",
+      "looked_at": "market_profile: 12 markets",
+      "found": "The counted markets are 59–765 days old. The thin or new meme pairs (1–8 days old, turnover up to 113) are excluded and together carry under 25% of volume.",
+      "weight": "clears"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "market_profile",
+      "input": "all markets",
+      "saw": "20 markets listed; 5 counted; 7 with turnover of 5 or more"
+    },
+    {
+      "tool": "trading_patterns",
+      "input": "B5Ew…4PQA",
+      "saw": "300 trades by 189 wallets over 35 min; 8 wallets bought and sold and nearly netted out (5.7% of volume); 3 trades repeat an exact size"
+    },
+    {
+      "tool": "trading_patterns",
+      "input": "4kdx…WQqT",
+      "saw": "300 trades by 170 wallets over 40 min; 6 wallets bought and sold and nearly netted out (0.4% of volume); 6 trades repeat an exact size"
+    },
+    {
+      "tool": "common_funders",
+      "input": "10 wallets, 4 hops, 90 days",
+      "saw": "3 wallets funded two or more of them; the most: 2 of 10"
+    },
+    {
+      "tool": "wallet_funding",
+      "input": "3gD4…UTrt, 90 days",
+      "saw": "11 SOL senders; 31 transfers of this token received"
+    },
+    {
+      "tool": "wallet_funding",
+      "input": "5g1m…dn8E, 90 days",
+      "saw": "0 SOL senders; 36 transfers of this token received"
+    },
+    {
+      "tool": "common_funders",
+      "input": "6 wallets, 4 hops, 90 days",
+      "saw": "no shared funder found (30 wallets read)"
+    }
+  ],
+  "usage": {
+    "input": 50542,
+    "output": 3524,
+    "cacheRead": 0,
+    "costUsd": 0.27
+  }
+}

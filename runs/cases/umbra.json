@@ -1,0 +1,50 @@
+{
+  "name": "umbra",
+  "token": "Umbra",
+  "mint": "PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta",
+  "kind": "ico-replay",
+  "milestone": "2× its ICO price",
+  "pools": [
+    {
+      "address": "BLkBSE96kQys7SrMioKxeMiVbeo4Ckk2Y4n1JphKxYnv",
+      "name": "UMBRA / USDC",
+      "dex": "metadao"
+    }
+  ],
+  "holdWindow": [
+    "2026-11-03T06:00:00.000Z",
+    "2026-11-10T06:00:00.000Z"
+  ],
+  "windowChosen": "Best week in May–Dec 2026 by an hourly scan (3–10 Nov: 150 of 165 traded hours at or above). Checked every 15 minutes from 10 Nov 06:00 UTC, as the watcher does: in 37 checks over about 9 hours it was never earned (each time either below the milestone in the last minutes or no recent trades), and then the window no longer held.",
+  "replayedAt": 1797049932,
+  "ours": {
+    "outcome": "NOT_YET",
+    "reason": "Below the milestone right now",
+    "explanation": "Held over the window, but below the milestone across pools in the last minutes. Checked again later."
+  },
+  "evidence": {
+    "windowHours": 168,
+    "fullHours": 168,
+    "tradedHours": 165,
+    "hoursAtOrAbove": 150,
+    "hourMask": "0000000111111111111111111111111111111111111111111111111111111111111111111111111-11111111111111111111111111111111111111-111-111111111111111111111111111100000000111111111",
+    "streakHours": 9,
+    "minutesChecked": 996,
+    "tradedMinutes": 120,
+    "minutesAtOrAbove": 49,
+    "sinceStartTradedMinutes": 120,
+    "sinceStartAtOrAbove": 49,
+    "poolsUsed": 1,
+    "maxPoolDivergence": null,
+    "traders24h": null,
+    "trades24h": null,
+    "tradeCoverageHours": null,
+    "teamBuyShare": null,
+    "funding": null,
+    "windowElapsedHours": 168,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ]
+  },
+  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API"
+}

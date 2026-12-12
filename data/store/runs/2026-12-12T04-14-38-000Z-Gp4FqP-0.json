@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-12T04-14-38-000Z-Gp4FqP-0",
+  "at": 1797048878,
+  "lock": "Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7",
+  "title": "Live lock: stand-in token (devnet)",
+  "tranche": 0,
+  "outcome": "NOT_YET",
+  "reason": "Window not over yet",
+  "explanation": "The 24-hour hold window can't start before the lock did: only 4 hours of 24 hours had passed. In that time it was at or above the milestone in 0 of 142 traded minutes.",
+  "action": "logged only (same verdict as the last onchain record, under 6 hours ago)",
+  "tx": null
+}

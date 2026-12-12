@@ -19,7 +19,7 @@ const iso = (t: number) => new Date(t * 1000).toISOString().slice(0, 16);
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 const MODEL = "claude-opus-5-5";
-const CG_BUDGET = 160; // CoinGecko network calls one review may make
+const CG_BUDGET = 320; // CoinGecko network calls one review may make
 
 export interface ReviewStep { tool: string; input: string; saw: string }
 export interface ReviewFinding { question: string; looked_at: string; found: string; weight: "clears" | "neutral" | "concern" }
@@ -48,10 +48,25 @@ export function scrub(s: string): string {
 }
 
 // ---------- data helpers (CoinGecko) ----------
-async function transfersIn(wallet: string, days: number) {
+type TransferRow = { token_address: string; from_address: string; amount: string; block_timestamp: string; symbol: string };
+/** Incoming transfers over up to 90 days. CoinGecko accepts at most 30 days per request (400 otherwise),
+ *  so longer look-backs are read as 30-day windows, each up to 2 pages of 300. */
+async function transfersIn(wallet: string, days: number): Promise<TransferRow[]> {
   const now = Math.floor(Date.now() / 1000);
-  const d = await cgGet(`/onchain/networks/solana/wallets/${wallet}/transfers`, { direction: "in", from: iso(now - days * DAY), to: iso(now), per_page: 300 }, { ttlSec: 600 });
-  return ((d?.data ?? []) as any[]).map((x) => x.attributes as { token_address: string; from_address: string; amount: string; block_timestamp: string; symbol: string });
+  const rows: TransferRow[] = [];
+  for (let end = now; end > now - days * DAY; end -= 30 * DAY) {
+    const start = Math.max(now - days * DAY, end - 30 * DAY);
+    let cursor: string | undefined;
+    for (let page = 0; page < 2; page++) {
+      const params: Record<string, string | number> = { direction: "in", from: iso(start), to: iso(end), per_page: 300 };
+      if (cursor) params.cursor = cursor;
+      const d = await cgGet(`/onchain/networks/solana/wallets/${wallet}/transfers`, params, { ttlSec: end < now - 3600 ? Infinity : 600 });
+      rows.push(...((d?.data ?? []) as any[]).map((x) => x.attributes as TransferRow));
+      cursor = d?.meta?.next_cursor;
+      if (!cursor || (d?.data ?? []).length < 300) break;
+    }
+  }
+  return rows;
 }
 
 async function solFunders(wallet: string, days: number) {
@@ -151,8 +166,9 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
     inputSchema: z.object({ wallet: z.string(), days: z.number().int().min(1).max(90).describe("Look-back in days; default 30").optional() }),
     run: async ({ wallet, days = 30 }) => {
       if (overBudget()) return "CoinGecko call budget for this review is used up.";
-      const all = await transfersIn(wallet, days).catch(() => null);
-      if (!all) { step("wallet_funding", short(wallet), "CoinGecko returned no transfers"); return "No transfers returned."; }
+      let all: TransferRow[];
+      try { all = await transfersIn(wallet, days); }
+      catch (e) { step("wallet_funding", short(wallet), "the transfer lookup failed"); return `Lookup failed: ${(e as Error).message.replace(/https?:\/\/\S+/g, "")}`; }
       const sol = all.filter((r) => r.token_address === SOL && r.from_address && r.from_address !== wallet);
       const tot = sol.reduce((a, r) => a + (Number(r.amount) || 0), 0) || 1;
       const by = new Map<string, { n: number; sol: number; first: number }>();
@@ -164,7 +180,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
         wallet, team_wallet: team.has(wallet), days, sol_transfers_in: sol.length, distinct_sol_senders: by.size, looks_like_exchange_or_service: by.size >= 25,
         top_sol_senders: [...by.entries()].sort((a, b) => b[1].sol - a[1].sol).slice(0, 6).map(([f, e]) => ({ wallet: f, team_wallet: team.has(f), transfers: e.n, share_of_sol_received: pct(e.sol / tot), first: iso(e.first) })),
         received_this_token_by_transfer: tok.length, token_senders: [...tokBy.entries()].slice(0, 5).map(([f, n]) => ({ wallet: f, team_wallet: team.has(f), transfers: n })),
-        note: all.length >= 300 ? "300 transfers returned, the page limit: counts are lower bounds" : undefined,
+        note: all.length >= 600 ? "the page limit was reached in a 30-day window: counts are lower bounds" : undefined,
       };
       step("wallet_funding", `${short(wallet)}, ${days} days`, `${by.size} SOL senders${by.size >= 25 ? " (exchange or service)" : ""}; ${tok.length} transfers of this token received${[...tokBy.keys()].some((f) => team.has(f)) ? ", some from a team wallet" : ""}`);
       return JSON.stringify(out);
@@ -178,7 +194,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
     run: async ({ wallets, hops = 3, days = 60 }) => {
       const reached = new Map<string, Map<string, number>>(); // ancestor -> (start wallet -> hops)
       const hubs = new Set<string>();
-      let lookups = 0;
+      let lookups = 0, failed = 0;
       for (const start of wallets) {
         let frontier = [start];
         const seen = new Set([start]);
@@ -188,7 +204,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
             if (overBudget() || lookups >= 60) break;
             lookups++;
             const f = await solFunders(w, days).catch(() => null);
-            if (!f) continue;
+            if (!f) { failed++; continue; }
             if (f.by.size >= 25) { hubs.add(w); continue; }
             for (const [a] of [...f.by.entries()].sort((x, y) => y[1].sol - x[1].sol).slice(0, 5)) {
               if (seen.has(a)) continue;
@@ -202,8 +218,8 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
       const shared = [...reached.entries()].filter(([a, m]) => m.size >= 2 && !wallets.includes(a)).sort((x, y) => y[1].size - x[1].size).slice(0, 8)
         .map(([a, m]) => ({ funder: a, team_wallet: team.has(a), is_exchange_or_service: hubs.has(a), funded: [...m.entries()].map(([w, h]) => ({ wallet: w, hops: h })) }));
       const direct = wallets.filter((w) => reached.has(w)).length;
-      step("common_funders", `${wallets.length} wallets, ${hops} hops, ${days} days`, shared.length ? `${shared.length} wallets funded two or more of them; the most: ${shared[0].funded.length} of ${wallets.length}${shared[0].team_wallet ? " (a team wallet)" : ""}` : `no shared funder found (${lookups} wallets read)`);
-      return JSON.stringify({ wallets_read: lookups, stopped_at_exchanges: hubs.size, shared_funders: shared, wallets_funded_by_another_in_the_set: direct, note: overBudget() || lookups >= 60 ? "lookup budget reached; the walk is partial" : undefined });
+      step("common_funders", `${wallets.length} wallets, ${hops} hops, ${days} days`, shared.length ? `${shared.length} wallets funded two or more of them; the most: ${shared[0].funded.length} of ${wallets.length}${shared[0].team_wallet ? " (a team wallet)" : ""}` : `no shared funder found (${lookups - failed} wallets read${failed ? `, ${failed} lookups failed` : ""})`);
+      return JSON.stringify({ wallets_read: lookups - failed, lookups_failed: failed, stopped_at_exchanges: hubs.size, shared_funders: shared, wallets_funded_by_another_in_the_set: direct, note: overBudget() || lookups >= 60 ? "lookup budget reached; the walk is partial" : undefined });
     },
   });
 

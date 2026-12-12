@@ -1,0 +1,94 @@
+{
+  "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+  "symbol": "Punch",
+  "at": 1797048841,
+  "model": "claude-opus-5-5",
+  "context": "hunt",
+  "deterministic": "5 of 20 markets count. 284 wallets made 621 trades in the latest 0.4 hours of trades. 137 buying wallets; the top 10 made 67% of buying; team-linked share 0%, exchange-or-service 32%, no link found 35%. Top buyers: FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT (24%, unlinked), AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51 (13%, hub), 2jAuqCJn9xPpSrmCy27Wm3S2zrjPVKddHimB7jFiUbn7 (4%, hub), 7JCe3GHwkEr3feHgtLXnmuJ1yB3A7coSeyynxTBgdG8k (4%, unlinked), A7Hq4vcZT5dejhZX3D9HSbcpQebwTNNWf36etJBvJ3RJ (4%, hub), GoR7XyMDFeQ7qroca7ArLpw6axMUbnTxrruiMNs5BzEA (4%, hub), Afbx4iHcNcmA5uw978M5Mmcz4f5rVsBWgRsKkw1ztriZ (4%, hub), ExMaan6CjetGjtd2MvSyf57yVcY15MqrfHz8ZQ5fZq5U (4%, unlinked), 4ePQH6SgrvgQroLnw1c6AJVY2Y2xLi1AWMyZEAX8HG1q (3%, unlinked), 3qLnjrTirEkiqV9du8UhTkZaKDHULGXEdpQAa7jXskxs (3%, hub).",
+  "conclusion": "no_concern",
+  "withhold": false,
+  "confidence": "medium",
+  "headline": "Punch's trading comes from many different wallets, and I found no sign that the team is behind the buying or that a few wallets are faking volume by trading with themselves.",
+  "why": "I looked at all 12 markets, at wallet-level trading on the two busiest counted pools, at the funding of the 10 top buyers traced back 4 hops over 90 days, and at where three key buyers got their money and tokens. About 160 to 180 different wallets traded on each main pool in roughly 20 minutes. Wallets that both bought and sold and nearly broke even made only about 2% of the volume, and few trades repeated the exact same size. The top buyers' funding trails don't meet at any shared wallet, and none of the wallets I checked got the token from the team wallet. Two things are open: 24-hour volume on the main pools is 15 to 46 times their depth, which is high, and the funding trace hit its lookup limit, so it is incomplete.",
+  "findings": [
+    {
+      "question": "Is a young or thin market carrying the activity?",
+      "looked_at": "market_profile across all 12 markets",
+      "found": "The three counted SOL pools are 295–310 days old and carry about 97% of 24-hour volume. The new markets (1–3 days old) hold 0.1–1.1% of volume each and are not counted. Turnover is high on the main pools: 39.3, 45.9 and 14.8.",
+      "weight": "neutral"
+    },
+    {
+      "question": "Are a few wallets wash-trading on the main pumpswap pool?",
+      "looked_at": "trading_patterns on A6KH…1vrq: 300 trades, 163 wallets, 19 minutes",
+      "found": "6 wallets bought and sold and nearly broke even; together they made only 2% of volume. Only 4 trades repeated an exact size 3 or more times. The largest buyer in this window (8SuG…, 35% of buys) only bought (4 buys, 0 sells). FHpc… had 69% of its own volume cancel out, but it made only 8% of buys and 4% of sells.",
+      "weight": "clears"
+    },
+    {
+      "question": "Is the second-largest pool (meteora AaCG) run by one operator?",
+      "looked_at": "trading_patterns on AaCG…ufss: 300 trades, 182 wallets, 22 minutes",
+      "found": "2.3% of volume came from wallets that bought and sold and nearly broke even. One high-frequency wallet (AgmL…: 47 trades, 18 seconds apart on average, 66% of its own volume cancelling out) looks like a market-making or arbitrage bot. Everyone else is spread out, with mostly one-way traders.",
+      "weight": "clears"
+    },
+    {
+      "question": "Do the top buyers' funding trails meet at one wallet beyond 2 hops or 30 days?",
+      "looked_at": "common_funders on the 10 top buyers: 4 hops, 90 days, 60 wallets read, 14 trails stopped at exchanges",
+      "found": "No shared funders, and no top buyer was funded by another one. The walk hit its lookup budget, so it is incomplete.",
+      "weight": "clears"
+    },
+    {
+      "question": "Where did the biggest buyers' money and tokens come from?",
+      "looked_at": "wallet_funding (90 days) for FHpc…, 8SuG… and AgmL…",
+      "found": "FHpc… was funded by 3 wallets, none of them team wallets, and got no tokens by transfer. 8SuG… was funded by 3 wallets, none of them team wallets; its 10 token transfers in came from the three counted pool addresses, which are swap outputs, not the team. AgmL… is a service-like hub with 1,085 different senders and no token transfers in.",
+      "weight": "clears"
+    },
+    {
+      "question": "Did buyers get the token directly from the team wallet?",
+      "looked_at": "token_senders for the wallets checked",
+      "found": "No token transfers from 39rG…B2yK to any wallet I checked.",
+      "weight": "clears"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "market_profile",
+      "input": "all markets",
+      "saw": "20 markets listed; 4 counted; 8 with turnover of 5 or more"
+    },
+    {
+      "tool": "trading_patterns",
+      "input": "A6KH…1vrq",
+      "saw": "300 trades by 163 wallets over 19 min; 6 wallets bought and sold and nearly netted out (2% of volume); 4 trades repeat an exact size"
+    },
+    {
+      "tool": "trading_patterns",
+      "input": "AaCG…ufss",
+      "saw": "300 trades by 182 wallets over 22 min; 6 wallets bought and sold and nearly netted out (2.3% of volume); 3 trades repeat an exact size"
+    },
+    {
+      "tool": "wallet_funding",
+      "input": "FHpc…7wCT, 90 days",
+      "saw": "3 SOL senders; 0 transfers of this token received"
+    },
+    {
+      "tool": "common_funders",
+      "input": "10 wallets, 4 hops, 90 days",
+      "saw": "no shared funder found (60 wallets read)"
+    },
+    {
+      "tool": "wallet_funding",
+      "input": "8SuG…Urpt, 90 days",
+      "saw": "3 SOL senders; 10 transfers of this token received"
+    },
+    {
+      "tool": "wallet_funding",
+      "input": "AgmL…zN51, 90 days",
+      "saw": "1085 SOL senders (exchange or service); 0 transfers of this token received"
+    }
+  ],
+  "usage": {
+    "input": 49057,
+    "output": 3325,
+    "cacheRead": 0,
+    "costUsd": 0.26
+  }
+}

@@ -18,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <nav>
             <Link href="/create">Create a lock</Link>
             <Link href="/check">Check a token&rsquo;s locks</Link>
+            <Link href="/cases">Cases</Link>
             <Link href="/watcher">Watcher</Link>
           </nav>
         </header>

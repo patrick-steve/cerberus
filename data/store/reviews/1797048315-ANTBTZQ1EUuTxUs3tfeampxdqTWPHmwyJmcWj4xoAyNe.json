@@ -1,0 +1,99 @@
+{
+  "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+  "symbol": "ANT",
+  "at": 1797048315,
+  "model": "claude-opus-5-5",
+  "context": "hunt",
+  "deterministic": "4 of 20 markets count. 249 wallets made 424 trades in the latest 0.5 hours of trades. 110 buying wallets; the top 10 made 50% of buying; team-linked share 0%, exchange-or-service 39%, no link found 3%. Top buyers: FBoPirzVLyHwVpHj9LjKx5C2QWZmeTSkEViGSiTNXUQP (14%, hub), 5aNxnMK2VG79cjZPX2VRN2A45hQBMGKp6pk9yqzDyy4z (6%, hub), 564Xhxbpjg4ht3Mq2uhpxktQxr2KmjUtJwFZG7vknU3j (6%, no-funding-found), 2pUza9ic3zVni4EtKf9e6cys7Jwd6P974ac3szKiSZRU (5%, hub), 654QFXk62nQssbqbG5vUPRDhdq2ea6EhJ9tTZ8XR4yi4 (4%, hub), 6R3xqTSLb53JkUmFinxryLvyMCDoPCqQJeUmt3iBxreR (4%, hub), 7797LWoeEmHnhK31kNtTpxRVamxjVGhQFE2VUMftCejx (3%, hub), BVB7Wbadb9kcLz4WBowMbECbbqXYjcmxmWM2eJawiYCM (3%, unlinked), FUBVxWEmxHbm3H9TbLgEQQ6d8bvsdw4sgkNJysFeSLRG (3%, no-funding-found), 3qXdEv5FhtNoKqLWt2QfYCdaT4i44rDDrJpdmAKBEAt8 (3%, hub).",
+  "conclusion": "no_concern",
+  "withhold": false,
+  "confidence": "medium",
+  "headline": "ANT's trading in its main counted market looks like real, spread-out activity, and I found no sign that the team is behind the top buyers.",
+  "why": "In the deepest counted market, 158 wallets made 300 trades. Only 14.6% of the volume came from wallets that bought and sold and nearly netted out, and none of the top buyers did. Volume runs at about 2.3 times the market's depth in a day, which is normal. Following the money back up to 4 steps and 90 days, I found no wallet that funded two or more of the top buyers. The team wallet didn't connect to them either. A thin, uncounted ANT/USDC pool carries 46% of the day's volume and shows heavy back-and-forth trading by two bot-like wallets, but the fixed checks already leave that pool out, so it doesn't affect the result. My confidence is medium because the funding lookup returned no transfers for 3 of the top buyers. I couldn't directly confirm where their money came from or whether they received ANT from a team wallet.",
+  "findings": [
+    {
+      "question": "Is the main counted market wash-traded?",
+      "looked_at": "trading_patterns on the raydium-clmm ANT/USDC market (4v6g…tJV1): 300 trades, 158 wallets, 41 minutes",
+      "found": "Round-trip wallets: 27, making up 14.6% of volume. The top buyers (FBoP… 17.2% of buy volume, 5aNx… 7.5%, 654Q… 6.9%, 564X… 6.8%, 2pUz… 6.1%) all bought one way, with 0–0.1% of their own volume netting out. 22 trades repeated an exact size 3 or more times and 12 were dust trades: small counts for a busy market.",
+      "weight": "clears"
+    },
+    {
+      "question": "Is a young or thin market carrying most of the activity?",
+      "looked_at": "market_profile across 12 markets",
+      "found": "The main counted market is 22 days old and turns over 2.3 times its depth a day. The other counted markets turn over 0.6 to 5.3 times. The heaviest-volume market (46.4% of the day's volume) is a thin meteora ANT/USDC pool at 1.3% of the main market's depth, turning over 446 times its depth. A pool created today has 15.2% of volume. The fixed checks count neither.",
+      "weight": "neutral"
+    },
+    {
+      "question": "Is the thin uncounted pool being churned by a few wallets?",
+      "looked_at": "trading_patterns on meteora FJs4…7LXt: 300 trades, 184 wallets, 13 minutes",
+      "found": "FHpc… (24 trades, 81.5% of its own volume nets out, about 12 seconds apart) and Agm… (19 trades, 77.8% nets out, about 15 seconds apart) look like bots churning the pool. Round-trip wallets account for 13.9% of volume. Neither wallet appears among the counted market's top buyers, and neither linked to the team.",
+      "weight": "neutral"
+    },
+    {
+      "question": "Are the top buyers one party, possibly linked beyond 2 hops or 30 days?",
+      "looked_at": "common_funders on the 10 top buyers, up to 4 steps back and 90 days",
+      "found": "10 wallets read. No shared funders, no buyer funded by another buyer, and the trace never reached an exchange where it had to stop.",
+      "weight": "clears"
+    },
+    {
+      "question": "Does the team wallet connect to the buyers or the churning wallets?",
+      "looked_at": "common_funders on the team wallet, 6 top buyers and the 2 churning wallets from the thin pool, up to 4 steps back and 90 days",
+      "found": "9 wallets read. No shared funders and no direct funding between any of them.",
+      "weight": "clears"
+    },
+    {
+      "question": "Where did the largest and the unlinked top buyers get their money, and did they receive ANT by transfer?",
+      "looked_at": "wallet_funding over 90 days on FBoP… (the 14% buyer), 564X… and FUBV…",
+      "found": "The tool returned no transfers for any of the three, so I couldn't directly check where their money came from or whether they received ANT by transfer. Nothing pointed to the team, but nothing positively cleared them either.",
+      "weight": "neutral"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "market_profile",
+      "input": "all markets",
+      "saw": "20 markets listed; 4 counted; 6 with turnover of 5 or more"
+    },
+    {
+      "tool": "trading_patterns",
+      "input": "4v6g…tJV1",
+      "saw": "300 trades by 158 wallets over 41 min; 27 wallets bought and sold and nearly netted out (14.6% of volume); 22 trades repeat an exact size"
+    },
+    {
+      "tool": "trading_patterns",
+      "input": "FJs4…7LXt",
+      "saw": "300 trades by 184 wallets over 13 min; 5 wallets bought and sold and nearly netted out (13.9% of volume); 16 trades repeat an exact size"
+    },
+    {
+      "tool": "common_funders",
+      "input": "10 wallets, 4 hops, 90 days",
+      "saw": "no shared funder found (10 wallets read)"
+    },
+    {
+      "tool": "wallet_funding",
+      "input": "FBoP…XUQP",
+      "saw": "CoinGecko returned no transfers"
+    },
+    {
+      "tool": "wallet_funding",
+      "input": "564X…nU3j",
+      "saw": "CoinGecko returned no transfers"
+    },
+    {
+      "tool": "wallet_funding",
+      "input": "FUBV…SLRG",
+      "saw": "CoinGecko returned no transfers"
+    },
+    {
+      "tool": "common_funders",
+      "input": "9 wallets, 4 hops, 90 days",
+      "saw": "no shared funder found (9 wallets read)"
+    }
+  ],
+  "usage": {
+    "input": 56778,
+    "output": 3970,
+    "cacheRead": 0,
+    "costUsd": 0.31
+  }
+}

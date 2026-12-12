@@ -1,0 +1,73 @@
+{
+  "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+  "symbol": "ANT",
+  "at": 1797048426,
+  "model": "claude-opus-5-5",
+  "context": "hunt",
+  "deterministic": "4 of 20 markets count. 249 wallets made 424 trades in the latest 0.5 hours of trades. 110 buying wallets; the top 10 made 50% of buying; team-linked share 0%, exchange-or-service 39%, no link found 3%. Top buyers: FBoPirzVLyHwVpHj9LjKx5C2QWZmeTSkEViGSiTNXUQP (14%, hub), 5aNxnMK2VG79cjZPX2VRN2A45hQBMGKp6pk9yqzDyy4z (6%, hub), 564Xhxbpjg4ht3Mq2uhpxktQxr2KmjUtJwFZG7vknU3j (6%, no-funding-found), 2pUza9ic3zVni4EtKf9e6cys7Jwd6P974ac3szKiSZRU (5%, hub), 654QFXk62nQssbqbG5vUPRDhdq2ea6EhJ9tTZ8XR4yi4 (4%, hub), 6R3xqTSLb53JkUmFinxryLvyMCDoPCqQJeUmt3iBxreR (4%, hub), 7797LWoeEmHnhK31kNtTpxRVamxjVGhQFE2VUMftCejx (3%, hub), BVB7Wbadb9kcLz4WBowMbECbbqXYjcmxmWM2eJawiYCM (3%, unlinked), FUBVxWEmxHbm3H9TbLgEQQ6d8bvsdw4sgkNJysFeSLRG (3%, no-funding-found), 3qXdEv5FhtNoKqLWt2QfYCdaT4i44rDDrJpdmAKBEAt8 (3%, hub).",
+  "conclusion": "no_concern",
+  "withhold": false,
+  "confidence": "medium",
+  "headline": "Buying on the markets that count looks like ordinary trading by unrelated wallets, with no sign it traces back to the team.",
+  "why": "On the main counted market, round-trip wallets account for 15% of volume, the top buyers mostly made one or two buy-only trades, and no top wallet trades with itself in a way that drives the volume. Tracing the top 10 buyers' funding back 4 hops over 90 days found no shared funder and no buyer funded by another buyer. That trace stopped early after reading 42 wallets, though, and the two buyers with no known funding source could not be checked because the data budget ran out. The heaviest trading is on a thin ANT/USDC Meteora market where 24h volume is 446 times its depth and the top wallet nets out 83.5% of its own trades. That market is already excluded from the checks, so it does not affect the release decision.",
+  "findings": [
+    {
+      "question": "Which markets carry the activity, and are any young or thin markets driving the counted results?",
+      "looked_at": "market_profile, all 12 markets returned",
+      "found": "The deepest market (Raydium CLMM, 22 days old) has 18.5% of 24h volume and turnover of 2.3. The other three counted markets have turnover between 0.6 and 5.3. The thin Meteora market FJs4…7LXt (1.3% of top depth, 46.4% of volume, turnover 446) and a pumpswap pair under a day old (turnover 49.5) are both excluded from the checks.",
+      "weight": "neutral"
+    },
+    {
+      "question": "Is the main counted market wash-traded?",
+      "looked_at": "trading_patterns on 4v6g…tJV1: 300 trades, 157 wallets, 43 minutes",
+      "found": "The top buyers mostly made 1 or 2 buy-only trades, and 0% of their own volume nets out. 28 wallets round-tripped, making up 15% of volume, and the largest of them holds about 3% of buying. 25 trades repeated an exact size and 12 were dust. These levels are normal for bots on a liquid pool.",
+      "weight": "clears"
+    },
+    {
+      "question": "Is the heavy-volume uncounted market manufactured?",
+      "looked_at": "trading_patterns on FJs4…7LXt: 300 trades, 180 wallets, 13 minutes",
+      "found": "One wallet (FHpc…) made 30 trades about 12 seconds apart. It holds 18.8% of buying and 13.6% of selling, and 83.5% of its own volume nets out. A second wallet nets out 73.9%. Round-trip wallets make up 17% of volume. This looks like bot or market-maker churn on a thin pool, but the pool is not counted.",
+      "weight": "neutral"
+    },
+    {
+      "question": "Do the top 10 buyers' funding trails meet at one wallet beyond the fixed 2-hop, 30-day trace?",
+      "looked_at": "common_funders on the 10 top buyers, 4 hops, 90 days. It read 42 wallets and stopped at 11 exchanges before reaching its lookup limit.",
+      "found": "No shared funder, and no buyer funded by another buyer. Nothing linked any buyer to team wallet 3Q4W…zzPw. The walk was partial.",
+      "weight": "clears"
+    },
+    {
+      "question": "Where did the two buyers with no known funding source get their money, and did the top buyer receive the token by transfer?",
+      "looked_at": "wallet_funding on 564X…, FBoP… and FUBV…",
+      "found": "Not checked: the data budget ran out. These two wallets hold about 6% and 3% of buying and have no known funding source.",
+      "weight": "neutral"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "market_profile",
+      "input": "all markets",
+      "saw": "20 markets listed; 4 counted; 6 with turnover of 5 or more"
+    },
+    {
+      "tool": "trading_patterns",
+      "input": "4v6g…tJV1",
+      "saw": "300 trades by 157 wallets over 43 min; 28 wallets bought and sold and nearly netted out (15% of volume); 25 trades repeat an exact size"
+    },
+    {
+      "tool": "trading_patterns",
+      "input": "FJs4…7LXt",
+      "saw": "300 trades by 180 wallets over 13 min; 4 wallets bought and sold and nearly netted out (17% of volume); 19 trades repeat an exact size"
+    },
+    {
+      "tool": "common_funders",
+      "input": "10 wallets, 4 hops, 90 days",
+      "saw": "no shared funder found (42 wallets read)"
+    }
+  ],
+  "usage": {
+    "input": 44394,
+    "output": 3143,
+    "cacheRead": 0,
+    "costUsd": 0.24
+  }
+}

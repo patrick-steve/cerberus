@@ -6,7 +6,7 @@ const i = process.argv.indexOf("--every");
 const every = i > 0 ? Number(process.argv[i + 1]) : 0;
 do {
   try {
-    for (const e of await watchOnce()) console.log(`${new Date(e.at * 1000).toISOString()} ${e.title} m${e.tranche === null ? "-" : e.tranche + 1}: ${e.outcome} (${e.reason}) ${e.action} ${e.tx ?? ""}\n    ${e.explanation}`);
+    for (const e of await watchOnce()) console.log(`${new Date(e.at * 1000).toISOString()} ${e.title} m${e.tranche === null ? "-" : e.tranche + 1}: ${e.outcome} (${e.reason}) ${e.action} ${e.tx ?? ""}\n    ${e.explanation}${e.review ? `\n    agent${e.review.changed ? " (held the slice back)" : ""}: ${e.review.conclusion}, ${e.review.confidence}; ${e.review.headline} [${e.review.fresh ? `new review, ${e.review.tools} steps, ~$${e.review.costUsd}` : "reused"}]` : ""}`);
   } catch (err) { console.error(new Date().toISOString(), "pass failed:", (err as Error).message); }
   if (every) await new Promise((r) => setTimeout(r, every * 60_000));
 } while (every);

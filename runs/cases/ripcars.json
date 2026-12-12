@@ -1,0 +1,60 @@
+{
+  "name": "ripcars",
+  "token": "Rip Cars",
+  "mint": "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta",
+  "kind": "ico-replay",
+  "milestone": "2× its ICO price",
+  "pools": [
+    {
+      "address": "3szfyfczcGxe6zpTQQBfnkF24SMakWChxp3aU68HNYij",
+      "name": "CARS / USDC",
+      "dex": "metadao"
+    },
+    {
+      "address": "9wvoS3q8JyUKdMVDNQvXktvC1PJSKzW1tmnyVtAsHn9o",
+      "name": "CARS / USDC",
+      "dex": "meteora-damm-v2"
+    },
+    {
+      "address": "9wmRgxwyfu18MiKSVcToPP8cLAkVALX5zYWnr3JiS4BK",
+      "name": "CARS / USDC",
+      "dex": "meteora"
+    }
+  ],
+  "holdWindow": [
+    "2026-09-14T14:30:00.000Z",
+    "2026-09-21T14:30:00.000Z"
+  ],
+  "windowChosen": "Best week in Aug–Sep 2026 by an hourly scan (14–21 Sep), then checked every 15 minutes from 21 Sep 12:00 UTC, as the watcher does, until the first verdict that settles it: 21 Sep 2026 14:30 UTC",
+  "replayedAt": 1797049798,
+  "ours": {
+    "outcome": "EARNED",
+    "reason": "Held for the whole window",
+    "explanation": "Held at or above the milestone in 139 of 139 traded hours over 7 days, across 3 pools, and still above it at check time."
+  },
+  "evidence": {
+    "windowHours": 168,
+    "fullHours": 167,
+    "tradedHours": 139,
+    "hoursAtOrAbove": 139,
+    "hourMask": "1111111111111111111111111111111-11--11-11111111111111-111-1111---11-111111111-111111111111111111111111-111111111-1-11-111111111-1-1111--1--11-11-1--1-111111111111111--",
+    "streakHours": 167,
+    "minutesChecked": 935,
+    "tradedMinutes": 55,
+    "minutesAtOrAbove": 55,
+    "sinceStartTradedMinutes": 55,
+    "sinceStartAtOrAbove": 55,
+    "poolsUsed": 3,
+    "maxPoolDivergence": 0.003353112055538121,
+    "traders24h": null,
+    "trades24h": null,
+    "tradeCoverageHours": null,
+    "teamBuyShare": null,
+    "funding": null,
+    "windowElapsedHours": 168,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ]
+  },
+  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API"
+}

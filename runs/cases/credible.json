@@ -1,0 +1,55 @@
+{
+  "name": "credible",
+  "token": "Credible",
+  "mint": "CREDBHvVqREBCAxMihzr8D1nepHMr2gmQoZWpmgGmeta",
+  "kind": "ico-replay",
+  "milestone": "2× its ICO price",
+  "pools": [
+    {
+      "address": "6yv1EcBitVUdf3YS4GTHdLmwrGGiPYT2jrh2xDjCxYQQ",
+      "name": "CRED / USDC",
+      "dex": "metadao"
+    },
+    {
+      "address": "NsoQMPMyzegUxy5HVYYjKmGUS7hutRXC1tdopQ1UR7E",
+      "name": "CRED / USDC",
+      "dex": "meteora-damm-v2"
+    }
+  ],
+  "holdWindow": [
+    "2026-11-07T13:00:00.000Z",
+    "2026-11-14T13:00:00.000Z"
+  ],
+  "windowChosen": "best window found by an hourly scan from 2026-05-01 00:00 UTC to 2026-12-11 00:00 UTC: 103 of 154 traded hours at or above (before the full checker)",
+  "replayedAt": 1797049850,
+  "ours": {
+    "outcome": "NOT_YET",
+    "reason": "Did not hold",
+    "explanation": "Not held: at or above the milestone in 103 of 154 traded hours over 7 days; the last unbroken run was 1 hour."
+  },
+  "evidence": {
+    "windowHours": 168,
+    "fullHours": 168,
+    "tradedHours": 154,
+    "hoursAtOrAbove": 103,
+    "hourMask": "000011111111111111111111111111111111111-111111111111111111111111111111111111111111111111--111111000010101000--11--100010111110-10000100000000000000-0-000000000-000-0-0-",
+    "streakHours": 1,
+    "minutesChecked": 995,
+    "tradedMinutes": 46,
+    "minutesAtOrAbove": 0,
+    "sinceStartTradedMinutes": 46,
+    "sinceStartAtOrAbove": 0,
+    "poolsUsed": 2,
+    "maxPoolDivergence": 0.0034577202698997667,
+    "traders24h": null,
+    "trades24h": null,
+    "tradeCoverageHours": null,
+    "teamBuyShare": null,
+    "funding": null,
+    "windowElapsedHours": 168,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ]
+  },
+  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API"
+}
