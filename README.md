@@ -30,7 +30,7 @@ Live site: https://cerberus-mocha.vercel.app · Code: https://github.com/patrick
 | | |
 |---|---|
 | ![The landing page](docs/screens/landing.png) | ![The backtest on all 137 real Streamflow locks that opened on a price](docs/screens/backtest.png) |
-| ![A live lock on Solana devnet, with each decision and its transaction](docs/screens/lock.png) | ![The AI review of JOB, with every step it took](docs/screens/review.png) |
+| ![A demo lock that paid out on its own on Solana devnet, after the watcher ran the AI review](docs/screens/lock.png) | ![The AI review of JOB, with every step it took](docs/screens/review.png) |
 
 ## Where the Streamflow numbers come from
 
