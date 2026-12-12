@@ -2,9 +2,9 @@
 
 Pump-proof locks for your token unlocks.
 
-Cerberus is a token lock for crypto teams that pays the team early only when growth holds. Tokens stay locked until the team's date. A slice can come out sooner only after the price has held at the team's milestone (for example 2×) for 7 days across the markets that count, and the token's biggest recent buyers aren't mainly wallets the team named or funded.
+Cerberus is a token lock for crypto teams that pays the team early only when growth holds. Tokens stay locked until the team's date. A share can come out sooner only after the price has held at the team's price target (for example 2×) for 7 days across the markets it trusts, and the token's biggest recent buyers aren't mainly wallets the team named or funded.
 
-Plain code runs every check on CoinGecko data: it keeps only the markets that count, tests the week-long hold, and follows the money behind the 10 biggest recent buyers (two steps back, 30 days, stopping at exchanges: a screen, not proof). A watcher checks every live lock by itself every 15 minutes. A Solana vault releases an early slice only on the signed verdict; after the date, anyone can release the rest. An AI agent turns the team's one sentence into the exact rule, reviews each lock for what the rules can't see (wash trading, funding further back), can only hold a release back, and explains each verdict in plain words.
+Plain code runs every check on CoinGecko data: it keeps only the markets it trusts, tests the week-long hold, and follows the money behind the 10 biggest recent buyers (two steps back, 30 days, stopping at exchanges: a screen, not proof). A watcher checks every live lock by itself every 15 minutes. A Solana vault releases an early share only on the signed verdict; after the date, anyone can release the rest. An AI agent turns the team's one sentence into the exact rule, reviews each lock for what the rules can't see (wallets trading with themselves, money trails further back), can only hold a release back, and explains each verdict in plain words.
 
 **Status: Solana devnet, stand-in tokens.** No real token is locked. Replays on past CoinGecko data are labelled "replay"; the one withheld example is labelled "illustration · staged on devnet with our own wallets". Nothing here is a real team using the product.
 
