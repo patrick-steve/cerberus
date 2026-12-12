@@ -198,9 +198,13 @@ export async function lookup(mint: string, now = Math.floor(Date.now() / 1000)):
     .sort((a, b) => (a.status === "waiting" ? 0 : 1) - (b.status === "waiting" ? 0 : 1) || b.contract.start - a.contract.start);
   const waiting = reports.filter((r) => r.status === "waiting").length;
   const onPrice = reports.filter((r) => r.status === "opened-on-price").length;
+  // Name the rest, so the counts add up to the total.
+  const nOf = (st: LockStatus) => reports.filter((r) => r.status === st).length;
+  const rest = ([["opened-on-time", "opened on their end date"], ["closed-below-floor", "closed below their floor"], ["canceled", "canceled"]] as [LockStatus, string][])
+    .map(([st, words]) => [nOf(st), words] as const).filter(([k]) => k > 0).map(([k, words]) => `${k} ${words}`);
   const summary = !decoded.length
     ? "No Streamflow price lock found for this token."
-    : `${locks.length} Streamflow price lock${locks.length === 1 ? "" : "s"}: ${waiting} still waiting on a price, ${onPrice} already opened on one.` +
+    : `${locks.length} Streamflow price lock${locks.length === 1 ? "" : "s"}: ${waiting} still waiting on a price, ${onPrice} already opened on one${rest.length ? `, ${rest.join(", ")}` : ""}.` +
       (decoded.length > locks.length ? ` Plus ${decoded.length - locks.length} price-scaled vesting contract${decoded.length - locks.length === 1 ? "" : "s"}.` : "");
   return { mint: m.toBase58(), decimals, contracts: decoded.length, locks: reports, vesting: decoded.length - locks.length, summary, checkedAt: now };
 }

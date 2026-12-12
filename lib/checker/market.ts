@@ -38,13 +38,13 @@ export async function marketEvidence(mint: string, maxAgeSec = 600): Promise<Mar
   return ev;
 }
 
-// For pages: answer at once from the last saved evidence (up to 6 hours old, its time shown on the
+// For pages: answer at once from the last saved evidence (up to 2 days old, its time and date shown on the
 // page) and refresh it after the response is sent, so a viewer never waits on a full trace. Only one
-// refresh runs at a time. Nothing saved yet, or older than 6 hours: compute now.
+// refresh runs at a time. Nothing saved yet, or older than 2 days: compute now.
 export async function marketEvidenceQuick(mint: string, later: (fn: () => Promise<void>) => void): Promise<MarketEvidence> {
   const cached = await storeGet<MarketEvidence>(`market/${mint}`);
   const now = Math.floor(Date.now() / 1000);
-  if (!cached || now - cached.at >= 6 * 3600) return marketEvidence(mint);
+  if (!cached || now - cached.at >= 48 * 3600) return marketEvidence(mint);
   if (now - cached.at >= 600) later(async () => {
     const release = await storeLease(`market-refresh-${mint}`, 300);
     if (!release) return;

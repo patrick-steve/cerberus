@@ -38,6 +38,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
         <div><MintField defaultValue={mint ?? ""} placeholder="e.g. Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" /></div>
         <button className="button" type="submit">Check locks</button>
       </form>
+      {!mint && <p className="small">Try one: <Link href="/check?mint=EDkDcWMPCgP4CAT8JQjd2oeF4TN9akBU21xA8q29pump">zesty</Link>, whose lock opened on one tiny trade.</p>}
       {error && <div className="banner bad" role="alert"><span className="bad-mark">Couldn&rsquo;t check.</span><p>{error}</p></div>}
       {result && (
         <section aria-live="polite">

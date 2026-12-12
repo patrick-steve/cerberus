@@ -39,6 +39,14 @@ export async function watchedLocks(): Promise<string[]> {
   return ks.map((k) => k.slice("locks/".length)).filter((_, i) => metas[i]?.watch === true);
 }
 
+/** Locks the watcher finished (paid out in full or released on their end date) and stopped watching. */
+export async function finishedLocks(): Promise<{ address: string; how: "date" | "earned"; at: number }[]> {
+  const ks = await storeList("locks");
+  const metas = await storeGetMany<any>(ks);
+  return ks.map((k, i) => ({ address: k.slice("locks/".length), f: metas[i]?.finished }))
+    .filter((x) => x.f).map((x) => ({ address: x.address, how: x.f.how, at: x.f.at })).sort((a, b) => b.at - a.at);
+}
+
 /** One guarded pass: skipped (null) when another watcher holds the lease, so the PC watcher,
  *  the hosted schedule and the daily cron never write the same decision twice. */
 export async function watchOnce(only?: string[], opts: { origin?: string } = {}): Promise<RunEntry[] | null> {
@@ -65,7 +73,11 @@ async function watchPass(only: string[] | undefined, opts: { origin?: string }):
     const key = new PublicKey(address);
     const n = v.lock.tranches.length;
     const all = (1 << n) - 1;
-    if ((v.lock.releasedMask & all) === all || v.lock.fallbackDone) continue; // nothing left to judge
+    if ((v.lock.releasedMask & all) === all || v.lock.fallbackDone) {
+      // nothing left to judge: record once how it finished and stop watching it
+      if (meta.watch) await storePut(keys.lockMeta(address), { ...meta, watch: false, finished: { how: v.lock.fallbackDone ? "date" : "earned", at: now } });
+      continue;
+    }
 
     if (now >= v.lock.fallbackTs) {
       const r = await releaseAfterDate(key, v.lock);

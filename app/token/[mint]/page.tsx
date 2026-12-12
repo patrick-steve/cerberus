@@ -56,7 +56,7 @@ export default async function Token({ params, searchParams }: { params: Promise<
       </ul></nav>
       <h1>What the checker sees on this token now</h1>
       {notUserCaption(mint) && <p className="labels small"><strong>{notUserCaption(mint)}.</strong> Shown as an example of a live check only.</p>}
-      <p className="lede">Before any milestone counts, the checker decides which markets to trust and whether the buying is real. This is that judgement on live CoinGecko data, as of {new Date(e.at * 1000).toISOString().slice(11, 16)} UTC.</p>
+      <p className="lede">Before any price target counts, the checker decides which markets to trust and whether the buying is real. This is that judgement on live CoinGecko data, as of {new Date(e.at * 1000).toISOString().slice(11, 16)} UTC{Date.now() / 1000 - e.at >= 6 * 3600 ? ` on ${fmtDate(new Date(e.at * 1000).toISOString())}; fresh numbers load in the background, so reload in a minute` : ""}.</p>
       {e.problems.map((p) => <p key={p} role="alert">{p}</p>)}
 
       <h2 id="markets">Markets</h2>
@@ -80,8 +80,8 @@ export default async function Token({ params, searchParams }: { params: Promise<
         <dl className="facts">
           <dt>Distinct traders</dt><dd>{e.traders} wallets made {e.trades} trades in the latest {e.coverageHours} hours of trades CoinGecko returns</dd>
           <dt>Team wallets</dt><dd>{e.team.length ? e.team.map((t) => <span key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a> ({t.source}). </span>) : "None found. A team adds its own when it creates a lock."}</dd>
-          {f && <><dt>Who bought</dt><dd>{f.buyers} buying wallets; the top {f.traced} made {pct(f.tracedShare)} of the buying</dd>
-            <dt>Team linked buying</dt><dd>{pct(f.teamLinkedShare)}, counting wallets the team funded up to {f.config.maxHops} hops and {f.config.lookbackDays} days back. A milestone is withheld above 25%.</dd></>}
+          {f && <><dt>Who bought</dt><dd>{f.buyers} buying wallets in those trades; the top {f.traced} made {pct(f.tracedShare)} of their buying</dd>
+            <dt>Team linked buying</dt><dd>{pct(f.teamLinkedShare)}, counting wallets the team funded up to {f.config.maxHops} hops and {f.config.lookbackDays} days back. A payout is held back above 25%.</dd></>}
         </dl>
       </div>
 

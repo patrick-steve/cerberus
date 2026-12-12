@@ -31,10 +31,10 @@ export function plainWhy(reason: string, explanation: string): string | null {
       }
       return null;
     case "Did not hold":
-      if ((m = explanation.match(/in (\d+) of (\d+) traded hours/))) return `The price didn’t stay at or above the target: ${m[1]} of ${m[2]} traded hours (at least 9 in 10 needed).`;
+      if ((m = explanation.match(/in (\d+) of (\d+) traded hours/))) return `The price didn’t stay at or above the target: ${m[1]} of ${m[2]} whole clock hours with trading (at least 9 in 10 needed).${Number(m[2]) <= 2 ? " Only whole clock hours count, so a 2-hour demo hold covers just 1 or 2." : ""}`;
       return null;
     case "Held for the whole window":
-      if ((m = explanation.match(/in (\d+) of (\d+) traded hours over (.+?), across (\d+) pools?/))) return `The price stayed at or above the target in ${m[1]} of ${m[2]} traded hours over ${m[3]}, across ${market(m[4])}.`;
+      if ((m = explanation.match(/in (\d+) of (\d+) traded hours over (.+?), across (\d+) pools?/))) return `The price stayed at or above the target in ${m[1]} of ${m[2]} whole clock hours with trading over ${m[3]}, across ${market(m[4])}.`;
       return null;
     case "Buying traced to the team":
       if ((m = explanation.match(/^(\d+%) of the buying/))) return `${m[1]} of the buying came from wallets the team funded. The limit is 25%.`;

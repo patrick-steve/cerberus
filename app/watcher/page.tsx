@@ -1,6 +1,6 @@
 import { COPY } from "@/lib/copy";
 import Link from "next/link";
-import { runLog, watchedLocks, RunEntry } from "@/lib/watcher";
+import { runLog, watchedLocks, finishedLocks, RunEntry } from "@/lib/watcher";
 import { storeGetMany, storeBeat, keys } from "@/lib/store";
 import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone, LOCK_PLAIN, REPLAY_PAYOUT, AI_REVIEW_LINK, WATCHER_FINISHED, walletTitle } from "@/lib/plain";
 import { short4 } from "@/lib/addr";
@@ -17,7 +17,8 @@ const ago = (s: number) => { const m = Math.max(0, Math.round(s / 60)); return m
 export default async function Watcher() {
   const log = await runLog(150);
   const locks = await watchedLocks();
-  const all = locks.concat(log.map((e) => e.lock), [REPLAY_PAYOUT.lock]);
+  const finished = (await finishedLocks()).filter((f) => f.address !== REPLAY_PAYOUT.lock);
+  const all = locks.concat(log.map((e) => e.lock), finished.map((f) => f.address), [REPLAY_PAYOUT.lock]);
   const metaList = await storeGetMany<any>(all.map((a) => keys.lockMeta(a)));
   const metas = Object.fromEntries(metaList.map((m, i) => [all[i], m]));
   const titles = Object.fromEntries(metaList.map((m, i) => [all[i], m?.createdBy === "wallet" ? walletTitle(m?.token) : plainTitle(m?.title as string | undefined)]));
@@ -72,6 +73,19 @@ export default async function Watcher() {
             </li>
           );
         })}
+        {/* Locks the watcher finished: it stopped checking them, so their status comes from how they ended. */}
+        {finished.map((f) => (
+          <li key={f.address} className="p-card">
+            <h2>{LOCK_PLAIN[f.address]?.title ?? titles[f.address] ?? f.address}</h2>
+            <p className="p-card-tag">{WATCHER_FINISHED}</p>
+            <p className={`p-status ${f.how === "date" ? "released" : "earned"}`}><i className="p-dot" aria-hidden="true" />{f.how === "date" ? "Released on its end date" : "Met, paid out"}</p>
+            {LOCK_PLAIN[f.address]?.line && <p className="p-card-line">{LOCK_PLAIN[f.address].line}</p>}
+            <div className="p-card-links">
+              <Link className="p-go" href={`/lock/${f.address}`}>Open this lock<span aria-hidden="true"> →</span></Link>
+              {mintOf[f.address] && <Link className="p-go p-go-quiet" href={`/token/${mintOf[f.address]}#review`}>{AI_REVIEW_LINK}<span aria-hidden="true"> →</span></Link>}
+            </div>
+          </li>
+        ))}
         {/* A real early payout: a replay lock, not watched, shown so the release path can be seen on Solana. */}
         <li className="p-card">
           <h2>{LOCK_PLAIN[REPLAY_PAYOUT.lock].title}</h2>
