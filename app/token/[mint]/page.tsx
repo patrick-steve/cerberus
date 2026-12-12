@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
-const END: Record<string, string> = { team: "Team-linked", hub: "Stops at an exchange or service", unlinked: "No team link found", "no-funding-found": "Funded before the look-back" };
+const END: Record<string, string> = { team: "Team linked", hub: "Stops at an exchange or service", unlinked: "No team link found", "no-funding-found": "Funded before the look back" };
 
 export default async function Token({ params, searchParams }: { params: Promise<{ mint: string }>; searchParams: Promise<{ agent?: string }> }) {
   const { mint } = await params;
@@ -56,7 +56,7 @@ export default async function Token({ params, searchParams }: { params: Promise<
 
       <h2 id="markets">Markets</h2>
       <p>{e.pools.filter((p) => p.kept).length} of {e.pools.length} markets count. The rest are left out because a small trade could move them, they are too new, or they trade a different token.</p>
-      <table className="log">
+      <table className="log stack">
         <thead><tr><th>Market</th><th>Counted?</th><th>Why</th></tr></thead>
         <tbody>{e.pools.slice(0, 6).map((p) => (
           <tr key={p.address}><td>{p.name} <span className="muted">on {p.dex}</span></td><td>{p.kept ? "Counted" : "Left out"}</td><td>{p.why}</td></tr>
@@ -70,13 +70,13 @@ export default async function Token({ params, searchParams }: { params: Promise<
         </details>
       )}
 
-      <h2 id="trading" style={{ marginTop: "2rem" }}>Real trading</h2>
+      <h2 id="trading" className="section-gap">Real trading</h2>
       <div className="panel">
         <dl className="facts">
           <dt>Distinct traders</dt><dd>{e.traders} wallets made {e.trades} trades in the latest {e.coverageHours} hours of trades CoinGecko returns</dd>
           <dt>Team wallets</dt><dd>{e.team.length ? e.team.map((t) => <span key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a> ({t.source}). </span>) : "None found. A team adds its own when it creates a lock."}</dd>
           {f && <><dt>Who bought</dt><dd>{f.buyers} buying wallets; the top {f.traced} made {pct(f.tracedShare)} of the buying</dd>
-            <dt>Team-linked buying</dt><dd>{pct(f.teamLinkedShare)}, counting wallets the team funded up to {f.config.maxHops} hops and {f.config.lookbackDays} days back. A milestone is withheld above 25%.</dd></>}
+            <dt>Team linked buying</dt><dd>{pct(f.teamLinkedShare)}, counting wallets the team funded up to {f.config.maxHops} hops and {f.config.lookbackDays} days back. A milestone is withheld above 25%.</dd></>}
         </dl>
       </div>
 
@@ -95,7 +95,7 @@ export default async function Token({ params, searchParams }: { params: Promise<
           <p className="muted small">An exchange or service here is a wallet that received SOL from 25 or more different wallets in 30 days; past it, money can&rsquo;t be traced to one owner. {COPY.attribution}.</p>
         </>
       )}
-      <h2 id="review" style={{ marginTop: "2rem" }}>The agent&rsquo;s judgement</h2>
+      <h2 id="review" className="section-gap">The agent&rsquo;s judgement</h2>
       <p>The fixed checks above follow set rules. The agent reviewer goes further: it reads the trading patterns, follows buyers&rsquo; money past where the rules stop, and looks for one party behind the activity. It can hold a slice back; it can never release one.</p>
       {agent && AGENT_NOTE[agent] && <p className="panel" role="status">{AGENT_NOTE[agent]}</p>}
       {review ? <ReviewPanel r={review} title={`Agent review of ${review.symbol || "this token"}, ${fmtDate(new Date(review.at * 1000).toISOString())}, ${new Date(review.at * 1000).toISOString().slice(11, 16)} UTC`} /> : <p className="muted">No review of this token yet.</p>}
@@ -105,7 +105,7 @@ export default async function Token({ params, searchParams }: { params: Promise<
           <span className="muted small"> Takes one to three minutes.</span>
         </form>
       )}
-      <div className="actions"><Link className="button" href={`/create?mint=${mint}`}>Create a lock on this token</Link></div>
+      <div className="actions"><Link className="text-link" href={`/create?mint=${mint}`}>Create a lock on this token<span className="arr" aria-hidden="true">→</span></Link></div>
     </>
   );
 }

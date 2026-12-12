@@ -48,7 +48,7 @@ export function ReviewPanel({ r, title = "The agent's review" }: { r: Review; ti
         </details>
       )}
       <p className="muted small">
-        The agent ({r.model}) works from CoinGecko data and sees counts, shares, ages and wallet links, never prices. A hold-back counts only when the agent is highly confident and names a concern it found. {COPY.attribution}.
+        The agent ({r.model}) works from CoinGecko data and sees counts, shares, ages and wallet links, never prices. Holding a slice back counts only when the agent is highly confident and names a concern it found. {COPY.attribution}.
       </p>
     </section>
   );

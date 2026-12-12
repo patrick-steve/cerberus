@@ -18,7 +18,7 @@ Theme scene: a judge on a laptop, or a 1080p screen recording, watching a produc
 Strategy: Restrained. The vault and lamps carry colour; UI stays graphite.
 
 ## Type
-Chosen by impeccable's procedure (brand words: guarded, machined, exact; object: the engraved maker's plate on a vault door). Reflex picks rejected: Inter, Geist (Next.js default), Space Grotesk. One committed family, two widths: **Archivo** (variable wdth 62–125, wght 100–900, next/font self-hosted). Headlines and verdict words at font-stretch 116%, body at 100%. **Martian Mono** at 87.5% width only for addresses, transaction ids and rule JSON.
+Per the landing-page-design skill (elayadesign), adopted 12 Dec at the user's request: one typeface, **Manrope** (weights 400 to 700, no italics, nothing heavier than bold), with **Geist Mono** only for addresses, transaction ids and rule JSON. A named type scale on a 16px root, Heading 1 at 60px. Surfaces are flat neutrals #181818 (page), #1F1F1F, #272727 and #313131 (lines). The hero h1 alone carries the skill's #FFF→#9B9B9B text gradient.
 Scale (fluid): display clamp(2.75rem, 6vw, 5.5rem)/1.02, -0.035em; h2 clamp(2rem, 3.6vw, 3.25rem)/1.08, -0.025em; h3 1.375rem/1.3; body 1.0625rem/1.6; small 0.875rem; label 0.8125rem. Sentence case everywhere, no all-caps labels.
 
 ## Shape and space

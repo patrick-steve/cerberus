@@ -52,7 +52,7 @@ export default async function Watcher() {
       )}
       <p className="muted small">Verdicts from {COPY.name}&rsquo;s checker on CoinGecko market data. {COPY.attribution}.</p>
 
-      <div className="panel">
+      <div className="panel" data-reveal>
         <h3>How it runs</h3>
         <ul>
           <li>Every verdict change is recorded on chain; a repeat verdict is recorded every 6 hours, and logged only in between.</li>

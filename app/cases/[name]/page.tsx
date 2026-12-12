@@ -23,7 +23,7 @@ export default async function Case({ params }: { params: Promise<{ name: string 
     <>
       <p className="crumb"><Link href="/cases">&lsaquo; All cases</Link></p>
       <h1 className="title-sm">{c.token}, {fmtDate(c.replayedAt)}</h1>
-      <p className="sub">A Streamflow price lock that opened on one price reading, and the same moment checked by {COPY.name}&rsquo;s 7-day rule.</p>
+      <p className="sub">A Streamflow price lock that opened on one price reading, and the same moment checked by {COPY.name}&rsquo;s seven day rule.</p>
       <section className="stage" aria-label="Verdicts">
         <div className="stage-grid even">
           <div className="stage-col">
@@ -40,16 +40,16 @@ export default async function Case({ params }: { params: Promise<{ name: string 
         </div>
         <p className="labels">{COPY.replayCardLabel}{notUserCaption(c.token) && <><br />{notUserCaption(c.token)}</>}</p>
       </section>
-      <div className="panel">
+      <div className="panel" data-reveal>
         <h3>What was checked</h3>
         <dl className="facts">
           <dt>Pools counted</dt><dd>{c.pools.length}</dd>
           <dt>Traded hours in the window</dt><dd>{c.evidence.tradedHours} of {c.evidence.fullHours}</dd>
           <dt>Hours at or above the target</dt><dd>{c.evidence.hoursAtOrAbove}</dd>
-          <dt>Not applied to past windows</dt><dd>The real-trader and team-funding checks need live trade lists, which CoinGecko keeps for a short time.</dd>
+          <dt>Not applied to past windows</dt><dd>The real trader and team funding checks need live trade lists, which CoinGecko keeps for a short time.</dd>
         </dl>
       </div>
-      <div className="panel">
+      <div className="panel" data-reveal>
         <h3>Transactions</h3>
         <ul>{Object.entries(c.txs).map(([k, tx]) => <li key={k}><a href={`https://solscan.io/tx/${tx}`}>{TX_LABEL[k] ?? k}</a></li>)}</ul>
         <p className="muted small">{c.label}. The target is the lock&rsquo;s own, read from Streamflow&rsquo;s contract; it isn&rsquo;t shown here.</p>
@@ -70,16 +70,16 @@ function IcoCaseView({ c }: { c: IcoCase }) {
       <section className="stage" aria-label="Verdict">
         <div className={`stage-grid${t ? "" : " even"}`}>
           <div className="stage-col">
-            <p className="who-line">{COPY.name}&rsquo;s 7-day hold, checked every 15 minutes</p>
+            <p className="who-line">{COPY.name}&rsquo;s seven day hold, checked every 15 minutes</p>
             <div className={`verdict xl cf ${cls}`}>{icoVerdict(c.ours.outcome)}</div>
             <p className="when-line">{earned ? atUtc(c.holdWindow[1], fmtDate) : `Never held a week, so it would never have earned. Its best week: ${fmtDate(c.holdWindow[0])} to ${fmtDate(c.holdWindow[1])}`}</p>
             <p className="because"><strong>{c.ours.reason}.</strong> {c.ours.explanation}</p>
-            {EXTRA[c.name] && <p className="detail" style={{ marginTop: "0.6rem" }}>{EXTRA[c.name]}</p>}
+            {EXTRA[c.name] && <p className="detail more-line">{EXTRA[c.name]}</p>}
             <div className="strip-wrap"><HourStrip mask={c.evidence.hourMask} label={c.ours.explanation} /><StripLegend /></div>
           </div>
           {t && (
             <div className="stage-col">
-              <p className="who-line">Their own rule: a 90-day average of hourly closes, on the MetaDAO pool alone</p>
+              <p className="who-line">Their own rule: a 90 day average of hourly closes, on the MetaDAO pool alone</p>
               <div className="verdict lg">{t.reached ?? "Never reached 2×"}</div>
               {t.daysAfter !== null && t.daysAfter > 0 && <p className="gap-note">{t.daysAfter} days after {COPY.name}</p>}
               <p className="detail">{t.reached ? t.detail : `${t.rest}.`}</p>
@@ -95,7 +95,7 @@ function IcoCaseView({ c }: { c: IcoCase }) {
           <dt>Traded hours in the week</dt><dd>{c.evidence.tradedHours} of {c.evidence.fullHours}</dd>
           <dt>Hours at or above the milestone</dt><dd>{c.evidence.hoursAtOrAbove} of {c.evidence.tradedHours} (at least 90% needed)</dd>
           <dt>Which week</dt><dd>{c.windowChosen}</dd>
-          <dt>Not applied to past windows</dt><dd>The real-trader and team-funding checks need live trade lists, which CoinGecko keeps for a short time. This is the price-hold test only.</dd>
+          <dt>Not applied to past windows</dt><dd>The real trader and team funding checks need live trade lists, which CoinGecko keeps for a short time. This is the price hold test only.</dd>
         </dl>
         <p className="muted small">The ICO price is the team&rsquo;s public sale price; it isn&rsquo;t shown here. {COPY.attribution}.</p>
       </div>

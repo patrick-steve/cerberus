@@ -6,6 +6,7 @@ import { createDevnetLock, webLocksLastHour } from "@/lib/chain/createLock";
 import { COPY } from "@/lib/copy";
 import { agentAvailable, settingsFromWords, AgentSettings } from "@/lib/agent";
 import { WorkingButton } from "./Working";
+import { MintField } from "@/components/MintField";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -25,7 +26,7 @@ async function createLock(form: FormData) {
   if ((await webLocksLastHour()) >= WEB_CAP) redirect("/create?error=busy");
   const r = await createDevnetLock(d.rule, {
     title: `${d.symbol ?? "Token"} lock`, token: d.symbol ?? d.rule.mint.slice(0, 6), watch: true, createdBy: "web",
-    label: `Live rule on ${d.symbol ?? "this token"}, judged by the watcher on CoinGecko data. The lock holds a ${COPY.standInLabel}: no ${d.symbol ?? "real"} tokens move.${d.rule.hold_hours < 168 ? ` Demo setting: a ${d.rule.hold_hours}-hour hold window.` : ""}`,
+    label: `Live rule on ${d.symbol ?? "this token"}, judged by the watcher on CoinGecko data. The lock holds a ${COPY.standInLabel}: no ${d.symbol ?? "real"} tokens move.${d.rule.hold_hours < 168 ? ` Demo setting: a ${d.rule.hold_hours} hour hold window.` : ""}`,
     milestoneWords: d.rule.milestones.map((m: any) => `${m.x}× its average over the week before the lock`), pools: d.pools, team: d.team,
   });
   // Pass only the signature on; the lock page rebuilds the explorer link itself.
@@ -78,10 +79,11 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
         <textarea id="words" name="words" rows={3} defaultValue={words} disabled={!agentOn}
           placeholder="e.g. Lock 40% for 12 months. Release 25% early each time the price doubles and holds a week." />
         <p className="hint">{agentOn ? "The AI agent turns your sentence into an exact rule and reads it back. Nothing is created until you approve it." : "The agent that reads plain words isn't switched on in this demo. Fill in the settings below."}</p>
+        {agentOn && <p className="hint">Your sentence is sent to Anthropic&rsquo;s API to draft the rule, so don&rsquo;t type anything private.</p>}
       </div>
       <div className="mint-row">
         <label htmlFor="mint">Token mint address</label>
-        <input id="mint" type="text" name="mint" defaultValue={mint} required spellCheck={false} autoComplete="off" placeholder="the token's Solana mint address" />
+        <MintField defaultValue={mint} placeholder="the token's Solana mint address" />
       </div>
       <details className="settings" open={!agentOn || (!!q.draft && !words) || undefined}>
         <summary>Settings<span>{agentOn ? "the agent fills these in from your sentence" : "milestones, hold, release date, team wallets"}</span></summary>
@@ -95,12 +97,13 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
             </select>
           </label>
           <label>Release date for anything not earned<input type="date" name="release" defaultValue={release} /></label>
-          <label className="wide">Team wallets, one per line <span className="muted small" style={{ fontWeight: 400 }}>Optional: wallets that locked this token on Streamflow, and the mint authority, are added automatically.</span>
+          <label className="wide">Team wallets, one per line <span className="muted small">Optional: wallets that locked this token on Streamflow, and the mint authority, are added automatically.</span>
             <textarea name="team" rows={3} defaultValue={team} spellCheck={false} />
           </label>
         </div>
       </details>
-      <WorkingButton label={drafted ? "Draft it again" : "Draft the lock"} working={words && agentOn ? "The agent is reading your sentence and writing the rule. This can take up to a minute." : "Reading the token's markets on CoinGecko."} />
+      <WorkingButton label={drafted ? "Draft it again" : "Draft the lock"} working={words && agentOn ? "The agent is reading your sentence and writing the rule. This can take up to a minute." : "Reading the token's markets on CoinGecko."} skeleton />
+      <p className="try-line">Try it free: we create a stand-in devnet token and lock it for you, with no wallet needed.</p>
     </form>
   );
 
@@ -162,7 +165,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
                     </li>
                   ))}
                 </ul>
-                {leftOut.length > LEFT_OUT_SHOWN && <p className="muted small" style={{ margin: "0.75rem 0 0" }}>{leftOut.length - LEFT_OUT_SHOWN} more left out for the same reasons. <Link href={`/token/${d.rule.mint}`}>Every market and why</Link></p>}
+                {leftOut.length > LEFT_OUT_SHOWN && <p className="muted small agent-read">{leftOut.length - LEFT_OUT_SHOWN} more left out for the same reasons. <Link href={`/token/${d.rule.mint}`}>Every market and why</Link></p>}
               </div>
             </div>
           </div>
@@ -182,7 +185,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
               )}
             </div>
             <p className="muted small">On {COPY.devnetLabel}, the lock holds a {COPY.standInLabel}, one slice per milestone; the rule and its verdicts use the real token&rsquo;s CoinGecko data. The watcher starts checking it right away. {COPY.attribution}.</p>
-            <h2 id="change" style={{ marginTop: "3rem" }}>Change the lock</h2>
+            <h2 id="change" className="section-gap">Change the lock</h2>
             {form}
           </div>
         </section>

@@ -16,7 +16,7 @@ export default function Cases() {
         and asked when 2× the ICO price would first have been earned. Each one is a counterfactual; its page says why.
       </p>
 
-      <div className="list-head" aria-hidden="true"><span>Team</span><span>{COPY.name}, 7-day hold</span><span>Their own rule, 90-day average</span><span /></div>
+      <div className="list-head" aria-hidden="true"><span>Team</span><span>{COPY.name}, seven day hold</span><span>Their own rule, 90 day average</span><span /></div>
       <ul className="case-list">
         {ico.map((c) => {
           const t = theirRule(c);
@@ -40,8 +40,8 @@ export default function Cases() {
       </ul>
       <p className="list-labels">Replay on CoinGecko data · counterfactuals: each case page says why · not {COPY.name} users · {COPY.attribution}</p>
 
-      <h2 style={{ marginTop: "4.5rem" }}>Streamflow price locks that opened on a spike</h2>
-      <p className="sub">Real locks that released tokens on one price reading. The same moment, checked by {COPY.name}&rsquo;s 7-day rule.</p>
+      <h2 className="section-gap">Streamflow price locks that opened on a spike</h2>
+      <p className="sub">Real locks that released tokens on one price reading. The same moment, checked by {COPY.name}&rsquo;s seven day rule.</p>
       <div className="list-head" aria-hidden="true"><span>Lock</span><span>{COPY.name}, at the second it opened</span><span>Streamflow&rsquo;s price lock</span><span /></div>
       <ul className="case-list">
         {sf.map(({ n, c }) => (

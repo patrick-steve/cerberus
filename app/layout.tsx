@@ -1,16 +1,27 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Archivo, Martian_Mono } from "next/font/google";
+import { Manrope, Geist_Mono } from "next/font/google";
 import { COPY } from "@/lib/copy";
+import { Nav } from "@/components/Nav";
+import { Reveal } from "@/components/Reveal";
 import "./globals.css";
 import "./pages.css";
 
-// Type: one family, two widths. Archivo expanded for headlines (the engraved maker's plate on a vault door),
-// normal width for reading; Martian Mono only for addresses and transaction ids. See DESIGN.md.
-const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans" });
-const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mono" });
+// Type: one family, Manrope (400/500/600/700, no italics); Geist Mono only for addresses and transaction ids.
+const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
 
-export const metadata: Metadata = { title: COPY.name, description: COPY.tagline };
+const DESCRIPTION = "A token lock for crypto teams on Solana. Tokens unlock early only after the price holds for a week.";
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3211";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  title: { default: `${COPY.name}: ${COPY.tagline}`, template: `%s · ${COPY.name}` },
+  description: DESCRIPTION,
+  openGraph: { title: `${COPY.name}: ${COPY.tagline}`, description: DESCRIPTION, siteName: COPY.name, type: "website" },
+  twitter: { card: "summary_large_image", title: `${COPY.name}: ${COPY.tagline}`, description: DESCRIPTION },
+};
+export const viewport: Viewport = { themeColor: "#181818", colorScheme: "dark" };
 
 function Mark() {
   // Three concentric rings: the three locks a slice must pass.
@@ -26,26 +37,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <a className="skip" href="#content">Skip to content</a>
-        <header className="site">
-          <div className="bar">
-          <Link href="/" className="brand"><Mark />{COPY.name}</Link>
-          <nav aria-label="Main">
-            <Link href="/create">Create a lock</Link>
-            <Link href="/check">Check a token&rsquo;s locks</Link>
-            <Link href="/cases">Cases</Link>
-            <Link href="/watcher">Watcher</Link>
-          </nav>
-          </div>
-        </header>
+        <Nav brand={<><Mark />{COPY.name}</>} foot={`${COPY.attribution} · Locks and verdicts run on ${COPY.devnetLabel}.`} />
         <main id="content">{children}</main>
         <footer className="site">
           <div className="bar">
-          <p>
-            Market data: <a href={COPY.attributionUrl}>{COPY.attribution}</a>. Locks and verdicts run on {COPY.devnetLabel}.
-            No price is published anywhere on this site or onchain: only verdicts and their reasons.
-          </p>
+            <p>
+              Market data: <a href={COPY.attributionUrl}>{COPY.attribution}</a>. Locks and verdicts run on {COPY.devnetLabel}.
+              No price is published anywhere on this site or onchain: only verdicts and their reasons.
+            </p>
+            <nav className="legal" aria-label="Legal">
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+            </nav>
           </div>
         </footer>
+        <Reveal />
       </body>
     </html>
   );

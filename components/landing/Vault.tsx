@@ -66,13 +66,11 @@ function restT(T: number) {
   return 6;
 }
 
-// Stage colour (oklch(0.145 0.006 255)) as linear RGB, pre-inverted through ACES so the rendered
+// Stage colour (#181818, the page's --stage) as linear RGB, pre-inverted through ACES so the rendered
 // background lands exactly on the page's CSS background.
 function stageLinear(): [number, number, number] {
-  const L = 0.145, C = 0.006, h = (255 * Math.PI) / 180;
-  const a = C * Math.cos(h), b = C * Math.sin(h);
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const tgt = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  const srgb = 0x18 / 255, lin = srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  const tgt = [lin, lin, lin];
   const aces = (c: number[]) => {
     const v = c.map((x) => x / 0.6);
     const i = [0.59719 * v[0] + 0.35458 * v[1] + 0.04823 * v[2], 0.076 * v[0] + 0.90834 * v[1] + 0.01566 * v[2], 0.0284 * v[0] + 0.13383 * v[1] + 0.83777 * v[2]];
@@ -231,7 +229,7 @@ export default function Vault() {
     const backTex = radialTexture([[0, "#ffd7a1"], [0.35, "#d9863a"], [0.75, "#4c240b"], [1, "#120803"]]);
     const backMat = new THREE.MeshBasicMaterial({ map: backTex, color: 0x000000 });
     const back = new THREE.Mesh(new THREE.CircleGeometry(R, 96), backMat); back.position.z = -1.08; frame.add(back);
-    const inner = new THREE.PointLight(0xffb366, 0, 10, 1.4); inner.position.set(-0.5, 0.1, -0.55); frame.add(inner);
+    const inner = new THREE.PointLight(0xffb366, 0, 10, 1.4); inner.position.set(0.3, 0.2, -0.1); frame.add(inner);
     const SLICE_R = 0.95, SLICE_D = 0.14;
     const { g: sliceGeo, c: sliceC } = quarter(SLICE_R, SLICE_D);
     const makeSlice = () => {
@@ -433,10 +431,10 @@ export default function Vault() {
       hinge.rotation.y = dr * 1.32;
 
       // Inside: light spills out as the door opens; one quarter slice comes out to the viewer.
-      inner.intensity = dr * 14;
+      inner.intensity = dr * 9;
       backMat.color.setScalar(0.05 + 0.9 * dr);
       const s = smoother(sl), sz = smoother(clamp(sl * 1.5));
-      sliceKey.intensity = s * 9;
+      sliceKey.intensity = s * 6;
       const float = reduce ? 0 : Math.sin(time * 0.9) * 0.05 * s;
       released.position.set(sliceC * 1.05 - s * 0.55, sliceC * 1.05 - s * 1.95 + float, sz * 3.7);
       released.rotation.set(-0.55 * s, -0.32 * s, s * (-0.6 + (reduce ? 0 : Math.sin(time * 0.5) * 0.12)));

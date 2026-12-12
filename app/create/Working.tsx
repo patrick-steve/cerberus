@@ -4,7 +4,7 @@
 // The button is never set `disabled` (that could drop it from the submitted form); a second submit is blocked instead.
 import { useEffect, useRef, useState } from "react";
 
-export function WorkingButton({ label, working }: { label: string; working: string }) {
+export function WorkingButton({ label, working, skeleton = false }: { label: string; working: string; skeleton?: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -22,11 +22,20 @@ export function WorkingButton({ label, working }: { label: string; working: stri
     return () => { form.removeEventListener("submit", onSubmit); window.removeEventListener("pageshow", onShow); };
   }, []);
   return (
+    <>
     <div className="submit-row">
       <button ref={ref} className="button" type="submit" aria-disabled={busy || undefined}>{label}</button>
       <span className="working" role="status" aria-live="polite">
         {busy && <><span className="dots" aria-hidden="true"><i /><i /><i /></span>{working}</>}
       </span>
     </div>
+    {busy && skeleton && (
+      // Loading state shaped like the read-back that is coming (B9), instead of a spinner.
+      <div className="skeleton" aria-hidden="true">
+        <div className="sk-panel"><i className="sk-line h" /><i className="sk-line" /><i className="sk-line" /><i className="sk-line s" /><i className="sk-line" /><i className="sk-line s" /></div>
+        <div className="sk-panel"><i className="sk-line h" /><i className="sk-line" /><i className="sk-line s" /><i className="sk-line" /></div>
+      </div>
+    )}
+    </>
   );
 }

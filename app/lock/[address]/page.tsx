@@ -83,7 +83,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       )}
       <p className="links">
         {ev?.tx && <><a href={ev.tx}>The verdict transaction</a> ({COPY.noPriceLabel}) · </>}
-        <a href={ex("address", r.address)}>The onchain record</a>{ev?.source !== "staged" && <> · <Link href={`/lock/${address}?rerun=${r.seq}#rerun`}>Re-run this check</Link></>} · {COPY.attribution}
+        <a href={ex("address", r.address)}>The onchain record</a>{ev?.source !== "staged" && <> · <Link href={`/lock/${address}?rerun=${r.seq}#rerun`}>Rerun this check</Link></>} · {COPY.attribution}
       </p>
     </div>
   );
@@ -105,7 +105,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       {notUserCaption(meta?.token) && <p className="labels small"><strong>{notUserCaption(meta?.token)}.</strong></p>}
       <div className="badge-row">
         <img src={`/badge/${address}`} alt={`${COPY.name} badge: ${earned} of ${lock.tranches.length} milestones earned`} height={20} />
-        <span>Badge for this lock: <span className="mono">/badge/{short(address)}</span></span>
+        <span>Badge for this lock: <span className="mono-addr">/badge/{short(address)}</span></span>
       </div>
       <nav aria-label="On this page"><ul className="jump">
         <li><a href="#milestones">Milestones</a></li>
@@ -115,7 +115,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       </ul></nav>
 
       <h2 id="milestones" className="section-h">Milestones</h2>
-      <table className="log">
+      <table className="log stack">
         <thead><tr><th>Milestone</th><th>Slice</th><th>Status</th></tr></thead>
         <tbody>
           {lock.tranches.map((t, i) => {
@@ -142,7 +142,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       )}
       {rerunResult && (
         <div className="panel" id="rerun">
-          <h3>Re-run: {rerunResult.outcome}</h3>
+          <h3>Rerun: {rerunResult.outcome}</h3>
           <p>{rerunResult.explanation}</p>
           {rerunResult.mask && <HourStrip mask={rerunResult.mask} label={rerunResult.explanation} />}
           <p><span className={`tag ${rerunResult.matches ? "ok" : ""}`}>{rerunResult.matches ? "Matches the recorded verdict" : "Differs from the recorded verdict"}</span></p>
@@ -152,13 +152,13 @@ export default async function LockPage({ params, searchParams }: { params: Promi
 
       {liveReview && (
         <>
-          <h2 style={{ marginTop: "3rem" }}>The agent&rsquo;s latest review</h2>
+          <h2 className="section-gap">The agent&rsquo;s latest review</h2>
           <p className="muted small">The watcher has the agent review this token after the hold window runs. It can hold a slice back, never release one.</p>
           <ReviewPanel r={liveReview} title="The agent's latest review of this token" />
         </>
       )}
 
-      <h2 id="who-signs" style={{ marginTop: "3rem" }}>Who signs?</h2>
+      <h2 id="who-signs" className="section-gap">Who signs?</h2>
       <div className="panel signs">
         <dl className="facts">
           <dt>Checker key</dt><dd><a className="mono-addr" href={ex("address", config.checker.toBase58())}>{config.checker.toBase58()}</a></dd>
@@ -175,14 +175,14 @@ export default async function LockPage({ params, searchParams }: { params: Promi
         </dl>
       </div>
 
-      <h2 id="rule" style={{ marginTop: "3rem" }}>The rule</h2>
+      <h2 id="rule" className="section-gap">The rule</h2>
       {rule ? (
         <>
           <p><span className={`tag ${ruleOk ? "ok" : ""}`}>{ruleOk ? "Fingerprint matches the one written into the lock" : "Fingerprint does NOT match the lock"}</span></p>
-          <p className="muted small">Fingerprint (sha256 of this exact text): {hashHex}. {meta?.token === "staged" ? "This rule points at a synthetic market, so it can't be re-run on CoinGecko data." : "Anyone with a CoinGecko key can re-run the checker on this rule."}</p>
+          <p className="muted small">Fingerprint (sha256 of this exact text): <span className="mono-addr">{hashHex}</span>. {meta?.token === "staged" ? "This rule points at a synthetic market, so it can't be run again on CoinGecko data." : "Anyone with a CoinGecko key can run the checker again on this rule."}</p>
           <pre className="rule">{JSON.stringify(rule, null, 2)}</pre>
         </>
-      ) : <p className="muted">This lock&rsquo;s rule hasn&rsquo;t been published here. Its fingerprint is {hashHex}.</p>}
+      ) : <p className="muted">This lock&rsquo;s rule hasn&rsquo;t been published here. Its fingerprint is <span className="mono-addr">{hashHex}</span>.</p>}
       <p className="muted small"><a href={ex("address", address)}>This lock on Solana Explorer</a> · {COPY.attribution}</p>
     </>
   );
