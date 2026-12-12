@@ -7,6 +7,7 @@ import { COPY } from "@/lib/copy";
 import { agentAvailable, settingsFromWords, AgentSettings } from "@/lib/agent";
 import { WorkingButton } from "./Working";
 import { MintField } from "@/components/MintField";
+import { plainReadBack, plainWarning } from "@/lib/plain";
 import "../plain.css";
 
 export const dynamic = "force-dynamic";
@@ -146,7 +147,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
             {words ? <p className="you-wrote">You wrote <q>{words}</q></p> : <p className="you-wrote">Drafted from the settings below.</p>}
             {d.problems.length > 0 && <div className="panel" role="alert"><h3>Fix these first</h3><ul>{d.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>}
 
-            <ol className="p-readback">{d.readBack.map((s) => <li key={s}>{s}</li>)}</ol>
+            <ol className="p-readback">{plainReadBack(d.rule, release).map((s) => <li key={s}>{s}</li>)}</ol>
             {agent?.settings && (agent.settings.assumptions.length > 0 || agent.settings.cannot_express.length > 0) && (
               <p className="agent-read p-assume">
                 {agent.settings.assumptions.length > 0 && <><strong>The agent assumed:</strong> {agent.settings.assumptions.join(" ")} </>}
@@ -169,7 +170,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
             {d.warnings.length > 0 && (
               <div className="p-warn">
                 <h3 className="p-h3">Before you lock</h3>
-                <ul>{d.warnings.map((w) => <li key={w.text} className={w.level}>{w.level === "stop" ? <strong>Serious: </strong> : null}{w.text}</li>)}</ul>
+                <ul>{d.warnings.map((w) => <li key={w.text} className={w.level}>{w.level === "stop" ? <strong>Serious: </strong> : null}{plainWarning(w.text)}</li>)}</ul>
               </div>
             )}
 

@@ -19,7 +19,7 @@ import { releaseAfterDate } from "@/lib/chain/submit";
 import { fmtDate } from "@/lib/cases";
 import { EvidencePanel } from "@/components/Evidence";
 import { storeBeat } from "@/lib/store";
-import { plainOutcome, plainWhy, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS } from "@/lib/plain";
+import { plainOutcome, plainWhy, plainHeldBack, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS } from "@/lib/plain";
 import "../../plain.css";
 
 // Words: Longtail/pages-plain.md, "## Lock page" (marketing), verbatim. The checker's own sentences stay as small print.
@@ -90,7 +90,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   let status: string, tone: string;
   if (lock.fallbackDone) { status = "Released on its end date: everything left went to the recipient."; tone = "released"; }
   else if (newest?.r.outcome === Outcome.WITHHELD) {
-    status = staged ? STAGED_STATUS : REASON_LABEL[newest.r.reason as Reason] === "Buying traced to the team" ? "Held back: the buying traced back to wallets the team funded." : "Held back.";
+    status = staged ? STAGED_STATUS : plainHeldBack(REASON_LABEL[newest.r.reason as Reason], newest.ev?.review?.headline);
     tone = "withheld";
   } else if (earned > 0 && lastEarned) { status = `${earned} of ${m} price targets met. ${amt(lock.tranches[lastEarned.tranche])} tokens released on ${fmtDate(new Date(lastEarned.recordedTs * 1000).toISOString())}.`; tone = "earned"; }
   else { status = `Locked. ${earned} of ${m} price targets met.${next}`; tone = "waiting"; }

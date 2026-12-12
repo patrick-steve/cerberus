@@ -14,7 +14,7 @@ export const outcomeTone = (o: string) => (o === "EARNED" ? "earned" : o === "WI
 
 /** A lock's status in one short phrase, from its newest decision. */
 export function plainStatus(outcome: string, reason: string): string {
-  if (outcome === "NOT_YET" && reason === "Window not over yet") return "Not yet: the week isn’t over";
+  if (outcome === "NOT_YET" && reason === "Window not over yet") return "Not yet: the hold isn’t over";
   return plainOutcome(outcome);
 }
 
@@ -39,6 +39,10 @@ export function plainWhy(reason: string, explanation: string): string | null {
     case "Buying traced to the team":
       if ((m = explanation.match(/^(\d+%) of the buying/))) return `${m[1]} of the buying came from wallets the team funded. The limit is 25%.`;
       return null;
+    case "Too few real traders":
+      return "Too few real traders (fewer than 20 wallets or 50 trades).";
+    case "Pools disagree":
+      return "The trusted markets disagreed by more than 5%.";
     case "Date reached":
       return "The end date passed, so everything still locked went to the recipient. No approval was needed.";
   }
@@ -70,3 +74,45 @@ export const STAGED_STATUS = "Held back: 92% of the buying came from wallets the
 
 /** "7 days" or "24 hours" from a hold in hours. */
 export const holdWords = (h: number) => (h % 24 === 0 && h >= 48 ? `${h / 24} days` : `${h} hours`);
+
+/** A held-back lock's status line from the newest decision's reason (pages-plain.md, marketing; N30, N32). */
+export function plainHeldBack(reason: string, reviewHeadline?: string): string {
+  switch (reason) {
+    case "Buying traced to the team": return "Held back: the buying traced back to wallets the team funded.";
+    case "Too few real traders": return "Held back: too few real traders (fewer than 20 wallets or 50 trades).";
+    case "Pools disagree": return "Held back: the trusted markets disagreed by more than 5%.";
+    case "The agent reviewer found a concern":
+      if (reviewHeadline) return `Held back: the AI review found ${reviewHeadline.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}.`;
+  }
+  return `Held back: ${reason.replace(/^./, (c) => c.toLowerCase())}.`;
+}
+
+/** The /create "Check it" read-back in plain words, built from the drafted rule (the stored rule is unchanged). */
+export function plainReadBack(r: { milestones: any[]; hold_hours: number; baseline: { start: number; end: number }; screens: { min_traders_24h: number; max_team_share: number } }, endDate: string): string[] {
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const long = (d: Date) => `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  const day = (ts: number) => long(new Date(ts * 1000));
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(endDate) ? long(new Date(endDate + "T00:00:00Z")) : endDate;
+  const xs = r.milestones.map((m) => ("x" in m ? m.x : "?"));
+  const ks = xs.length === 1 ? `${xs[0]}` : `${xs.slice(0, -1).join(", ")} and then ${xs[xs.length - 1]}`;
+  const n = xs.length;
+  const days = r.hold_hours / 24;
+  const hold = r.hold_hours % 24 ? `${r.hold_hours} full hours` : days === 1 ? "a full day" : `${days} full days`;
+  return [
+    `The lock starts now and holds ${n} equal share${n === 1 ? "" : "s"} of the team\u2019s tokens.`,
+    `Price target${n === 1 ? "" : "s"}: ${ks} times the token\u2019s average price over the 7 days before the lock (${day(r.baseline.start)} to ${day(r.baseline.end)}), across the markets Cerberus trusts.`,
+    `A share is paid only when the price has stayed at or above its target for ${hold}, in at least 90% of traded hours, and is still above it when checked.`,
+    `It isn\u2019t paid if the markets disagree, if trading is thin (fewer than ${r.screens.min_traders_24h} wallets trading), or if more than ${Math.round(r.screens.max_team_share * 100)}% of the buying came from team wallets or wallets they funded (traced up to 2 steps and 30 days back).`,
+    `On ${end}, anything not yet paid out is released anyway. Anyone can trigger it, with no approval needed.`,
+  ];
+}
+
+/** Two /create warnings in plain words; any other warning passes through unchanged. "Serious: " is added by the page. */
+export function plainWarning(t: string): string {
+  let m: RegExpMatchArray | null;
+  if ((m = t.match(/^Someone can still mint more of this token \((.+?)\)/)))
+    return `someone can still create more of this token (wallet ${m[1]}). While the supply can grow, a price target means less. Cerberus treats that wallet as part of the team.`;
+  if ((m = t.match(/^(\d+) other tokens? uses? the symbol (\S+) on Solana/)))
+    return `${m[1]} other token${m[1] === "1" ? " uses" : "s use"} the name ${m[2]} on Solana. Only markets for this exact token are used. Buyers should check the token\u2019s address.`;
+  return t;
+}
