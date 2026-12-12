@@ -6,7 +6,7 @@ html:has(.landing) { scroll-behavior: auto; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 
-.landing { --co-w: clamp(13rem, 18vw, 19rem); --tl-h: 12rem; position: relative; isolation: isolate; text-align: center; }
+.landing { --co-w: clamp(13rem, 18vw, 19rem); --tl-h: 11rem; position: relative; isolation: isolate; text-align: center; }
 
 /* The 3D stage: a fixed canvas behind every section. It paints the stage colour itself. */
 .vault-stage { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
@@ -49,6 +49,10 @@ html.lenis, html.lenis body { height: auto; }
 .l-tl-steps { --gap: var(--s-700); position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); list-style: none; margin: 0; padding: 0; text-align: left; }
 .l-tl-steps::before { content: ""; position: absolute; left: 0; right: 0; top: var(--tl-h); height: 1px; background: var(--ink-3); transform-origin: 0 50%; }
 .l-tl-steps li { position: relative; padding-top: calc(var(--tl-h) + var(--s-800)); }
+@media (min-width: 761px) {
+  .l-screen.l-problem { --tl-h: 10rem; padding-block: 5.75rem var(--s-500); }
+  .l-problem .l-tl-steps li { padding-top: calc(var(--tl-h) + var(--s-700)); }
+}
 .l-tl-steps p { margin: 0; font-size: 1.25rem; line-height: 1.75rem; color: var(--ink-2); max-width: 26ch; text-wrap: pretty; }
 .l-tl-mark { position: absolute; left: 0; top: 0; width: 100%; height: var(--tl-h); }
 .l-tl-dot { position: absolute; left: 0; bottom: 0; width: 0.5625rem; height: 0.5625rem; border-radius: var(--r-full); background: var(--ink); transform: translate(-0.125rem, 50%); }

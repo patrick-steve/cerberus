@@ -95,7 +95,7 @@ h4 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
 .skip { position: absolute; left: var(--s-200); top: -64px; z-index: 60; background: var(--ink); color: var(--stage); display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--s-200); border-radius: var(--r-full); text-decoration: none; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
 .skip:focus { top: var(--s-100); }
 header.site { position: fixed; top: var(--s-100); left: 0; right: 0; z-index: 50; display: flex; justify-content: center; padding: 0 var(--s-200); pointer-events: none; }
-header.site .bar { pointer-events: auto; display: flex; align-items: center; gap: var(--s-200); padding: var(--s-50) var(--s-50) var(--s-50) var(--s-200); background: color-mix(in srgb, var(--stage) 72%, transparent); backdrop-filter: saturate(1.4) blur(1rem); -webkit-backdrop-filter: saturate(1.4) blur(1rem); border: 1px solid color-mix(in srgb, var(--line) 85%, transparent); border-radius: var(--r-full); }
+header.site .bar { pointer-events: auto; display: flex; align-items: center; gap: var(--s-200); padding: var(--s-50) var(--s-50) var(--s-50) var(--s-200); background: var(--stage); border: 1px solid var(--line); border-radius: var(--r-full); }
 header.site .brand { display: inline-flex; align-items: center; gap: var(--s-75); font-size: 1rem; line-height: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; min-height: 2.75rem; padding-right: var(--s-75); }
 header.site .brand svg { width: 1.375rem; height: 1.375rem; }
 header.site nav.main-nav { display: flex; gap: var(--s-25); }
