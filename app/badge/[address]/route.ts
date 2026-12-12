@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ address
     if (v) {
       const n = v.lock.tranches.length;
       const e = earnedCount(v);
-      text = `${e} of ${n} milestones earned${v.lock.fallbackDone && e < n ? ", rest released by date" : ""}`;
+      text = `${e} of ${n} price targets met${v.lock.fallbackDone && e < n ? ", rest released by date" : ""}`;
       tone = e > 0 ? T.earned : T.ink;
     }
   } catch { /* fall through */ }

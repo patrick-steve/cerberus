@@ -46,7 +46,7 @@ export const CASE_PLAIN: Record<string, CasePlain> = {
     kind: "deal",
     meaning: "Only spikes. A spike lock would have paid Credible’s founders. Cerberus wouldn’t have.",
     badges: [{ text: "Would not have paid (as of 12 Dec 2026)", tone: "neutral" }],
-    happened: "Credible’s price touched double its sale price on 24 days, but it never stayed there for a week. Its best week (7 to 14 Nov 2026) was at or above double in 103 of 154 traded hours. Its longest unbroken run was 1 hour.", // N42, N44
+    happened: "Credible’s price touched double its sale price on 24 days, but it never stayed there for a week. Its best week (7 to 14 Nov 2026) was at or above double in 103 of 154 traded hours. Its last unbroken run before the check was 1 hour.", // N42, N44
     second: { head: "Their own rule", text: "Their three month average hasn’t reached double (checked to 12 Dec 2026)." }, // N45
     evidence: ["Markets used: 2 trusted markets.", "Hours with trades in its best week: 154 of 168.", "Hours at or above double: 103 of 154 (at least 9 in 10 needed).", "No check from 17 Jul to 12 Dec 2026 would have paid."],
   },
