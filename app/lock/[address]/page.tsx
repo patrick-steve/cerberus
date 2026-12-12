@@ -11,6 +11,7 @@ import { check } from "@/lib/checker/check";
 import { HourStrip, StripLegend } from "@/components/HourStrip";
 import { ReviewPanel } from "@/components/Review";
 import { latestReview } from "@/lib/reviewer";
+import { runLog } from "@/lib/watcher";
 import { redirect } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
 import { releaseAfterDate } from "@/lib/chain/submit";
@@ -44,6 +45,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   const hashHex = lock.ruleHash.toString("hex");
   const rule = storeGet<Rule>(keys.rule(hashHex));
   const liveReview = rule?.mode === "live" && meta?.watch ? latestReview(rule.mint) : null;
+  const lastRun = meta?.watch ? runLog(300).find((e) => e.lock === address) : undefined;
   const ruleOk = !!rule && createHash("sha256").update(canonicalRule(rule)).digest("hex") === hashHex;
   const dec = v.decimals ?? 0;
   const amt = (x: bigint) => (Number(x) / 10 ** dec).toLocaleString("en-US");
@@ -94,6 +96,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       </table>
 
       <h2 style={{ marginTop: "2rem" }}>Verdicts</h2>
+      {lastRun && <p className="muted small">The watcher last checked this lock at {when(lastRun.at)}: {lastRun.outcome.replace("_", " ").toLowerCase()} ({lastRun.reason.toLowerCase()}); {lastRun.tx ? "recorded on chain" : "same verdict as the last record below, so logged only"}. <Link href="/watcher">Run log</Link></p>}
       {v.verdicts.length === 0 && <p className="muted">No verdicts yet. The checker writes one here each time it judges a milestone, including &ldquo;not yet&rdquo;.</p>}
       {v.verdicts.map((r) => {
         const ev = storeGet(keys.verdict(address, r.seq));

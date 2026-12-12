@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
 import { lookup, LookupResult } from "@/lib/lookup/streamflow";
-import { notUserCaption } from "@/lib/copy";
+import { COPY, notUserCaption } from "@/lib/copy";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Check a token's locks" };
@@ -53,7 +53,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
           {result.locks.some((l) => l.status === "waiting") && (
             <div className="actions"><Link className="button" href={`/create?mint=${result.mint}`}>Move this to an earned lock</Link></div>
           )}
-          <p className="muted small">Read from Streamflow&rsquo;s contracts on Solana mainnet. Targets are shown as multiples of the price when each lock was made, never as prices.</p>
+          <p className="muted small">Read from Streamflow&rsquo;s contracts on Solana mainnet. Targets are shown as multiples of the price when each lock was made, never as prices. {COPY.attribution}.</p>
         </section>
       )}
     </>

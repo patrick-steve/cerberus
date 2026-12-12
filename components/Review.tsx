@@ -1,3 +1,4 @@
+import { COPY } from "@/lib/copy";
 import type { Review } from "@/lib/reviewer";
 
 const TOOL_WORDS: Record<string, string> = {
@@ -45,7 +46,7 @@ export function ReviewPanel({ r, title = "The agent's review" }: { r: Review; ti
         </>
       )}
       <p className="muted small">
-        The agent ({r.model}) can only hold a slice back. A release still needs every fixed check to pass and the checker&rsquo;s signature. It works from CoinGecko data and sees counts, shares, ages and wallet links, never prices. A hold-back counts only when the agent is highly confident and names a concern it found.
+        The agent ({r.model}) can only hold a slice back. A release still needs every fixed check to pass and the checker&rsquo;s signature. It works from CoinGecko data and sees counts, shares, ages and wallet links, never prices. A hold-back counts only when the agent is highly confident and names a concern it found. {COPY.attribution}.
       </p>
     </section>
   );

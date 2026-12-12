@@ -18,7 +18,7 @@ export default function Cases() {
           <tr key={c.name}>
             <td><Link href={`/cases/${c.name}`}>{c.token}</Link></td>
             <td>{c.milestone}</td>
-            <td>{fmtDate(c.holdWindow[0])} to {fmtDate(c.holdWindow[1])}</td>
+            <td>{fmtDate(c.holdWindow[0])} to {fmtDate(c.holdWindow[1])}{c.ours.outcome !== "EARNED" && <span className="muted"> (its best week; never earned)</span>}</td>
             <td><strong>{COPY.outcomeByName[c.ours.outcome]}</strong>: {c.ours.reason}. {c.evidence.hoursAtOrAbove} of {c.evidence.tradedHours} traded hours held.</td>
             <td className="small">{c.theirRule?.replace(/^Their own rule, a 90-day average of hourly closes on the MetaDAO pool alone, /, "").replace(/^./, (x) => x.toUpperCase())}</td>
           </tr>))}</tbody>

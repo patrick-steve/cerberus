@@ -1,3 +1,4 @@
+import { COPY } from "@/lib/copy";
 import Link from "next/link";
 import { runLog, watchedLocks } from "@/lib/watcher";
 import { storeGet, keys } from "@/lib/store";
@@ -9,6 +10,15 @@ const when = (ts: number) => new Date(ts * 1000).toISOString().replace("T", " ")
 export default function Watcher() {
   const log = runLog(150);
   const locks = watchedLocks();
+  // Rows where something happened stay in view; a repeat that only logged the same verdict is folded,
+  // except each lock's newest row, which shows where it stands now.
+  const newest = new Set<string>();
+  const isQuiet = (e: (typeof log)[number]) => !e.tx && !e.review && /^logged only/.test(e.action);
+  const shown: typeof log = [], quiet: typeof log = [];
+  for (const e of log) {
+    if (!newest.has(e.lock)) { newest.add(e.lock); shown.push(e); }
+    else (isQuiet(e) ? quiet : shown).push(e);
+  }
   return (
     <>
       <h1>The watcher</h1>
@@ -22,10 +32,27 @@ export default function Watcher() {
       <p>Watching: {locks.map((a, i) => <span key={a}>{i ? ", " : ""}<Link href={`/lock/${a}`}>{storeGet(keys.lockMeta(a))?.title ?? a}</Link></span>)}</p>
       <h2>Run log</h2>
       {log.length === 0 ? <p className="muted">No passes yet.</p> : (
-        <table className="log">
-          <thead><tr><th>Time</th><th>Lock</th><th>Verdict</th><th>What it did</th></tr></thead>
-          <tbody>
-            {log.map((e) => (
+        <>
+          <LogTable rows={shown} />
+          {quiet.length > 0 && (
+            <details className="small">
+              <summary>{quiet.length} repeat checks that changed nothing (same verdict, logged only)</summary>
+              <LogTable rows={quiet} />
+            </details>
+          )}
+        </>
+      )}
+      <p className="muted small">Verdicts from {COPY.name}&rsquo;s checker on CoinGecko market data. {COPY.attribution}.</p>
+    </>
+  );
+}
+
+function LogTable({ rows }: { rows: ReturnType<typeof runLog> }) {
+  return (
+    <table className="log">
+      <thead><tr><th>Time</th><th>Lock</th><th>Verdict</th><th>What it did</th></tr></thead>
+      <tbody>
+        {rows.map((e) => (
               <tr key={e.id}>
                 <td>{when(e.at)}</td>
                 <td><Link href={`/lock/${e.lock}`}>{storeGet(keys.lockMeta(e.lock))?.title ?? e.title}</Link>{e.tranche !== null && <span className="muted">, milestone {e.tranche + 1}</span>}</td>
@@ -33,10 +60,8 @@ export default function Watcher() {
                   {e.review && <><br /><span className="small"><strong>Agent{e.review.changed ? " held this slice back" : ""}:</strong> {e.review.headline} <span className="muted">({e.review.fresh ? `new review, ${e.review.tools} investigation steps` : `review from ${when(e.review.at)} reused`})</span> · <Link href={`/token/${e.review.mint}#review`}>see it</Link></span></>}</td>
                 <td>{e.tx ? <a href={e.tx}>{e.action}</a> : e.action}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </>
+        ))}
+      </tbody>
+    </table>
   );
 }
