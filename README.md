@@ -10,6 +10,8 @@ Plain code runs every check on CoinGecko data: it keeps only the markets that co
 
 Market data: [Data by CoinGecko API](https://www.coingecko.com/en/api). No price is published anywhere: not on screen, not on chain, not in committed files. Only verdicts and their reasons.
 
+Live site: https://cerberus-mocha.vercel.app (Solana devnet; hosted on Vercel, store on Upstash Redis).
+
 ## MetaDAO founder packages, replayed
 
 `/cases` runs the exact checker, every 15 minutes, over the hourly history of four MetaDAO tokens at 2× their ICO price (counterfactuals; the ICO price is never stored or shown), beside the teams' own 90-day-average rule. Scripts: `scripts/first-earned.ts`, `scripts/replay-ico.ts`, `scripts/twap90.ts`.
