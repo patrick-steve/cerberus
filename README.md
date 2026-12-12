@@ -21,6 +21,10 @@ Live site: https://cerberus-mocha.vercel.app · Code: https://github.com/patrick
 5. **The agent:** `/token/<mint>` (for example the ANT link on the site) shows the AI review with every tool call it made, and `/create` turns one sentence into an exact rule.
 6. **Who signs:** every lock page has a "Who signs?" panel with the checker key, the 48-hour key-change notice and the program's upgrade status.
 
+## Where the Streamflow numbers come from
+
+The site's counts (2,772 price locks, 977 tokens, 1,091 of 1,221 active locks with an end date after 2096, 718 of 977 tokens from launch sites with no lock of their own, 137 locks that opened on a price across 82 tokens) come from a scan of Streamflow's price-based program `aSTRM2NKoKxNnkmLWk9sz3k74gKBk9t7bpPrTGxMszH` on the public Solana RPC, 12 Dec 2026. The scan is published in `data/streamflow-scan/` (addresses and times only, no prices or amounts). Recount it with `npm run recount`, and spot-check any row on Solana Explorer.
+
 ## MetaDAO founder packages, replayed
 
 `/cases` runs the exact checker, every 15 minutes, over the hourly history of four MetaDAO tokens at 2× their ICO price (counterfactuals; the ICO price is never stored or shown), beside the teams' own 90-day-average rule. Scripts: `scripts/first-earned.ts`, `scripts/replay-ico.ts`, `scripts/twap90.ts`.

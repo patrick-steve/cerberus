@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "test:checker": "tsx scripts/checker-tests.ts",
-    "watch": "tsx scripts/watch.ts --every 15"
+    "watch": "tsx scripts/watch.ts --every 15",
+    "recount": "tsx scripts/recount-price-locks.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
