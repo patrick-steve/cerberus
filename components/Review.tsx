@@ -8,6 +8,8 @@ const TOOL_WORDS: Record<string, string> = {
   funder_reach: "Checked how many traders one wallet funded",
   common_funders: "Looked for a shared funder",
 };
+// The agent sometimes names its tools in its own text; show the plain label instead.
+const plainTools = (t: string) => t.replace(/\b(market_profile|trading_patterns|wallet_funding|funder_reach|common_funders)\b/g, (m) => TOOL_WORDS[m]?.toLowerCase() ?? m);
 const WEIGHT: Record<string, string> = { clears: "Clears", neutral: "Neutral", concern: "Concern" };
 const WEIGHT_CLS: Record<string, string> = { clears: "ok", neutral: "", concern: "warn" };
 const when = (t: number) => new Date(t * 1000).toISOString().slice(0, 16).replace("T", ", ") + " UTC";
@@ -22,9 +24,9 @@ export function ReviewPanel({ r, title = "The agent's review" }: { r: Review; ti
         {r.context === "watcher" ? "Run by the watcher on its own" : r.context === "hunt" ? "Run while looking for a demo case" : "Run on request"} · {when(r.at)} · {r.steps.length} investigation step{r.steps.length === 1 ? "" : "s"} · confidence {r.confidence}
       </p>
       <div className={`verdict ${cls}`}>{verdict}</div>
-      <p className="headline">{r.headline}</p>
+      <p className="headline">{plainTools(r.headline)}</p>
       <p className="only-hold"><b>It can only hold a release back.</b> It can never cause one: a release still needs every fixed check to pass and the checker&rsquo;s signature.</p>
-      {r.why && <p>{r.why}</p>}
+      {r.why && <p>{plainTools(r.why)}</p>}
       {r.steps.length > 0 && (
         <>
           <h4>What it looked at</h4>
@@ -43,7 +45,7 @@ export function ReviewPanel({ r, title = "The agent's review" }: { r: Review; ti
             <thead><tr><th>Question</th><th>Looked at</th><th>Found</th><th>Weight</th></tr></thead>
             <tbody>
               {r.findings.map((f, i) => (
-                <tr key={i}><td>{f.question}</td><td>{f.looked_at}</td><td>{f.found}</td><td><span className={`tag ${WEIGHT_CLS[f.weight] ?? ""}`}>{WEIGHT[f.weight] ?? f.weight}</span></td></tr>
+                <tr key={i}><td>{plainTools(f.question)}</td><td>{plainTools(f.looked_at)}</td><td>{plainTools(f.found)}</td><td><span className={`tag ${WEIGHT_CLS[f.weight] ?? ""}`}>{WEIGHT[f.weight] ?? f.weight}</span></td></tr>
               ))}
             </tbody>
           </table>

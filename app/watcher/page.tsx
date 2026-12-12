@@ -21,7 +21,7 @@ export default async function Watcher() {
   const all = locks.concat(log.map((e) => e.lock), finished.map((f) => f.address), [REPLAY_PAYOUT.lock]);
   const metaList = await storeGetMany<any>(all.map((a) => keys.lockMeta(a)));
   const metas = Object.fromEntries(metaList.map((m, i) => [all[i], m]));
-  const titles = Object.fromEntries(metaList.map((m, i) => [all[i], m?.createdBy === "wallet" ? walletTitle(m?.token) : plainTitle(m?.title as string | undefined)]));
+  const titles = Object.fromEntries(metaList.map((m, i) => [all[i], LOCK_PLAIN[all[i]]?.title ?? (m?.createdBy === "wallet" ? walletTitle(m?.token) : plainTitle(m?.title as string | undefined))]));
   // Each card links to its token's AI review: the rule names the real token (the staged illustration has none).
   const ruleList = await storeGetMany<any>(metaList.map((m) => (m?.ruleHash ? keys.rule(String(m.ruleHash)) : "rules/none")));
   const mintOf = Object.fromEntries(ruleList.map((r, i) => [all[i], metaList[i]?.token === "staged" ? null : (r?.mint as string | undefined) ?? null]));

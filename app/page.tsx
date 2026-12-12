@@ -124,7 +124,7 @@ export default function Home() {
             <span className="l-fig-t"> active price locks won&rsquo;t end until after the year 2096. A price is the only realistic way they ever open.</span>
           </p>
           <p className="l-fig">
-            <span className="l-fig-n"><CountUp value={137} />+</span>
+            <span className="l-fig-n"><CountUp value={137} /></span>
             <span className="l-fig-t"> have already opened because a price reached the target.</span>
           </p>
         </div>
