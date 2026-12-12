@@ -37,13 +37,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <a className="skip" href="#content">Skip to content</a>
-        <Nav brand={<><Mark />{COPY.name}</>} foot={`${COPY.attribution} · Locks and verdicts run on ${COPY.devnetLabel}.`} />
+        <Nav brand={<><Mark />{COPY.name}</>} foot={`${COPY.attribution} · Locks and decisions run on Solana’s test network.`} />
         <main id="content">{children}</main>
         <footer className="site">
           <div className="bar">
             <p>
-              Market data: <a href={COPY.attributionUrl}>{COPY.attribution}</a>. Locks and verdicts run on {COPY.devnetLabel}.
-              No price is published anywhere on this site or onchain: only verdicts and their reasons.
+              Market data: <a href={COPY.attributionUrl}>{COPY.attribution}</a>. Locks and decisions run on Solana’s test network.
+              No price is published anywhere on this site or on Solana: only verdicts and their reasons.
             </p>
             <nav className="legal" aria-label="Legal">
               <Link href="/privacy">Privacy</Link>
