@@ -4,6 +4,7 @@ import { draftLock, Draft } from "@/lib/create";
 import { storeGet, storePut } from "@/lib/store";
 import { createDevnetLock, webLocksLastHour } from "@/lib/chain/createLock";
 import { COPY } from "@/lib/copy";
+import { agentAvailable, settingsFromWords, AgentSettings } from "@/lib/agent";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -37,12 +38,24 @@ const ERR: Record<string, string> = {
 export default async function Create({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const q = await searchParams;
   const mint = q.mint?.trim() ?? "";
-  const ms = q.milestones ?? "2,4,8";
-  const holdDays = q.hold ?? "7";
-  const release = q.release ?? yearAhead();
-  const team = q.team ?? "";
+  let ms = q.milestones ?? "2,4,8";
+  let holdDays = q.hold ?? "7";
+  let release = q.release ?? yearAhead();
+  let team = q.team ?? "";
+  const words = q.words?.trim() ?? "";
+  const agentOn = agentAvailable();
+  let agent: { settings: AgentSettings | null; note: string | null } | null = null;
+  if (words && agentOn) {
+    agent = await settingsFromWords(words, new Date().toISOString().slice(0, 10));
+    if (agent.settings) {
+      ms = agent.settings.milestones.join(",");
+      holdDays = String(agent.settings.hold_days);
+      release = agent.settings.release_date;
+      team = [...new Set([...team.split(/[\s,]+/).filter(Boolean), ...agent.settings.team_wallets])].join("\n");
+    }
+  }
   let d: Draft | null = null;
-  if (q.draft && mint) {
+  if ((q.draft || agent?.settings) && mint) {
     d = await draftLock({
       mint, milestones: ms.split(/[,\s]+/).filter(Boolean).map(Number), holdDays: Number(holdDays), releaseDate: release,
       teamWallets: team.split(/[\s,]+/).filter(Boolean),
@@ -55,21 +68,39 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
       <p className="lede">Lock a slice of the team&rsquo;s tokens for each milestone. Before anything is signed, the checker reads it back in plain words and shows what it will and won&rsquo;t count.</p>
       {q.error && <p role="alert">{ERR[q.error] ?? "Something went wrong. Draft the lock again."}</p>}
       <form className="create" action="/create">
-        <input type="hidden" name="draft" value="1" />
+        <label>Describe the lock in your own words (optional)
+          <textarea name="words" rows={3} defaultValue={words} disabled={!agentOn}
+            placeholder="e.g. Three slices. Release one each time we hold double, then 4x, then 8x our launch-week average for two weeks. Anything left opens on 1 March 2028. Our wallets are …" />
+          <span className="muted small" style={{ fontWeight: 400 }}>{agentOn ? "The agent turns this into the settings below. You check them before anything is created." : "The agent that reads plain words isn't switched on in this demo yet. Fill in the settings below."}</span>
+        </label>
         <label>Token mint address<input type="text" name="mint" defaultValue={mint} required spellCheck={false} autoComplete="off" placeholder="the token's Solana mint address" /></label>
         <label>Milestones, as multiples of the token&rsquo;s average in the week before the lock<input type="text" name="milestones" defaultValue={ms} /></label>
         <label>How long each milestone must hold
           <select name="hold" defaultValue={holdDays}>
             <option value="7">7 days</option><option value="14">14 days</option><option value="3">3 days</option>
             <option value="1">1 day (demo setting)</option>
+            {!["7", "14", "3", "1"].includes(holdDays) && <option value={holdDays}>{holdDays} days</option>}
           </select>
         </label>
         <label>Release date for anything not earned<input type="date" name="release" defaultValue={release} /></label>
         <label>Team wallets, one per line (optional: wallets that locked this token on Streamflow and the mint authority are added automatically)
           <textarea name="team" rows={3} defaultValue={team} spellCheck={false} />
         </label>
-        <button className="button" type="submit">Draft the lock</button>
+        <button className="button" type="submit" name="draft" value="1">Draft the lock</button>
       </form>
+
+      {agent && (
+        <div className="panel" aria-live="polite">
+          {agent.note ? <p>{agent.note}</p> : agent.settings && (
+            <>
+              <h3>How the agent read your words</h3>
+              <p>Milestones {agent.settings.milestones.map((x) => `${x}×`).join(", ")}; each must hold {agent.settings.hold_days} days; anything left opens on {agent.settings.release_date}{agent.settings.team_wallets.length ? `; ${agent.settings.team_wallets.length} team wallet${agent.settings.team_wallets.length > 1 ? "s" : ""}` : ""}. The settings above now match. Change any of them and draft again.</p>
+              {agent.settings.assumptions.length > 0 && <><p><strong>It assumed:</strong></p><ul>{agent.settings.assumptions.map((a) => <li key={a}>{a}</li>)}</ul></>}
+              {agent.settings.cannot_express.length > 0 && <><p><strong>A lock like this can&rsquo;t do:</strong></p><ul>{agent.settings.cannot_express.map((a) => <li key={a}>{a}</li>)}</ul></>}
+            </>
+          )}
+        </div>
+      )}
 
       {d && (
         <section aria-live="polite">
