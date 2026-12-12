@@ -26,7 +26,7 @@ export default function Watcher() {
             {log.map((e) => (
               <tr key={e.id}>
                 <td>{when(e.at)}</td>
-                <td><Link href={`/lock/${e.lock}`}>{e.title}</Link>{e.tranche !== null && <span className="muted">, milestone {e.tranche + 1}</span>}</td>
+                <td><Link href={`/lock/${e.lock}`}>{storeGet(keys.lockMeta(e.lock))?.title ?? e.title}</Link>{e.tranche !== null && <span className="muted">, milestone {e.tranche + 1}</span>}</td>
                 <td><strong>{e.outcome.replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}</strong>: {e.reason}<br /><span className="muted small">{e.explanation}</span></td>
                 <td>{e.tx ? <a href={e.tx}>{e.action}</a> : e.action}</td>
               </tr>

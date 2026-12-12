@@ -1,6 +1,6 @@
 {
   "lock": "Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7",
-  "title": "USELESS live lock",
+  "title": "Live lock: stand-in token (devnet)",
   "token": "USELESS",
   "mode": "live",
   "standIn": true,

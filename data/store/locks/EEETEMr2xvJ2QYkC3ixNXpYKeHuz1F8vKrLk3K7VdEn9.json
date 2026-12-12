@@ -1,13 +1,13 @@
 {
   "lock": "EEETEMr2xvJ2QYkC3ixNXpYKeHuz1F8vKrLk3K7VdEn9",
-  "title": "USELESS date-release lock",
+  "title": "Date-release lock: stand-in token (devnet)",
   "token": "USELESS",
   "mode": "live",
   "standIn": true,
   "watch": true,
-  "label": "Shows the date rule: a live 2\u00d7 milestone that is very unlikely to be earned, and a release date one hour after creation. After the date, the watcher releases everything to the recipient with no checker signature. The lock holds a stand-in devnet token: no USELESS tokens move.",
+  "label": "Shows the date rule: a live 2× milestone that is very unlikely to be earned, and a release date one hour after creation. After the date, the watcher releases everything to the recipient with no checker signature. The lock holds a stand-in devnet token: no USELESS tokens move.",
   "milestoneWords": [
-    "2\u00c3\u2014 its average over the week before the lock"
+    "2Ã— its average over the week before the lock"
   ],
   "teamWallets": [
     {

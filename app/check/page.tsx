@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
 import { lookup, LookupResult } from "@/lib/lookup/streamflow";
+import { notUserCaption } from "@/lib/copy";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Check a token's locks" };
@@ -40,6 +41,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
       {result && (
         <section aria-live="polite">
           <h2>{result.summary}</h2>
+          {notUserCaption(result.mint) && <p className="labels small"><strong>{notUserCaption(result.mint)}.</strong> These are its existing Streamflow locks, read from mainnet.</p>}
           {result.locks.map((l) => (
             <div className="panel" key={l.contract.address}>
               <p className="muted small">{STATUS[l.status] ?? l.status}</p>

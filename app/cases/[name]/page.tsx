@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { COPY } from "@/lib/copy";
+import { COPY, notUserCaption } from "@/lib/copy";
 import { loadCase, fmtDate, sfWords, STREAMFLOW_CASES, StreamflowCase } from "@/lib/cases";
 import { HourStrip, StripLegend } from "@/components/HourStrip";
 
@@ -16,7 +16,7 @@ export default async function Case({ params }: { params: Promise<{ name: string 
     <>
       <p className="muted"><Link href="/">Home</Link></p>
       <h1>{c.token}, {fmtDate(c.replayedAt)}</h1>
-      <p className="labels muted small">{COPY.replayCardLabel}</p>
+      <p className="labels muted small">{COPY.replayCardLabel}{notUserCaption(c.token) && <><br />{notUserCaption(c.token)}</>}</p>
       <section className="case">
         <div className="row">
           <div className="who">Streamflow&rsquo;s price lock<span>created {fmtDate(c.lockCreated)}</span></div>

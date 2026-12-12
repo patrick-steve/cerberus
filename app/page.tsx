@@ -41,7 +41,7 @@ export default function Home() {
           <h2 id="useless-h">USELESS, {fmtDate(u.holdWindow[0])} to {fmtDate(u.holdWindow[1])}</h2>
           <Link href="/lock/Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj">The devnet lock</Link>
         </header>
-        <p className="labels">{COPY.replayCardLabel}<br />{COPY.hypotheticalLabel}</p>
+        <p className="labels">{COPY.replayCardLabel}<br />{COPY.hypotheticalLabel}<br />{COPY.notUserLabel("USELESS")}</p>
         <div className="row">
           <div className="who">Milestone 1<span>2× its mid-August average</span></div>
           <div>

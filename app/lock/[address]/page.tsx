@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createHash } from "node:crypto";
-import { COPY } from "@/lib/copy";
+import { COPY, notUserCaption } from "@/lib/copy";
 import { readLock, earnedCount } from "@/lib/chain/read";
 import { Outcome } from "@/lib/chain/program";
 import { storeGet, keys } from "@/lib/store";
@@ -66,6 +66,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       <h1>{meta?.title ?? `Lock ${short(address)}`}</h1>
       <p className="lede">{earned} of {lock.tranches.length} milestones earned. {lock.fallbackDone ? `The release date (${when(lock.fallbackTs)}) has passed and everything not earned has gone to the recipient.` : `Anything not earned is released to the recipient on ${when(lock.fallbackTs)}.`}</p>
       {meta?.label && <p className="muted small">{meta.label}</p>}
+      {notUserCaption(meta?.token) && <p className="labels small"><strong>{notUserCaption(meta?.token)}.</strong></p>}
       <p className="small">
         <img src={`/badge/${address}`} alt={`${earned} of ${lock.tranches.length} milestones earned`} height={20} />{" "}
         <span className="muted">Badge for this lock: /badge/{short(address)}</span>

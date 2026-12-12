@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
 import { marketEvidence } from "@/lib/checker/market";
-import { COPY } from "@/lib/copy";
+import { COPY, notUserCaption } from "@/lib/copy";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -19,6 +19,7 @@ export default async function Token({ params }: { params: Promise<{ mint: string
     <>
       <p className="muted"><Link href={`/check?mint=${mint}`}>This token&rsquo;s existing locks</Link></p>
       <h1>What the checker sees on this token now</h1>
+      {notUserCaption(mint) && <p className="labels small"><strong>{notUserCaption(mint)}.</strong> Shown as an example of a live check only.</p>}
       <p className="lede">Before any milestone counts, the checker decides which markets to trust and whether the buying is real. This is that judgement on live CoinGecko data, as of {new Date(e.at * 1000).toISOString().slice(11, 16)} UTC.</p>
       {e.problems.map((p) => <p key={p} role="alert">{p}</p>)}
 
