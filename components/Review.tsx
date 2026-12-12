@@ -12,7 +12,7 @@ const WEIGHT_CLS: Record<string, string> = { clears: "ok", neutral: "", concern:
 const when = (t: number) => new Date(t * 1000).toISOString().slice(0, 16).replace("T", ", ") + " UTC";
 
 export function ReviewPanel({ r, title = "The agent's review" }: { r: Review; title?: string }) {
-  const verdict = r.error ? "No review" : r.withhold ? "Concern: holds the slice back" : r.conclusion === "concern" ? "Concern, not enough to hold back" : "No concern found";
+  const verdict = r.error ? "No review" : r.withhold ? "Concern: holds the share back" : r.conclusion === "concern" ? "Concern, not enough to hold back" : "No concern found";
   const cls = r.error ? "not_yet" : r.withhold ? "withheld" : r.conclusion === "concern" ? "not_yet" : "earned";
   return (
     <section className="review" aria-label={title}>
@@ -49,7 +49,7 @@ export function ReviewPanel({ r, title = "The agent's review" }: { r: Review; ti
         </details>
       )}
       <p className="muted small">
-        The agent ({r.model}) works from CoinGecko data and sees counts, shares, ages and wallet links, never prices. Holding a slice back counts only when the agent is highly confident and names a concern it found. {COPY.attribution}.
+        The agent ({r.model}) works from CoinGecko data and sees counts, shares, ages and wallet links, never prices. Holding a share back counts only when the agent is highly confident and names a concern it found. {COPY.attribution}.
       </p>
     </section>
   );

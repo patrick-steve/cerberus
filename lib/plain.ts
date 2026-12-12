@@ -141,7 +141,7 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
 export const AI_REVIEW_LINK = "See the AI review of this token";
 /** On the landing there is no "this token" yet (draft, flagged to marketing). */
 export const AI_REVIEW_LANDING = "See the AI review of a live token";
-export const AI_REVIEW_DEMO_MINT = "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe"; // build switches this to BONK once the watcher's own review exists
+export const AI_REVIEW_DEMO_MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"; // BONK: the watcher ran this review on its own
 export const WATCHER_FINISHED = "Finished: no longer watched";
 /** Title for a lock made from someone's own wallet, so it can't be mistaken for a demo lock on the same token. */
 export const walletTitle = (sym?: string) => `${sym || "Token"} lock, owned by a wallet`;

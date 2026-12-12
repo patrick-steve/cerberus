@@ -87,7 +87,7 @@ async function watchPass(only: string[] | undefined, opts: { origin?: string }):
     for (let t = 0; t < n; t++) {
       if (v.lock.releasedMask & (1 << t)) continue;
       const verdict = await check(effective, t, T, now);
-      // The agent reviewer: only once the window has run, and it can only hold a slice back.
+      // The agent reviewer: only once the window has run, and it can only hold a share back.
       let review: Review | null = null, fresh = false, agentChanged = false, reviewPending = false;
       if (agentAvailable() && verdict.reason !== Reason.WINDOW_NOT_ELAPSED && verdict.reason !== Reason.DATA_ERROR) {
         const prev = await latestReview(rule.mint);
@@ -114,7 +114,7 @@ async function watchPass(only: string[] | undefined, opts: { origin?: string }):
         }
         if (verdict.outcome === Outcome.EARNED && reviewPending) {
           out.push(await log({ ...base, tranche: t, outcome: "Waiting for review", reason: REASON_LABEL[verdict.reason as Reason], explanation: explain(verdict.reason, verdict.evidence),
-            action: "not paid yet: the price test passed, and the agent's review is running; it can hold the slice back, never release it. The next pass decides.", tx: null }));
+            action: "not paid yet: the price test passed, and the agent's review is running; it can hold the share back, never release it. The next pass decides.", tx: null }));
           break;
         }
         if (verdict.outcome === Outcome.EARNED && review?.withhold) {

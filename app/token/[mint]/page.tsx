@@ -105,7 +105,7 @@ export default async function Token({ params, searchParams }: { params: Promise<
         </>
       )}
       <h2 id="review" className="section-gap">The agent&rsquo;s judgement</h2>
-      <p>The fixed checks above follow set rules. The agent reviewer goes further: it reads the trading patterns, follows buyers&rsquo; money past where the rules stop, and looks for one party behind the activity. It can hold a slice back; it can never release one.</p>
+      <p>The fixed checks above follow set rules. The agent reviewer goes further: it reads the trading patterns, follows buyers&rsquo; money past where the rules stop, and looks for one party behind the activity. It can hold a share back; it can never release one.</p>
       {agent && AGENT_NOTE[agent] && <p className="panel" role="status">{AGENT_NOTE[agent]}</p>}
       {review && e.at - review.at >= 3600 && <p className="muted small">This review ran at {new Date(review.at * 1000).toISOString().slice(11, 16)} UTC{e.at - review.at >= 86400 ? ` on ${fmtDate(new Date(review.at * 1000).toISOString())}` : ""}, {gapWords(e.at - review.at)} before the numbers above.</p>}
       {review ? <ReviewPanel r={review} title={`Agent review of ${review.symbol || "this token"}, ${fmtDate(new Date(review.at * 1000).toISOString())}, ${new Date(review.at * 1000).toISOString().slice(11, 16)} UTC`} /> : <p className="muted">No review of this token yet.</p>}

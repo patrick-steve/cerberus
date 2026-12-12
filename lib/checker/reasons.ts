@@ -75,6 +75,6 @@ export function explain(reason: Reason, e: Evidence): string {
     case Reason.SELF_DRIVEN:
       return `${pct(e.teamBuyShare ?? 0)} of the buying in the last ${dur(e.tradeCoverageHours ?? 24)} came from team wallets or wallets they funded, so the rise doesn't count.`;
     case Reason.AGENT_FLAGGED:
-      return "The fixed checks passed, but the agent reviewer investigated the market and found a concern strong enough to hold this slice back. Its review, with what it checked, is below.";
+      return "The fixed checks passed, but the agent reviewer investigated the market and found a concern strong enough to hold this share back. Its review, with what it checked, is below.";
   }
 }

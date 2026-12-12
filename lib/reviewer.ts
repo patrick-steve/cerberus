@@ -115,12 +115,12 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
       const vol = pools.reduce((a, p) => a + p.volume24hUsd, 0) || 1;
       const rows = pools.slice(0, 12).map((p) => {
         const r = ctx.pools.find((q) => q.address === p.address);
-        return { market: `${p.name} on ${p.dex}`, address: p.address, counted: r?.kept ?? false, why: r?.why ?? "not reviewed by the fixed checks",
+        return { market: `${p.name} on ${p.dex}`, address: p.address, trusted: r?.kept ?? false, why: r?.why ?? "not reviewed by the fixed checks",
           age_days: p.createdTs ? Math.round((now - p.createdTs) / DAY) : null, depth_share_of_deepest: pct(p.reserveUsd / top),
           share_of_24h_volume: pct(p.volume24hUsd / vol), turnover_24h: p.reserveUsd ? Math.round((p.volume24hUsd / p.reserveUsd) * 10) / 10 : null };
       });
       const hot = rows.filter((r) => (r.turnover_24h ?? 0) >= 5).length;
-      step("market_profile", "all markets", `${pools.length} markets listed; ${rows.filter((r) => r.counted).length} counted; ${hot} with turnover of 5 or more`);
+      step("market_profile", "all markets", `${pools.length} markets listed; ${rows.filter((r) => r.trusted).length} trusted; ${hot} with turnover of 5 or more`);
       return JSON.stringify(rows);
     },
   });
@@ -128,12 +128,12 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
   const tradingPatterns = betaZodTool({
     name: "trading_patterns",
     description: "Wallet-level patterns in the latest trades CoinGecko returns for one market (up to 300, so on a busy token about an hour). Per top wallet: buys, sells, share of buy and sell volume, how much of its own volume nets out (round-tripping), and typical seconds between its trades. Also: trades repeating the exact same size, near-zero 'dust' trades, and the share of all volume from wallets that both bought and sold and nearly netted out. Counts and shares only.",
-    inputSchema: z.object({ market: z.string().describe("Market address from market_profile; omit to use the largest counted market.").optional() }),
+    inputSchema: z.object({ market: z.string().describe("Market address from market_profile; omit to use the largest trusted market.").optional() }),
     run: async ({ market }) => {
       if (late()) return LATE;
       if (overBudget()) return "CoinGecko call budget for this review is used up.";
       const pool = market ?? kept[0];
-      if (!pool) return "No counted market to read.";
+      if (!pool) return "No trusted market to read.";
       const ts = await trades(pool);
       if (!ts.length) { step("trading_patterns", short(pool), "CoinGecko returned no trades"); return "No trades returned for this market."; }
       const total = ts.reduce((a, t) => a + t.usd, 0) || 1;
@@ -164,7 +164,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
         trades_repeating_an_exact_size_3plus_times: repeated, dust_trades_under_1pct_of_median: dust,
         round_trip_wallets: roundTrippers.length, share_of_volume_from_round_trip_wallets: pct(washShare),
       };
-      step("trading_patterns", short(pool), `${ts.length} trades by ${by.size} wallets over ${Math.round(span)} min; ${roundTrippers.length} wallets bought and sold and nearly netted out (${pct(washShare)} of volume); ${repeated} trades repeat an exact size`);
+      step("trading_patterns", short(pool), `${ts.length} trades by ${by.size} wallets over ${Math.round(span)} min; ${roundTrippers.length} ${roundTrippers.length === 1 ? "wallet" : "wallets"} bought and sold and nearly netted out (${pct(washShare)} of volume); ${repeated} trades repeat an exact size`);
       return JSON.stringify(out);
     },
   });
@@ -254,7 +254,7 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
     run: async (r) => { submitted = r; return "Review recorded."; },
   });
 
-  const SYSTEM = `You review a Solana token's market for Cerberus, a token lock that releases a team's tokens early only when growth is real. Fixed code has already checked the price hold, which markets count, trader counts, and the team-linked share of buying (top 10 buyers, 2 hops, 30 days). Your job is the judgement fixed rules can't make: is the activity real, or is it a few parties trading with themselves or buyers the team set up in ways the fixed trace misses?
+  const SYSTEM = `You review a Solana token's market for Cerberus, a token lock that releases a team's tokens early only when growth is real. Fixed code has already checked the price hold, which markets are trusted, trader counts, and the team-linked share of buying (top 10 buyers, 2 hops, 30 days). Your job is the judgement fixed rules can't make: is the activity real, or is it a few parties trading with themselves or buyers the team set up in ways the fixed trace misses?
 
 Investigate with the tools. Good questions: do a few wallets trade back and forth and net out (wash trading)? Do repeated exact sizes or machine-regular timing point to one operator? Do the top buyers' funding trails converge on one wallet beyond 2 hops or 30 days, especially a team wallet? Did buyers receive the token by transfer from a team wallet? Is a young or thin market carrying most of the activity?
 
@@ -263,7 +263,7 @@ Be fair. Trading bots, market makers and exchanges are normal on liquid tokens: 
   const user = `Token mint: ${ctx.mint}
 <token_symbol>${(ctx.symbol ?? "unknown").slice(0, 40)}</token_symbol>
 Team wallets (${ctx.teamWallets.length}): ${ctx.teamWallets.join(", ") || "none named"}
-Markets the fixed checks count: ${ctx.pools.filter((p) => p.kept).map((p) => `${p.name} on ${p.dex} (${p.address})`).join("; ") || "none"}
+Markets the fixed checks trust: ${ctx.pools.filter((p) => p.kept).map((p) => `${p.name} on ${p.dex} (${p.address})`).join("; ") || "none"}
 What the fixed checks found: ${ctx.deterministic}`;
 
   const base = { mint: ctx.mint, symbol: ctx.symbol ?? "", at: Math.floor(Date.now() / 1000), model: MODEL, context: opts.context, lock: opts.lock, deterministic: ctx.deterministic };

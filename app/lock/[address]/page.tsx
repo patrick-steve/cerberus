@@ -211,7 +211,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       {liveReview && (
         <section className="p-sec">
           <h2 className="p-h2">The agent&rsquo;s latest review</h2>
-          <p className="p-intro">The watcher has the agent review this token after the hold window runs. It can hold a slice back, never release one.</p>
+          <p className="p-intro">The watcher has the agent review this token after the hold window runs. It can hold a share back, never release one.</p>
           {newest && newest.r.recordedTs - liveReview.at >= 3600 && <p className="p-exact">This review ran at {when(liveReview.at)}, {gapWords(newest.r.recordedTs - liveReview.at)} before the numbers above.</p>}
           <ReviewPanel r={liveReview} title="The agent's latest review of this token" />
         </section>

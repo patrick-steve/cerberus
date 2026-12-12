@@ -73,7 +73,7 @@ Native Rust program `earned_lock` on devnet: `AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNN
 
 ## Run it locally
 
-Needs Node 22+. Settings go in `.env.local` (gitignored); copy `.env.example` to start.
+Needs Node 24 (as in `package.json`). Settings go in `.env.local` (gitignored); copy `.env.example` to start.
 
 **Level 1: read-only, with only a CoinGecko key.** Every page renders, `/check`, `/token/<mint>` and `/cases` work, and `/create` drafts a rule and reads it back. Creating a lock needs level 2.
 
