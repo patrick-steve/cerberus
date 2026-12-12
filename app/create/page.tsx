@@ -5,6 +5,7 @@ import { storeGet, storePut } from "@/lib/store";
 import { createDevnetLock, webLocksLastHour } from "@/lib/chain/createLock";
 import { COPY } from "@/lib/copy";
 import { agentAvailable, settingsFromWords, AgentSettings } from "@/lib/agent";
+import { WorkingButton } from "./Working";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -13,6 +14,7 @@ export const metadata = { title: "Create a lock" };
 const WEB_CAP = 5;
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const yearAhead = () => new Date(Date.now() + 365 * 86400e3).toISOString().slice(0, 10);
+const LEFT_OUT_SHOWN = 2;
 
 async function createLock(form: FormData) {
   "use server";
@@ -26,7 +28,9 @@ async function createLock(form: FormData) {
     label: `Live rule on ${d.symbol ?? "this token"}, judged by the watcher on CoinGecko data. The lock holds a ${COPY.standInLabel}: no ${d.symbol ?? "real"} tokens move.${d.rule.hold_hours < 168 ? ` Demo setting: a ${d.rule.hold_hours}-hour hold window.` : ""}`,
     milestoneWords: d.rule.milestones.map((m: any) => `${m.x}× its average over the week before the lock`), pools: d.pools, team: d.team,
   });
-  redirect(`/lock/${r.lock}?created=1`);
+  // Pass only the signature on; the lock page rebuilds the explorer link itself.
+  const sig = r.tx?.match(/\/tx\/([1-9A-HJ-NP-Za-km-z]{60,100})/)?.[1];
+  redirect(`/lock/${r.lock}?created=1${sig ? `&tx=${sig}` : ""}`);
 }
 
 const ERR: Record<string, string> = {
@@ -62,90 +66,125 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
     });
     if (d.hash) await storePut(`drafts/${d.hash}`, { ...d, at: Math.floor(Date.now() / 1000) });
   }
+  const drafted = !!d?.rule;
+  const kept = d?.pools.filter((p) => p.kept) ?? [];
+  const leftOut = d?.pools.filter((p) => !p.kept) ?? [];
+
+  const form = (
+    <form action="/create" id="lock-form">
+      <input type="hidden" name="draft" value="1" />
+      <div className="sentence">
+        <label htmlFor="words">Describe the lock in one sentence</label>
+        <textarea id="words" name="words" rows={3} defaultValue={words} disabled={!agentOn}
+          placeholder="e.g. Lock 40% for 12 months. Release 25% early each time the price doubles and holds a week." />
+        <p className="hint">{agentOn ? "The AI agent turns your sentence into an exact rule and reads it back. Nothing is created until you approve it." : "The agent that reads plain words isn't switched on in this demo. Fill in the settings below."}</p>
+      </div>
+      <div className="mint-row">
+        <label htmlFor="mint">Token mint address</label>
+        <input id="mint" type="text" name="mint" defaultValue={mint} required spellCheck={false} autoComplete="off" placeholder="the token's Solana mint address" />
+      </div>
+      <details className="settings" open={!agentOn || (!!q.draft && !words) || undefined}>
+        <summary>Settings<span>{agentOn ? "the agent fills these in from your sentence" : "milestones, hold, release date, team wallets"}</span></summary>
+        <div className="settings-grid">
+          <label className="wide">Milestones, as multiples of the token&rsquo;s average in the week before the lock<input type="text" name="milestones" defaultValue={ms} /></label>
+          <label>How long each milestone must hold
+            <select name="hold" defaultValue={holdDays}>
+              <option value="7">7 days</option><option value="14">14 days</option><option value="3">3 days</option>
+              <option value="1">1 day (demo setting)</option>
+              {!["7", "14", "3", "1"].includes(holdDays) && <option value={holdDays}>{holdDays} days</option>}
+            </select>
+          </label>
+          <label>Release date for anything not earned<input type="date" name="release" defaultValue={release} /></label>
+          <label className="wide">Team wallets, one per line <span className="muted small" style={{ fontWeight: 400 }}>Optional: wallets that locked this token on Streamflow, and the mint authority, are added automatically.</span>
+            <textarea name="team" rows={3} defaultValue={team} spellCheck={false} />
+          </label>
+        </div>
+      </details>
+      <WorkingButton label={drafted ? "Draft it again" : "Draft the lock"} working={words && agentOn ? "The agent is reading your sentence and writing the rule. This can take up to a minute." : "Reading the token's markets on CoinGecko."} />
+    </form>
+  );
+
   return (
     <>
-      <h1>Create a lock</h1>
-      <p className="lede">Lock a slice of the team&rsquo;s tokens for each milestone. Before anything is signed, the checker reads it back in plain words and shows what it will and won&rsquo;t count.</p>
-      {q.error && <p role="alert">{ERR[q.error] ?? "Something went wrong. Draft the lock again."}</p>}
-      <form className="create" action="/create">
-        <label>Describe the lock in your own words (optional)
-          <textarea name="words" rows={3} defaultValue={words} disabled={!agentOn}
-            placeholder="e.g. Three slices. Release one each time we hold double, then 4x, then 8x our launch-week average for two weeks. Anything left opens on 1 March 2028. Our wallets are …" />
-          <span className="muted small" style={{ fontWeight: 400 }}>{agentOn ? "The agent turns this into the settings below. You check them before anything is created." : "The agent that reads plain words isn't switched on in this demo yet. Fill in the settings below."}</span>
-        </label>
-        <label>Token mint address<input type="text" name="mint" defaultValue={mint} required spellCheck={false} autoComplete="off" placeholder="the token's Solana mint address" /></label>
-        <label>Milestones, as multiples of the token&rsquo;s average in the week before the lock<input type="text" name="milestones" defaultValue={ms} /></label>
-        <label>How long each milestone must hold
-          <select name="hold" defaultValue={holdDays}>
-            <option value="7">7 days</option><option value="14">14 days</option><option value="3">3 days</option>
-            <option value="1">1 day (demo setting)</option>
-            {!["7", "14", "3", "1"].includes(holdDays) && <option value={holdDays}>{holdDays} days</option>}
-          </select>
-        </label>
-        <label>Release date for anything not earned<input type="date" name="release" defaultValue={release} /></label>
-        <label>Team wallets, one per line (optional: wallets that locked this token on Streamflow and the mint authority are added automatically)
-          <textarea name="team" rows={3} defaultValue={team} spellCheck={false} />
-        </label>
-        <button className="button" type="submit" name="draft" value="1">Draft the lock</button>
-      </form>
+      {q.error && <div className="banner bad" role="alert"><span className="bad-mark">Not created.</span><p>{ERR[q.error] ?? "Something went wrong. Draft the lock again."}</p></div>}
 
-      {agent && (
-        <div className="panel" aria-live="polite">
-          {agent.note ? <p>{agent.note}</p> : agent.settings && (
-            <>
-              <h3>How the agent read your words</h3>
-              <p>Milestones {agent.settings.milestones.map((x) => `${x}×`).join(", ")}; each must hold {agent.settings.hold_days} days; anything left opens on {agent.settings.release_date}{agent.settings.team_wallets.length ? `; ${agent.settings.team_wallets.length} team wallet${agent.settings.team_wallets.length > 1 ? "s" : ""}` : ""}. The settings above now match. Change any of them and draft again.</p>
-              {agent.settings.assumptions.length > 0 && <><p><strong>It assumed:</strong></p><ul>{agent.settings.assumptions.map((a) => <li key={a}>{a}</li>)}</ul></>}
-              {agent.settings.cannot_express.length > 0 && <><p><strong>A lock like this can&rsquo;t do:</strong></p><ul>{agent.settings.cannot_express.map((a) => <li key={a}>{a}</li>)}</ul></>}
-            </>
-          )}
-        </div>
+      {!drafted && (
+        <>
+          <h1>Create a lock</h1>
+          <p className="lede">Lock a slice of the team&rsquo;s tokens for each milestone. Before anything is signed, the checker reads it back in plain words and shows which markets it will and won&rsquo;t count.</p>
+          {agent?.note && <p className="panel" role="status">{agent.note}</p>}
+          {d && d.problems.length > 0 && <div className="panel" role="alert"><h3>Fix these first</h3><ul>{d.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>}
+          {form}
+        </>
       )}
 
-      {d && (
-        <section aria-live="polite">
-          {d.problems.length > 0 ? (
-            <div className="panel"><h2>Fix these first</h2><ul>{d.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
-          ) : null}
-          {d.rule && (
-            <>
-              <h2>What this lock does{d.symbol ? `, on ${d.symbol}` : ""}</h2>
-              <ol className="readback">{d.readBack.map((s) => <li key={s}>{s}</li>)}</ol>
+      {d && drafted && (
+        <section aria-live="polite" aria-labelledby="draft-title">
+          <div className="draft-head">
+            <h1 className="title-sm" id="draft-title">Your lock, read back{d.symbol ? `, on ${d.symbol}` : ""}</h1>
+            <a className="button quiet" href="#change">Change the lock</a>
+          </div>
+          {words ? <p className="you-wrote">You wrote <q>{words}</q></p> : <p className="you-wrote">Drafted from the settings below.</p>}
+          {d.problems.length > 0 && <div className="panel" role="alert"><h3>Fix these first</h3><ul>{d.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>}
 
+          <div className="draft">
+            <div className="panel">
+              <h3>What this lock does</h3>
+              <ol className="readback">{d.readBack.map((s) => <li key={s}>{s}</li>)}</ol>
+              {agent?.settings && (agent.settings.assumptions.length > 0 || agent.settings.cannot_express.length > 0) && (
+                <p className="agent-read">
+                  {agent.settings.assumptions.length > 0 && <><strong>The agent assumed:</strong> {agent.settings.assumptions.join(" ")} </>}
+                  {agent.settings.cannot_express.length > 0 && <><strong>A lock like this can&rsquo;t do:</strong> {agent.settings.cannot_express.join(" ")}</>}
+                </p>
+              )}
+              {d.hash && (
+                <form action={createLock} className="confirm">
+                  <input type="hidden" name="hash" value={d.hash} />
+                  <WorkingButton label="Approve and create on devnet" working="Creating the lock on Solana devnet." />
+                </form>
+              )}
+            </div>
+
+            <div className="side">
               {d.warnings.length > 0 && (
                 <div className="panel warnings">
                   <h3>Before you lock</h3>
                   <ul>{d.warnings.map((w) => <li key={w.text} className={w.level}>{w.level === "stop" ? <strong>Serious: </strong> : null}{w.text}</li>)}</ul>
                 </div>
               )}
+              <div className="panel">
+                <h3>{kept.length} of {d.pools.length} markets count</h3>
+                <ul className="pool-list">
+                  {[...kept, ...leftOut.slice(0, LEFT_OUT_SHOWN)].map((p) => (
+                    <li key={p.address}>
+                      <span className={p.kept ? "kept" : "out"}>{p.kept ? "Counted" : "Left out"}</span>
+                      <span><span className="name">{p.name} <span className="muted">on {p.dex}</span></span><span className="why">{p.why}</span></span>
+                    </li>
+                  ))}
+                </ul>
+                {leftOut.length > LEFT_OUT_SHOWN && <p className="muted small" style={{ margin: "0.75rem 0 0" }}>{leftOut.length - LEFT_OUT_SHOWN} more left out for the same reasons. <Link href={`/token/${d.rule.mint}`}>Every market and why</Link></p>}
+              </div>
+            </div>
+          </div>
 
-              <h3>Markets</h3>
-              <p>{d.pools.filter((p) => p.kept).length} of {d.pools.length} markets count.</p>
-              <table className="log">
-                <thead><tr><th>Market</th><th>Counted?</th><th>Why</th></tr></thead>
-                <tbody>{d.pools.slice(0, 6).map((p) => (
-                  <tr key={p.address}><td>{p.name} <span className="muted">on {p.dex}</span></td><td>{p.kept ? "Counted" : "Left out"}</td><td>{p.why}</td></tr>
-                ))}</tbody>
-              </table>
-              {d.pools.length > 6 && <p className="muted small">{d.pools.length - 6} more markets are left out for the same reasons. The full list is on <Link href={`/token/${d.rule.mint}`}>the token&rsquo;s evidence page</Link>.</p>}
-
-              <h3>Wallets that count as the team</h3>
-              {d.team.length ? <ul>{d.team.map((t) => <li key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a>: {t.source}</li>)}</ul> : <p className="muted">None. Add the team&rsquo;s wallets above so buying they funded can be caught.</p>}
-
+          <div className="after-draft">
+            <div className="draft">
+              <div>
+                <h3>Wallets that count as the team</h3>
+                {d.team.length ? <ul>{d.team.map((t) => <li key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a>: {t.source}</li>)}</ul> : <p className="muted">None. Add the team&rsquo;s wallets in the settings so buying they funded can be caught.</p>}
+              </div>
               {d.hash && (
-                <>
+                <div>
                   <h3>The rule</h3>
-                  <p className="muted small">Rule fingerprint {d.hash}, written into the lock. The full rule is published on the lock&rsquo;s page so anyone can re-run the checker on it.</p>
+                  <p className="muted small">Rule fingerprint <span className="mono">{d.hash}</span>, written into the lock. The full rule is published on the lock&rsquo;s page so anyone can re-run the checker on it.</p>
                   <details><summary>Show the rule</summary><pre className="rule">{JSON.stringify(d.rule, null, 2)}</pre></details>
-                  <form action={createLock} className="actions">
-                    <input type="hidden" name="hash" value={d.hash} />
-                    <button className="button" type="submit">Create this lock on devnet</button>
-                  </form>
-                  <p className="muted small">On {COPY.devnetLabel}, the lock holds a {COPY.standInLabel}, one slice per milestone; the rule and its verdicts use the real token&rsquo;s CoinGecko data. The watcher starts checking it right away.</p>
-                </>
+                </div>
               )}
-            </>
-          )}
+            </div>
+            <p className="muted small">On {COPY.devnetLabel}, the lock holds a {COPY.standInLabel}, one slice per milestone; the rule and its verdicts use the real token&rsquo;s CoinGecko data. The watcher starts checking it right away. {COPY.attribution}.</p>
+            <h2 id="change" style={{ marginTop: "3rem" }}>Change the lock</h2>
+            {form}
+          </div>
         </section>
       )}
     </>

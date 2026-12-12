@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { agentAvailable } from "@/lib/agent";
 import { reviewToken, saveReview, latestReview, contextFromMarket, recentReviewCount, REVIEW_LIMITS } from "@/lib/reviewer";
 import { ReviewPanel } from "@/components/Review";
+import { fmtDate } from "@/lib/cases";
 
 async function askAgent(form: FormData) {
   "use server";
@@ -42,13 +43,18 @@ export default async function Token({ params, searchParams }: { params: Promise<
   const f = e.funding;
   return (
     <>
-      <p className="muted"><Link href={`/check?mint=${mint}`}>This token&rsquo;s existing locks</Link></p>
+      <nav aria-label="On this page"><ul className="jump">
+        <li><a href="#review">The agent&rsquo;s review</a></li>
+        <li><a href="#markets">Markets</a></li>
+        <li><a href="#trading">Real trading</a></li>
+        <li><Link href={`/check?mint=${mint}`}>This token&rsquo;s existing locks</Link></li>
+      </ul></nav>
       <h1>What the checker sees on this token now</h1>
       {notUserCaption(mint) && <p className="labels small"><strong>{notUserCaption(mint)}.</strong> Shown as an example of a live check only.</p>}
       <p className="lede">Before any milestone counts, the checker decides which markets to trust and whether the buying is real. This is that judgement on live CoinGecko data, as of {new Date(e.at * 1000).toISOString().slice(11, 16)} UTC.</p>
       {e.problems.map((p) => <p key={p} role="alert">{p}</p>)}
 
-      <h2>Markets</h2>
+      <h2 id="markets">Markets</h2>
       <p>{e.pools.filter((p) => p.kept).length} of {e.pools.length} markets count. The rest are left out because a small trade could move them, they are too new, or they trade a different token.</p>
       <table className="log">
         <thead><tr><th>Market</th><th>Counted?</th><th>Why</th></tr></thead>
@@ -64,7 +70,7 @@ export default async function Token({ params, searchParams }: { params: Promise<
         </details>
       )}
 
-      <h2 style={{ marginTop: "2rem" }}>Real trading</h2>
+      <h2 id="trading" style={{ marginTop: "2rem" }}>Real trading</h2>
       <div className="panel">
         <dl className="facts">
           <dt>Distinct traders</dt><dd>{e.traders} wallets made {e.trades} trades in the latest {e.coverageHours} hours of trades CoinGecko returns</dd>
@@ -92,7 +98,7 @@ export default async function Token({ params, searchParams }: { params: Promise<
       <h2 id="review" style={{ marginTop: "2rem" }}>The agent&rsquo;s judgement</h2>
       <p>The fixed checks above follow set rules. The agent reviewer goes further: it reads the trading patterns, follows buyers&rsquo; money past where the rules stop, and looks for one party behind the activity. It can hold a slice back; it can never release one.</p>
       {agent && AGENT_NOTE[agent] && <p className="panel" role="status">{AGENT_NOTE[agent]}</p>}
-      {review ? <ReviewPanel r={review} title="The agent's latest review of this token" /> : <p className="muted">No review of this token yet.</p>}
+      {review ? <ReviewPanel r={review} title={`Agent review of ${review.symbol || "this token"}, ${fmtDate(new Date(review.at * 1000).toISOString())}, ${new Date(review.at * 1000).toISOString().slice(11, 16)} UTC`} /> : <p className="muted">No review of this token yet.</p>}
       {agentAvailable() && (
         <form action={askAgent}><input type="hidden" name="mint" value={mint} />
           <button className="button" type="submit">Ask the agent to review this token now</button>

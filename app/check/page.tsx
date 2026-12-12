@@ -32,19 +32,19 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
     <>
       <h1>Check a token&rsquo;s locks</h1>
       <p className="lede">Paste a Solana token address to see what opens its Streamflow price locks, in plain words. Nothing moves; this only reads the chain.</p>
-      <form className="inline" action="/check">
-        <label htmlFor="mint" className="muted small" style={{ width: "100%" }}>Token mint address</label>
+      <form className="check" action="/check">
+        <label htmlFor="mint">Token mint address</label>
         <input id="mint" name="mint" type="text" defaultValue={mint ?? ""} placeholder="e.g. Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" autoComplete="off" spellCheck={false} />
         <button className="button" type="submit">Check locks</button>
       </form>
-      {error && <p role="alert">{error}</p>}
+      {error && <div className="banner bad" role="alert"><span className="bad-mark">Couldn&rsquo;t check.</span><p>{error}</p></div>}
       {result && (
         <section aria-live="polite">
           <h2>{result.summary}</h2>
           {notUserCaption(result.mint) && <p className="labels small"><strong>{notUserCaption(result.mint)}.</strong> These are its existing Streamflow locks, read from mainnet.</p>}
           {result.locks.map((l) => (
             <div className="panel" key={l.contract.address}>
-              <p className="muted small">{STATUS[l.status] ?? l.status}</p>
+              <p className={`small st ${l.status === "opened-on-price" ? "withheld" : ""}`}>{STATUS[l.status] ?? l.status}</p>
               <h3>{l.headline}</h3>
               <ul>{l.details.map((d) => <li key={d}>{d}</li>)}</ul>
               <a className="small" href={l.explorer}>The lock contract on Solscan</a>

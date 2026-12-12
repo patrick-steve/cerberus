@@ -12,13 +12,14 @@ export function HourStrip({ mask, label }: { mask: string; label: string }) {
   );
 }
 
+/** Legend swatches use the same classes as the strip cells, so the two can't drift apart. */
 export function StripLegend() {
   return (
-    <div className="legend">
-      <span><b style={{ background: "var(--earned)" }} />held at or above the milestone</span>
-      <span><b style={{ background: "#aeb8c6" }} />below it</span>
-      <span><b style={{ background: "repeating-linear-gradient(135deg, var(--empty) 0 3px, var(--sheet) 3px 6px)" }} />no trades</span>
-      <span><b style={{ outline: "1px dashed var(--rule)", outlineOffset: "-1px" }} />before the lock existed</span>
+    <div className="legend strip-legend" aria-hidden="true">
+      <span><b className="h1" />held at or above the milestone</span>
+      <span><b className="h0" />below it</span>
+      <span><b className="hn" />no trades</span>
+      <span><b className="hp" />before the lock existed</span>
     </div>
   );
 }
