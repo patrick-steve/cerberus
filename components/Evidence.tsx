@@ -10,9 +10,9 @@ export function EvidencePanel({ e, pools, devnet }: { e: any; pools?: { name: st
   return (
     <div className="evidence">
       <dl className="facts">
-        <dt>Markets used</dt><dd>{devnet ? "One made-up market (illustration)" : pools?.length ? poolLabels(pools).join("; ") : `${e.poolsUsed} pools`}</dd>
+        <dt>Markets used</dt><dd>{devnet ? "One invented market (illustration)" : pools?.length ? poolLabels(pools).join("; ") : `${e.poolsUsed} pools`}</dd>
         <dt>Hours held</dt><dd>{e.hoursAtOrAbove} of {e.tradedHours} traded hours at or above the target</dd>
-        {e.traders24h !== null && e.traders24h !== undefined && <><dt>Distinct traders</dt><dd>{e.traders24h} wallets made {e.trades24h} trades {devnet ? "in the made-up trading" : `in the latest ${e.tradeCoverageHours} hours of trades CoinGecko returns`}</dd></>}
+        {e.traders24h !== null && e.traders24h !== undefined && <><dt>Distinct traders</dt><dd>{e.traders24h} wallets made {e.trades24h} trades {devnet ? "in the invented trading" : `in the latest ${e.tradeCoverageHours} hours of trades CoinGecko returns`}</dd></>}
         {f && <><dt>Who bought</dt><dd>{f.buyers} buying wallets; the top {f.traced} made {pct(f.tracedShare)} of the buying</dd>
           <dt>Team linked buying</dt><dd>{pct(f.teamLinkedShare)} came from team wallets or wallets they funded, up to {f.config.maxHops} hops and {f.config.lookbackDays} days back (the limit is 25%)</dd></>}
       </dl>

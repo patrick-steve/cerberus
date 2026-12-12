@@ -236,7 +236,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
             <details className="p-more p-exactrule">
               <summary>Exact rule details</summary>
               {meta?.teamWallets && <><h3 className="p-h3">Team wallets checked</h3>{meta.teamWallets.length === 0 ? <p className="p-quiet">None listed or found.</p> : <ul className="p-team">{meta.teamWallets.map((t: any) => <li key={t.address}><a href={staged ? ex("address", t.address) : `https://solscan.io/account/${t.address}`}>{short(t.address)}</a> ({t.source})</li>)}</ul>}</>}
-              <p className="p-quiet">Fingerprint (sha256 of this exact text): <span className="mono">{hashHex}</span>. {staged ? "This rule points at a made up market, so it can't be run again on CoinGecko data." : "Anyone with a CoinGecko key can run the checker again on this rule."}</p>
+              <p className="p-quiet">Fingerprint (sha256 of this exact text): <span className="mono">{hashHex}</span>. {staged ? "This rule points at an invented market, so it can't be run again on CoinGecko data." : "Anyone with a CoinGecko key can run the checker again on this rule."}</p>
               <pre className="rule">{JSON.stringify(rule, null, 2)}</pre>
             </details>
           </>

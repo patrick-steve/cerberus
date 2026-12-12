@@ -125,8 +125,8 @@ export const REPLAY_PAYOUT = {
 export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?: string }> = {
   [REPLAY_PAYOUT.lock]: {
     title: "Paid out on replayed data (test token)",
-    line: "Cerberus’s checker approved this lock on past CoinGecko data for USELESS: from 4 to 11 Sep 2026, the price held twice its earlier average in 168 of 168 traded hours. 10 million test tokens were released in the same transaction. A made-up rule on Solana’s test network; USELESS’s team doesn’t use Cerberus, and no USELESS tokens moved.",
-    label: "A made-up Cerberus rule on USELESS, replayed on CoinGecko data for 4 to 11 Sep 2026. A test token stands in for USELESS: no USELESS tokens moved.",
+    line: "Cerberus’s checker approved this lock on past CoinGecko data for USELESS: from 4 to 11 Sep 2026, the price held twice its earlier average in 168 of 168 traded hours. 10 million test tokens were released in the same transaction. An invented rule on Solana’s test network; USELESS’s team doesn’t use Cerberus, and no USELESS tokens moved.",
+    label: "An invented Cerberus rule on USELESS, replayed on CoinGecko data for 4 to 11 Sep 2026. A test token stands in for USELESS: no USELESS tokens moved.",
   },
   Hhn3RmbXsiHeP9cBqQLG8EYCsiQAQe65jJB3Y7b1TfhN: {
     title: "Live demo lock on BONK (test token)",
