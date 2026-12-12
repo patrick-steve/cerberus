@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { COPY } from "@/lib/copy";
 import { loadCase, StreamflowCase, IcoCase } from "@/lib/cases";
-import { icoVerdict } from "@/app/cases/theirs";
 import Vault from "@/components/landing/Vault";
 import Scroll from "@/components/landing/Scroll";
 import { CountUp } from "@/components/landing/CountUp";
@@ -12,8 +11,8 @@ import "@/components/landing/landing.css";
 // (ids in comments). No prices anywhere. One story in 8 screens, built around the vault (components/landing/Vault.tsx):
 // the vault lives in the hero, the how-it-works diagram and the close; [data-slot] marks where it sits in each.
 
-// Marketing's plain label, on every replay card and on the comparison.
-const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data. These teams don’t use Cerberus, and none of their payouts is due yet. Data by CoinGecko API.";
+// Marketing's plain label under the comparison table.
+const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus, and none of their payouts is due yet. Data by CoinGecko API.";
 const RISK = "Runs on Solana devnet, Solana’s test network. Free to try, no wallet needed: we lock a stand-in test token for you.";
 const tx = (sig: string) => `https://explorer.solana.com/tx/${sig}`;
 
@@ -25,19 +24,55 @@ const STEPS: [string, string, string][] = [
   ["release", "Pay out.", "Then that share is released. If over a quarter of the buying traces back to wallets the team funded, it’s held back."], // N29
 ];
 
-// Screen 5: the same 4 teams in every row. Which teams each rule would pay (shown as lit names, decoration only).
-const TEAMS = ["Rip Cars", "Umbra", "Avici", "Credible"];
-const ROWS: { rule: string; line: string; pays: string[]; spike?: boolean }[] = [
-  { rule: "Pay on any spike", line: "would even pay the team whose price only spiked.", pays: TEAMS, spike: true }, // N42
-  { rule: "Cerberus (a week held)", line: "would pay 3 of 4, the three whose price really held.", pays: ["Rip Cars", "Umbra", "Avici"] }, // N44, N45
-  { rule: "Their own rule (a three month average)", line: "would pay 1 of 4, and 54 days later than Cerberus.", pays: ["Rip Cars"] }, // N45
+// Screen 5 (v3): how Cerberus would have helped, then one compact row per team (N42, N44, N45).
+// Words: Longtail/landing-pitch.md, "### 5 (v3, 12 Dec…)", verbatim (marketing).
+// A cell is [mark, words]: "pays" filled dot, "no" empty dot, "spike" the bad payout (red).
+type Cell = ["pays" | "no" | "spike", string];
+const PROOF = {
+  head: "What Cerberus would have done for 4 real teams",
+  sub: "On MetaDAO, a Solana launch platform, founders get more tokens as the price rises. We replayed four of these deals at the same first target, double the sale price, hour by hour.",
+  panels: [
+    ["For founders: real growth gets paid sooner.", "Rip Cars held double, and Cerberus would have paid it 54 days before its own three month rule. Avici held double in June; Cerberus would have paid then, and its own rule hasn’t reached it yet."], // N44, N45
+    ["For holders: a spike can’t pay the team out.", "Credible touched double on 24 days but never held a week. A spike lock would have paid the team; Cerberus wouldn’t have."], // N42, N44
+  ],
+  cols: ["Team", "What happened", "Without Cerberus", "With Cerberus"],
+  takeaway: "Cerberus pays when growth holds for a week. Not on a spike, and not months later.",
+};
+const TABLE: { name: string; did: string; without: Cell; with: Cell }[] = [
+  { name: "ripcars", did: "Doubled and kept holding.", without: ["pays", "Their own rule would pay 54 days later."], with: ["pays", "Would be paid 30 Aug 2026, as soon as it held a week."] }, // N44, N45
+  { name: "avici", did: "Held double for a week in June.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would be paid 18 Jun 2026."] }, // N44, N45
+  { name: "umbra", did: "Held double for one week, just barely, then slipped back.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would be paid 10 Nov 2026, for the one week it held."] }, // N44, N45
+  { name: "credible", did: "Touched double on 24 days, never for a week.", without: ["spike", "A spike lock would pay the team on a spike."], with: ["no", "Would not be paid. A spike isn’t growth."] }, // N42, N44
 ];
-const CARDS: [string, string, string][] = [
-  ["ripcars", "Real growth", "Held double for a week. Cerberus would have paid 54 days sooner than their own rule."], // N45
-  ["credible", "Only spikes", "Touched double on 24 days but never held a week. A spike lock would have paid; Cerberus wouldn’t have."], // N42
-  ["umbra", "Just enough", "Held a week, just over the bar. Cerberus would have paid; their own rule hasn’t got there yet."], // N44
-  ["avici", "Held", "Held a week. Cerberus would have paid; their own rule hasn’t got there yet."], // N44
-];
+const Mark = ({ c }: { c: Cell }) => <span className="l-out"><span className={`l-mark ${c[0]}`} aria-hidden="true" />{c[1]}</span>;
+
+// Screens A and B: Longtail/landing-pitch.md, "## SCREENS A and B (12 Dec…)", verbatim (marketing).
+const CHANGES = {
+  line: "If zesty’s lock had used Cerberus, those 20 million tokens would have stayed locked through the spike.", // N20
+  small: "Replayed at the second the real lock opened: the price had held the target in 0 of 166 traded hours that week. Price hold test only.", // N20
+  forYou: [
+    ["Holders.", "A one-off spike can’t hand the team its tokens. zesty’s would have stayed locked."], // N20
+    ["Founders.", "Real growth gets paid sooner. Rip Cars would have been paid 54 days before its own three month rule."], // N45
+    ["Lock services and launch platforms.", "1,091 of 1,221 active price locks can realistically only open on a price. With Cerberus, each would wait for a price that holds a week on markets you can trust."], // N9
+  ] as [string, string][],
+};
+const BUILT = {
+  head: "Built on CoinGecko and Solana",
+  cgHead: "Every decision starts with CoinGecko’s onchain data",
+  cg: [
+    ["Which markets can we trust?", "Every market for the token, with its depth, its age and the exact token it trades. Thin, brand-new or look-alike markets are left out.", "/onchain/networks/solana/tokens/{mint}/pools"],
+    ["Did the price really hold a week?", "Hourly and minute price history across every trusted market, checked every 15 minutes.", "/onchain/networks/solana/pools/{pool}/ohlcv"], // N33
+    ["Are there real traders?", "The latest trades: at least 20 different wallets and 50 trades.", "/onchain/networks/solana/pools/{pool}/trades"], // N30
+    ["Who paid for the buying?", "Where the 10 biggest buyers’ SOL came from, up to 2 hops back over 30 days.", "/onchain/networks/solana/wallets/{wallet}/transfers"], // N24 update
+  ] as [string, string, string][],
+  cgNote: "The AI reviewer reads the same CoinGecko data. Only the decision and its reason are ever published, never a price.",
+  solHead: "Why Solana",
+  sol: [
+    ["The tokens live here.", "Most tokens in these locks were launched on Solana launch sites that offer no lock of their own: 718 of 977."], // N12
+    ["The lock is public.", "A Solana program holds the tokens and records every decision, so anyone can check the history. After the end date, anyone can release the tokens."],
+    ["Fast and cheap enough to keep checking.", "Cerberus checks every 15 minutes and writes each new decision to the public record."], // N33
+  ] as [string, string][],
+};
 
 const FAQ: [string, string][] = [
   ["What is Cerberus?", "A lock for a crypto team’s own tokens. Some are released early when the price hits a target, but only after the price holds there for a week. On the end date, everything is released."],
@@ -52,7 +87,7 @@ const FAQ: [string, string][] = [
 
 export default function Home() {
   const z = loadCase<StreamflowCase>("zesty")!;
-  const cases = Object.fromEntries(CARDS.map(([n]) => [n, loadCase<IcoCase>(n)!]));
+  const cases = Object.fromEntries(TABLE.map((r) => [r.name, loadCase<IcoCase>(r.name)!]));
 
   return (
     <div className="landing">
@@ -128,48 +163,92 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Does it work: the same 4 MetaDAO deals under three rules, then one card each (N42, N44, N45). */}
+      {/* 5. Does it work: two benefit panels, then one compact row per team (N42, N44, N45). */}
       <section className="l-screen l-proof" data-scene="proof" aria-labelledby="proof-h">
         <header className="l-headblock">
-          <h2 id="proof-h" className="l-head">We tested it on 4 real teams&rsquo; pay deals.</h2>
-          <p className="l-intro">On a Solana launch platform, MetaDAO, founders get tokens when the price doubles. We replayed four of these deals, hour by hour.</p>
+          <h2 id="proof-h" className="l-head">{PROOF.head}</h2>
+          <p className="l-intro">{PROOF.sub}</p>
         </header>
-        <div className="l-compare">
-          <ul className="l-rows">
-            {ROWS.map((r) => (
-              <li key={r.rule} className={r.spike ? "is-spike" : undefined}>
-                <h3>{r.rule}</h3>
-                <span className="l-chips" aria-hidden="true">
-                  {TEAMS.map((t) => <i key={t} className={r.pays.includes(t) ? (r.spike && t === "Credible" ? "on spike" : "on") : undefined}>{t}</i>)}
-                </span>
-                <p>{r.line}</p>
-              </li>
+        <div className="l-panels">
+          {PROOF.panels.map(([h, t]) => (
+            <article key={h} className="l-panel">
+              <h3>{h}</h3>
+              <p>{t}</p>
+            </article>
+          ))}
+        </div>
+        <table className="l-table" aria-label={PROOF.head}>
+          <colgroup><col className="c-team" /><col className="c-did" /><col /><col className="c-cerb" /></colgroup>
+          <thead>
+            <tr>{PROOF.cols.map((h, i) => <th key={h} scope="col" className={i === 3 ? "is-c" : undefined}>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {TABLE.map((r) => (
+              <tr key={r.name}>
+                <th scope="row">{cases[r.name].token}</th>
+                <td className="is-did">{r.did}</td>
+                <td data-label={PROOF.cols[2]}><Mark c={r.without} /></td>
+                <td data-label={PROOF.cols[3]} className="is-c"><Mark c={r.with} /></td>
+              </tr>
             ))}
-          </ul>
-          <p className="l-label">{REPLAY_LABEL}</p>
+          </tbody>
+        </table>
+        <p className="l-take">{PROOF.takeaway}</p>
+        <p className="l-label">{REPLAY_LABEL}</p>
+        <Link className="l-link" href="/cases">See each case<span aria-hidden="true"> →</span></Link>
+      </section>
+
+      {/* A. What changes: the zesty lock again, with Cerberus (N20), then what it means for each reader. */}
+      <section className="l-changes" aria-labelledby="changes-h">
+        <div className="l-changes-top">
+          <h2 id="changes-h" className="l-huge">{CHANGES.line}</h2>
+          <p className="l-label">{CHANGES.small} <a href={COPY.attributionUrl}>{COPY.attribution}</a>.</p>
         </div>
-        <div className="l-cards">
-          {CARDS.map(([n, mean, line]) => {
-            const c = cases[n];
-            const earned = c.ours.outcome === "EARNED";
-            return (
-              <article key={n} className="l-card">
-                <h3>{c.token}</h3>
-                <p className="l-mean">{mean}</p>
-                <p className={`verdict ${earned ? "earned" : "not_yet"}`}>{icoVerdict(c.ours.outcome)}</p>
-                <p className="l-card-line">{line}</p>
-                <p className="l-label">{REPLAY_LABEL}</p>
-              </article>
-            );
-          })}
+        <div className="l-for">
+          {CHANGES.forYou.map(([h, t]) => (
+            <div key={h} className="l-for-one">
+              <h3>{h}</h3>
+              <p>{t}</p>
+            </div>
+          ))}
         </div>
-        <Link className="l-link" href="/cases">See the full cases<span aria-hidden="true"> →</span></Link>
       </section>
 
       {/* 6. The AI helper. */}
       <section className="l-screen l-agent" data-scene="agent" aria-labelledby="agent-h">
         <h2 id="agent-h" className="l-head">Set it up in one sentence.</h2>
         <p className="l-big">Describe the lock in your own words. An AI writes the exact rule and reads it back to you. It also looks for tricks the rules miss, like someone trading with themselves. It can only ever hold a payout back, never trigger one.</p>
+      </section>
+
+      {/* B. Built on CoinGecko and Solana: the four questions each decision asks of CoinGecko's onchain data, and why Solana. */}
+      <section className="l-screen l-built" aria-labelledby="built-h">
+        <h2 id="built-h" className="l-head">{BUILT.head}</h2>
+        <div className="l-built-cols">
+          <div className="l-built-cg">
+            <h3>{BUILT.cgHead}</h3>
+            <ol className="l-qs">
+              {BUILT.cg.map(([q, a, ep]) => (
+                <li key={q}>
+                  <b>{q}</b>
+                  <p>{a}</p>
+                  <code>{ep.split("/").map((part, i) => <span key={i}>{i > 0 && <>/<wbr /></>}{part}</span>)}</code>
+                </li>
+              ))}
+            </ol>
+            <p className="l-built-note">{BUILT.cgNote} <a href={COPY.attributionUrl}>{COPY.attribution}</a>.</p>
+          </div>
+          <div className="l-built-sol">
+            <h3>{BUILT.solHead}</h3>
+            <ul className="l-qs">
+              {BUILT.sol.map(([b, t]) => (
+                <li key={b}>
+                  <b>{b}</b>
+                  <p>{t}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
 
       {/* 7. Close: the open vault, the word reveal and the one action. */}
