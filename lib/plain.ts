@@ -122,7 +122,7 @@ export const REPLAY_PAYOUT = {
   lock: "Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj",
   tx: "https://explorer.solana.com/tx/4Wg3fJs2pudcdJKbX9riqeBueueVpGuCpCPxJ3MCJmpk3HDgXLFm5jRPGrcBAo1GxY6zu1Niv1gtEuvZYzSCTu7y?cluster=devnet",
 };
-export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?: string }> = {
+export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?: string; header?: string }> = { // header: the lock page kicker, over the saved title
   [REPLAY_PAYOUT.lock]: {
     title: "Paid out on replayed data (test token)",
     line: "Cerberus’s checker approved this lock on past CoinGecko data for USELESS: from 4 to 11 Sep 2026, the price held twice its earlier average in 168 of 168 traded hours. 10 million test tokens were released in the same transaction. An invented rule on Solana’s test network; USELESS’s team doesn’t use Cerberus, and no USELESS tokens moved.",
@@ -133,11 +133,13 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
   },
   Hhn3RmbXsiHeP9cBqQLG8EYCsiQAQe65jJB3Y7b1TfhN: {
     title: "Live demo lock on BONK (test token)",
+    header: "BONK demo lock (test token)",
     line: "Watches BONK’s real market. The locked tokens are test tokens. Demo setting: a 2 hour hold instead of 7 days. Once a hold ends, the AI reviews the lock on its own every 6 hours.",
   },
   // Made 12 Dec ~18:05 UTC so a live decision can land before judging ends (POPCAT was steady just above its prior-week average).
   AytQE4Nqou2nfTw1pR7QbpbMuo88DhJHJpBDVQ4ygWVX: { // marketing, 13 Dec: so nobody mistakes it for a real growth target
     title: "Live demo lock on POPCAT (test token)",
+    header: "POPCAT demo lock (test token)",
     line: "Set up so you can watch a live decision during judging: the target is just above POPCAT’s average from the week before, and the hold is 1 day instead of 7. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 15 Dec.",
     label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target just above last week’s average and a 1 day hold, so a decision can happen during judging. It is not a real growth target.",
   },
