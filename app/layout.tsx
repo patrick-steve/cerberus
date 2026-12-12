@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Martian_Mono } from "next/font/google";
 import { COPY } from "@/lib/copy";
 import "./globals.css";
 import "./pages.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
+// Type: one family, two widths. Archivo expanded for headlines (the engraved maker's plate on a vault door),
+// normal width for reading; Martian Mono only for addresses and transaction ids. See DESIGN.md.
+const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans" });
+const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mono" });
 
 export const metadata: Metadata = { title: COPY.name, description: COPY.tagline };
 
