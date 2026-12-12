@@ -345,6 +345,8 @@ export default function Vault() {
     // Callouts (screen 4): a leader line from a point on a part to its step's label.
     type Co = { name: string; side: string; label: HTMLElement; path: SVGPathElement | null; dot: HTMLElement | null; lx: number; ly: number; lw: number };
     const layer = howEl?.querySelector<HTMLElement>(".co-layer") ?? null;
+    const howStage = howEl?.querySelector<HTMLElement>(".l-pin") ?? null;
+    let lastOut = "";
     const cos: Co[] = howEl ? Array.from(howEl.querySelectorAll<HTMLElement>("[data-co]")).map((label) => ({
       name: label.dataset.co!, side: label.dataset.side || "l", label,
       path: howEl.querySelector<SVGPathElement>(`[data-line='${label.dataset.co}']`), dot: howEl.querySelector<HTMLElement>(`[data-dot='${label.dataset.co}']`), lx: 0, ly: 0, lw: 0,
@@ -542,6 +544,11 @@ export default function Vault() {
       if (!reduce) { px += (pointerX - px) * (1 - Math.exp(-dt * 2)); py += (pointerY - py) * (1 - Math.exp(-dt * 2)); }
       let step = 1; for (let k = 1; k < 4; k++) if (T >= STEP_AT[k]) step = k + 1;
       if (howEl && String(step) !== lastStep) { howEl.dataset.step = String(step); lastStep = String(step); }
+      // As the How stage scrolls away, its words fade so none linger beside the nav pill.
+      if (howStage) {
+        const out = mobile || reduce ? "1" : clamp((howStage.getBoundingClientRect().bottom - h * 0.2) / (h * 0.35)).toFixed(3);
+        if (out !== lastOut) { howStage.style.setProperty("--out", out); lastOut = out; }
+      }
       if (!sc) { el.style.opacity = "0"; return 0; }
       pose(T, time, dt);
       const intro = setCam(T, sc.fit, liveTop, true, now);
