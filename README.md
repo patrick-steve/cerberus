@@ -4,11 +4,15 @@ Founders can't cash out early on fake spikes.
 
 Cerberus is a token lock for crypto teams that pays the team early only when growth holds. Tokens stay locked until the team's date. A slice can come out sooner only after the price has held at the team's milestone (for example 2×) for 7 days across the markets that count, and the token's biggest recent buyers aren't mainly wallets the team named or funded.
 
-Plain code runs every check on CoinGecko data: it keeps only the markets that count, tests the week-long hold, and follows the money behind the 10 biggest recent buyers (two steps back, 30 days, stopping at exchanges: a screen, not proof). A watcher checks every live lock by itself every 15 minutes. A Solana vault releases an early slice only on the signed verdict; after the date, anyone can release the rest.
+Plain code runs every check on CoinGecko data: it keeps only the markets that count, tests the week-long hold, and follows the money behind the 10 biggest recent buyers (two steps back, 30 days, stopping at exchanges: a screen, not proof). A watcher checks every live lock by itself every 15 minutes. A Solana vault releases an early slice only on the signed verdict; after the date, anyone can release the rest. An AI agent turns the team's one sentence into the exact rule and explains each verdict in plain words. It also reviews each live token with its own CoinGecko tools (who trades, who funded the top buyers, how far back), and can only hold a slice back, never release one.
 
 **Status: Solana devnet, stand-in tokens.** No real token is locked. Replays on past CoinGecko data are labelled "replay"; the one withheld example is labelled "illustration · staged on devnet with our own wallets". Nothing here is a real team using the product.
 
 Market data: [Data by CoinGecko API](https://www.coingecko.com/en/api). No price is published anywhere: not on screen, not on chain, not in committed files. Only verdicts and their reasons.
+
+## MetaDAO founder packages, replayed
+
+`/cases` runs the exact checker, every 15 minutes, over the hourly history of four MetaDAO tokens at 2× their ICO price (counterfactuals; the ICO price is never stored or shown), beside the teams' own 90-day-average rule. Scripts: `scripts/first-earned.ts`, `scripts/replay-ico.ts`, `scripts/twap90.ts`.
 
 ## What you can do
 
