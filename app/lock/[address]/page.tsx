@@ -84,8 +84,13 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   };
   let next = "";
   if (SHOW_NEXT_CHECK && meta?.watch && !lock.fallbackDone) {
+    // The hosted schedule runs on the quarter hour (:00, :15, :30, :45). Say so only while it is
+    // demonstrably running (a finished pass in the last 30 minutes).
     const beat = await storeBeat("watch");
-    next = ` Next check in about ${beat ? Math.max(1, Math.ceil((beat + 900 - now) / 60)) : 15} minutes.`;
+    if (beat && now - beat < 1800) {
+      const mins = Math.max(1, Math.ceil((900 - (now % 900)) / 60));
+      next = ` Next check in about ${mins} minute${mins === 1 ? "" : "s"}.`;
+    }
   }
   let status: string, tone: string;
   if (lock.fallbackDone) { status = "Released on its end date: everything left went to the recipient."; tone = "released"; }

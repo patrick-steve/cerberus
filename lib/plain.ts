@@ -66,7 +66,7 @@ export const plainTitle = (t: string | undefined) =>
     .replace(/^Withheld:/, "Held back:");
 
 /** Lock page: show "Next check in about {x} minutes" only once the hosted 15 minute schedule is live (build flips this). */
-export const SHOW_NEXT_CHECK = false;
+export const SHOW_NEXT_CHECK = true;
 
 /** The staged illustration lock (7d5a…eRoM): its complete label and status line (pages-plain.md; N35). */
 export const STAGED_LABEL = "Illustration: staged on Solana’s test network with our own wallets. The money transfers are real test-network transactions. The market and trades are made up, because the test network has no CoinGecko market. The decision was signed by the real approval key and recorded by the program.";
