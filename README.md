@@ -10,7 +10,7 @@ Plain code runs every check on CoinGecko data: it keeps only the markets that co
 
 Market data: [Data by CoinGecko API](https://www.coingecko.com/en/api). No price is published anywhere: not on screen, not on chain, not in committed files. Only verdicts and their reasons.
 
-Live site: https://cerberus-mocha.vercel.app (Solana devnet; hosted on Vercel, store on Upstash Redis).
+Live site: https://cerberus-mocha.vercel.app · Code: https://github.com/patrick-steve/cerberus (Solana devnet; hosted on Vercel, store on Upstash Redis).
 
 ## Try it in three minutes (no install)
 
@@ -72,6 +72,7 @@ Needs Node 22+. Settings go in `.env.local` (gitignored); copy `.env.example` to
 **Level 1: read-only, with only a CoinGecko key.** Every page renders, `/check`, `/token/<mint>` and `/cases` work, and `/create` drafts a rule and reads it back. Creating a lock needs level 2.
 
 ```bash
+git clone https://github.com/patrick-steve/cerberus && cd cerberus
 npm install
 cp .env.example .env.local      # set COINGECKO_API_KEY (a CoinGecko Pro key: the onchain endpoints)
 npm run dev                     # http://localhost:3000

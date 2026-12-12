@@ -48,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="legal" aria-label="Legal">
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
+              <a href="https://github.com/patrick-steve/cerberus">Code on GitHub</a>
             </nav>
           </div>
         </footer>
