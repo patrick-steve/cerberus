@@ -2,8 +2,9 @@
 // The landing page's one 3D scene: a vault door ringed by a week of hours (168 bars) with three locks.
 // One continuous timeline T, read from the scroll position, drives every channel (camera, explode,
 // locks, door, slice), so scenes flow into each other instead of switching:
-//   0 hero · 1 the spike · 2→3 how it works (the vault comes apart, watches a week, locks, closes, opens)
-//   3 proof (the vault rises out of frame and stops rendering) · 6 close (it comes back, open).
+//   0 hero · 2→3 how it works (the vault comes apart, watches a week, locks, closes, opens) · 6 close (open).
+// It is centred in a slot in each of those sections and scrolls with them; leader lines tie each step of
+// "How Cerberus works" to the part that does it, projected from 3D every frame.
 // No prices anywhere: bars are hours, not a chart.
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -28,41 +29,43 @@ const at = (keys: Keys, T: number) => {
 };
 
 const HOURS = 168;
-const SPIKE_AT = 22;
 const R = 2;
 const LOCK_R = [1.72, 1.3, 0.88];
-const SCENE_T: Record<string, number> = { hero: 0, spike: 1, how: 2, proof: 3.4, agent: 4, chain: 5, close: 6 };
 
 // ---- The timeline. Every channel is a function of T. ----
+// T: 0 hero (closed, locks turning) · 2→3 how it works (comes apart, watches a week, locks, closes, opens) · 6 close (open).
+// Between those the vault is off screen: each of its three scenes carries it in and out with its own section.
 const K = {
-  dist: [[0, 13.2], [0.9, 13], [1.12, 11.8], [1.5, 12], [1.95, 13.6], [2.15, 17.2], [2.22, 17], [2.44, 15.6], [2.5, 13.6], [2.66, 13.6], [2.72, 14], [2.82, 14.4], [2.92, 13.8], [3.0, 14.6], [6, 16]] as Keys,
-  yaw: [[0, -0.52], [1, -0.42], [1.15, -0.3], [1.95, -0.42], [2.15, -0.9], [2.22, -0.88], [2.44, -0.74], [2.5, -0.72], [2.66, -0.62], [2.74, -0.38], [2.82, -0.26], [3.0, -0.34], [6, -0.46]] as Keys,
-  pitch: [[0, -0.07], [1.15, 0.06], [1.95, 0.02], [2.15, 0.17], [2.44, 0.12], [2.7, 0.06], [3.0, 0.02], [6, -0.05]] as Keys,
-  tx: [[0, 0], [0.94, 0], [1.12, 0.9], [1.5, 0.9], [1.95, 0], [2.86, 0], [3.0, 0.35], [6, 0.25]] as Keys,
-  ty: [[0, 0], [0.94, 0], [1.12, 1.0], [1.5, 1.0], [1.95, 0], [2.44, 0], [2.5, 0.85], [2.58, 0.6], [2.66, 0.4], [2.74, 0], [6, 0]] as Keys,
-  tz: [[0, 0], [2.0, 0], [2.15, 2.7], [2.44, 2.7], [2.5, 2.37], [2.58, 3.37], [2.66, 4.37], [2.74, 2.2], [2.82, 0.2], [3.0, 0.7], [6, 0.6]] as Keys,
-  laneX: [[0, 0.2], [0.9, 0.2], [1.12, 0.22], [1.5, 0.22], [1.95, 0.2], [2.15, 0.25], [2.44, 0.25], [2.5, 0.27], [2.66, 0.27], [2.84, 0.23], [3.0, 0.21], [6, 0.25]] as Keys,
+  dist: [[0, 13.2], [1.6, 13.6], [1.95, 13.6], [2.15, 16.6], [2.46, 16.0], [2.72, 15.4], [2.82, 14.6], [3.0, 14.6], [5.5, 16], [6, 16]] as Keys,
+  yaw: [[0, -0.52], [1.6, -0.42], [1.95, -0.42], [2.15, -0.86], [2.46, -0.74], [2.72, -0.62], [2.82, -0.3], [3.0, -0.34], [5.5, -0.46], [6, -0.46]] as Keys,
+  pitch: [[0, -0.07], [1.6, 0.02], [1.95, 0.02], [2.15, 0.16], [2.46, 0.12], [2.72, 0.08], [3.0, 0.02], [5.5, -0.05], [6, -0.05]] as Keys,
+  tx: [[0, 0], [2.86, 0], [3.0, 0.35], [6, 0.25]] as Keys,
+  tz: [[0, 0], [2.0, 0], [2.15, 2.2], [2.72, 2.2], [2.82, 0.2], [3.0, 0.7], [6, 0.6]] as Keys,
   explode: [[2.0, 0], [2.15, 1], [2.72, 1], [2.82, 0]] as Keys,
   fill: [[2.18, 0], [2.45, 1]] as Keys,
-  spike: [[0.92, 0], [1.06, 1], [1.42, 1], [1.62, 0]] as Keys,
-  flash: [[0.95, 0], [1.06, 1.6], [1.16, 0.5], [1.42, 0.4], [1.62, 0]] as Keys,
   turn: [[2.81, 0], [2.87, 1]] as Keys,
   door: [[2.86, 0], [2.97, 1]] as Keys,
   slice: [[2.91, 0], [3.02, 1]] as Keys,
-  presence: [[0, 1], [3.0, 1], [3.32, 0], [5.82, 0], [6.0, 1]] as Keys,
 };
 const lockKeys = (i: number): Keys => [[2.47 + 0.08 * i, 0], [2.53 + 0.08 * i, 1]];
 const STEP_AT = [2.0, 2.2, 2.46, 2.72, 3.0];
+// Callouts: each step's leader line draws on as its step starts; Lock, Watch and Hold retract into the vault as
+// the layers click back together; Pay out rides the handle, then moves to the released slice as the door opens.
+const CO_KEYS: Record<string, Keys> = {
+  lock: [[2.02, 0], [2.12, 1], [2.72, 1], [2.79, 0]],
+  watch: [[2.2, 0], [2.28, 1], [2.72, 1], [2.79, 0]],
+  hold: [[2.46, 0], [2.54, 1], [2.72, 1], [2.79, 0]],
+  release: [[2.72, 0], [2.79, 1]],
+};
+const CO_STEP: Record<string, number> = { lock: 1, watch: 2, hold: 3, release: 4 };
 /** Reduced motion: the vault rests in one state per beat instead of scrubbing. */
 function restT(T: number) {
-  if (T < 0.6) return 0;
-  if (T < 1.85) return 1.25;
+  if (T < 1.5) return 0;
   if (T < 2.0) return 1.95;
   if (T < 2.2) return 2.16;
   if (T < 2.46) return 2.45;
   if (T < 2.72) return 2.7;
-  if (T < 3.17) return 3.0;
-  if (T < 5.9) return 4;
+  if (T < 3.6) return 3.0;
   return 6;
 }
 
@@ -166,6 +169,7 @@ export default function Vault() {
       renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
       if (!renderer.capabilities.isWebGL2) throw new Error("webgl2");
     } catch {
+      el.closest(".landing")?.setAttribute("data-gl", "off");
       setFailed(true);
       return;
     }
@@ -263,11 +267,8 @@ export default function Vault() {
     const bars = new THREE.InstancedMesh(barGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), HOURS);
     frame.add(bars);
     const C_DIM = new THREE.Color("#2b3038"), C_HELD = new THREE.Color("#7fdcab").multiplyScalar(1.05);
-    const C_HEAD = new THREE.Color("#ffc46b").multiplyScalar(3.2), C_SPIKE = new THREE.Color("#ff5a40").multiplyScalar(7);
+    const C_HEAD = new THREE.Color("#ffc46b").multiplyScalar(3.2);
     const tmp = new THREE.Color(), tmp2 = new THREE.Color();
-    const flashTex = radialTexture([[0, "rgba(255,255,255,1)"], [0.2, "rgba(255,170,140,0.75)"], [0.55, "rgba(255,80,50,0.18)"], [1, "rgba(255,60,40,0)"]]);
-    const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
-    frame.add(flash);
 
     // The door swings on a hinge at its right edge, toward the viewer.
     const hinge = new THREE.Group(); hinge.position.x = R; frame.add(hinge);
@@ -297,7 +298,7 @@ export default function Vault() {
       const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 24, 16), lm); lamp.position.set(0, rr + 0.17, 0.05); g.add(lamp);
       door.add(g); rings.push(g); lampMats.push(lm);
     });
-    const C_LOCKED = new THREE.Color("#ffab45").multiplyScalar(4), C_OPEN = new THREE.Color("#7fe0b0").multiplyScalar(3.4), C_ALERT = new THREE.Color("#ff4a36").multiplyScalar(6);
+    const C_LOCKED = new THREE.Color("#ffab45").multiplyScalar(4), C_OPEN = new THREE.Color("#7fe0b0").multiplyScalar(3.4);
 
     // Handle: a three-spoke wheel (three locks, three heads).
     const handle = new THREE.Group(); door.add(handle);
@@ -323,22 +324,50 @@ export default function Vault() {
     const finish = new ShaderPass(FinishShader);
     composer.addPass(finish);
 
-    // ---- Scroll → T ----
-    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
+    // ---- Scroll → T, and where the vault sits on screen ----
+    // Each vault scene has a frame (the element at the top of the screen when the scene is in place) and a slot
+    // inside it. The camera is fitted so the vault, over every moment of that scene, stays inside the slot; at run
+    // time the vault moves with its frame, so it scrolls in and out with its own section like any other content.
+    type Fit = { S: number; ox: number; oy: number };
+    type Scene = { name: string; frame: HTMLElement; slot: HTMLElement; Ts: number[]; fit: Fit };
+    const sceneDefs: [string, number[]][] = [["hero", [0]], ["how", Array.from({ length: 21 }, (_, i) => 2 + i * 0.05)], ["close", [6]]];
+    const scenes: Scene[] = [];
+    for (const [name, Ts] of sceneDefs) {
+      const sec = document.querySelector<HTMLElement>(`[data-scene='${name}']`);
+      const slot = sec?.querySelector<HTMLElement>("[data-slot]");
+      const frameEl = slot?.closest<HTMLElement>("[data-frame]");
+      if (sec && slot && frameEl) scenes.push({ name, frame: frameEl, slot, Ts, fit: { S: 1, ox: 0, oy: 0 } });
+    }
     const howEl = document.querySelector<HTMLElement>("[data-scene='how']");
     let anchors: [number, number][] = [[0, 0]];
-    let w = 0, h = 0, narrow = false;
+    let w = 0, h = 0, mobile = false;
+
+    // Callouts (screen 4): a leader line from a point on a part to its step's label.
+    type Co = { name: string; side: string; label: HTMLElement; path: SVGPathElement | null; dot: HTMLElement | null; lx: number; ly: number; lw: number };
+    const layer = howEl?.querySelector<HTMLElement>(".co-layer") ?? null;
+    const cos: Co[] = howEl ? Array.from(howEl.querySelectorAll<HTMLElement>("[data-co]")).map((label) => ({
+      name: label.dataset.co!, side: label.dataset.side || "l", label,
+      path: howEl.querySelector<SVGPathElement>(`[data-line='${label.dataset.co}']`), dot: howEl.querySelector<HTMLElement>(`[data-dot='${label.dataset.co}']`), lx: 0, ly: 0, lw: 0,
+    })) : [];
+
+    const SCENE_AT: Record<string, number> = { problem: 1, size: 1.5, proof: 3.4, agent: 4 };
     const measure = () => {
       const vh = window.innerHeight, y0 = window.scrollY;
-      const list: [number, number][] = [];
-      for (const s of sections) {
+      const list: [number, number][] = [[0, 0]];
+      document.querySelectorAll<HTMLElement>("[data-scene]").forEach((s) => {
         const name = s.dataset.scene!, top = s.getBoundingClientRect().top + y0;
-        if (name === "hero") list.push([0, 0]);
-        else if (name === "how") { list.push([top, 2]); list.push([top + s.offsetHeight - vh, 3]); }
-        else list.push([top - (name === "proof" ? vh * 0.55 : name === "close" ? vh * 0.35 : vh * 0.6), SCENE_T[name]]);
-      }
+        if (name === "how") { list.push([top, 2]); list.push([top + s.offsetHeight - vh, 3]); }
+        else if (name === "close") list.push([top, 6]);
+        else if (SCENE_AT[name] !== undefined) list.push([top - (name === "proof" || name === "agent" ? vh * 0.5 : 0), SCENE_AT[name]]);
+      });
       list.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
       anchors = list;
+      mobile = window.matchMedia("(max-width: 900px)").matches;
+      for (const c of cos) {
+        c.lx = c.label.offsetLeft; c.ly = c.label.offsetTop; c.lw = c.label.offsetWidth;
+        if (mobile) { c.label.style.opacity = ""; c.label.style.pointerEvents = ""; }
+      }
+      fitAll();
     };
     const scrollT = () => {
       const y = window.scrollY;
@@ -350,86 +379,41 @@ export default function Vault() {
       return anchors[anchors.length - 1][1];
     };
 
-    const resize = () => {
-      w = el.clientWidth; h = el.clientHeight; narrow = w < 760 || w / h < 0.9;
-      dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
-      renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
-      composer.setPixelRatio(dpr); composer.setSize(w, h);
-      bloom.strength = narrow ? 0.42 : 0.5;
-      finish.uniforms.uRes.value.set(w * dpr, h * dpr);
-      camera.aspect = w / h; camera.fov = narrow ? 34 : 30; camera.updateProjectionMatrix();
-      measure();
-    };
-    resize();
-
-    // ---- Apply one moment of the timeline ----
+    // ---- One moment of the timeline: the parts, then the camera ----
     let pointerX = 0, pointerY = 0, px = 0, py = 0;
     const t0 = performance.now();
-    let lastStep = "", lastSp = "";
+    let lastStep = "";
     const target = new THREE.Vector3();
-    const apply = (T: number, now: number, dt: number) => {
-      const time = now / 1000;
-      const intro = reduce ? 1 : expoOut(clamp((now - t0) / 2600));
-      const presence = at(K.presence, T);
-      const e = at(K.explode, T), fill = at(K.fill, T), spike = at(K.spike, T), fl = at(K.flash, T);
+    const pose = (T: number, time: number, dt: number) => {
+      const e = at(K.explode, T), fill = at(K.fill, T);
       const turn = at(K.turn, T), dr = at(K.door, T), sl = at(K.slice, T);
-
-      // Camera on its path, plus a faint pointer parallax and a jolt when the spike hits.
-      const aspect = w / h;
-      const distScale = narrow ? Math.max(1, 0.78 / aspect) : 1;
-      const dist = at(K.dist, T) * distScale * (1 + 0.28 * (1 - intro));
-      if (!reduce) { px += (pointerX - px) * (1 - Math.exp(-dt * 2)); py += (pointerY - py) * (1 - Math.exp(-dt * 2)); }
-      const yaw = at(K.yaw, T) + px * 0.06 - (1 - intro) * 0.35, pitch = at(K.pitch, T) - py * 0.04;
-      const jolt = reduce ? 0 : fl * 0.035;
-      target.set(at(K.tx, T) + Math.sin(time * 61) * jolt, at(K.ty, T) + Math.cos(time * 47) * jolt, at(K.tz, T));
-      camera.position.set(target.x + dist * Math.sin(yaw) * Math.cos(pitch), target.y + dist * Math.sin(pitch), target.z + dist * Math.cos(yaw) * Math.cos(pitch));
-      camera.lookAt(target);
-      const laneX = narrow ? 0 : at(K.laneX, T), laneY = narrow ? 0.2 : 0;
-      camera.setViewOffset(w, h, -laneX * w, laneY * h, w, h);
-      finish.uniforms.uCenter.value.set(0.5 + laneX, 0.5 + laneY);
-      finish.uniforms.uTime.value = reduce ? 0 : time;
-
-      // The vault rises out of frame for the proof and comes back for the close.
-      rig.position.y = (1 - presence) * 6.5;
-      el.style.opacity = (Math.min(intro * 1.15, 1) * smoother(presence * 1.4)).toFixed(3);
-
       // Hour bars: the week fills clockwise; its leading edge glows (the 15-minute watch).
       const lit = fill * HOURS, watching = fill > 0.001 && fill < 0.999;
       for (let i = 0; i < HOURS; i++) {
         const a = (i / HOURS) * Math.PI * 2;
         const held = clamp(lit - i), head = watching ? Math.exp(-((i - lit) ** 2) / 5) : 0;
-        let len = 0.13 + held * 0.13 + head * 0.22;
+        const len = 0.13 + held * 0.13 + head * 0.22;
         tmp.copy(C_DIM).lerp(C_HELD, held);
         if (head > 0.01) tmp.lerp(tmp2.copy(C_HEAD), head * 0.85);
-        let thick = 1;
-        if (i === SPIKE_AT && spike > 0.001) { len = 0.13 + spike * 1.9; thick = 1 + spike * 1.6; tmp.copy(C_DIM).lerp(C_SPIKE, clamp(spike * 1.5)); }
         dummy.position.set(Math.sin(a) * (R + 0.58), Math.cos(a) * (R + 0.58), 0);
-        dummy.rotation.set(0, 0, -a); dummy.scale.set(thick, len, thick); dummy.updateMatrix();
+        dummy.rotation.set(0, 0, -a); dummy.scale.set(1, len, 1); dummy.updateMatrix();
         bars.setMatrixAt(i, dummy.matrix); bars.setColorAt(i, tmp);
       }
       bars.instanceMatrix.needsUpdate = true;
       if (bars.instanceColor) bars.instanceColor.needsUpdate = true;
-      const sa = (SPIKE_AT / HOURS) * Math.PI * 2, tip = R + 0.58 + 0.13 + spike * 1.9;
-      flash.position.set(Math.sin(sa) * tip, Math.cos(sa) * tip, 0.1);
-      flash.scale.setScalar(0.3 + fl * 2.2);
-      flash.material.opacity = clamp(fl);
-      flash.visible = fl > 0.01;
-
       // Explode: the door leaves the collar, then each lock and the handle step out in depth.
       hinge.position.z = 1.1 * e;
       rings.forEach((g, i) => {
         const lock = at(lockKeys(i), T);
-        if (!reduce && lock < 1) angle[i] += speed[i] * dt * (1 + spike * 5);
+        if (!reduce && lock < 1) angle[i] += speed[i] * dt;
         const wrapped = Math.atan2(Math.sin(angle[i]), Math.cos(angle[i]));
-        const shudder = reduce ? 0 : spike * 0.035 * Math.sin(time * 38 + i * 2);
-        g.rotation.z = wrapped * (1 - smoother(lock)) + shudder;
+        g.rotation.z = wrapped * (1 - smoother(lock));
         g.position.z = 0.27 + (1.0 + 1.0 * i) * e - lock * 0.03;
-        lampMats[i].color.copy(C_LOCKED).lerp(C_ALERT, clamp(spike * 1.4)).lerp(C_OPEN, smoother(lock));
+        lampMats[i].color.copy(C_LOCKED).lerp(C_OPEN, smoother(lock));
       });
       handle.position.z = 0.42 + 4.0 * e;
       handle.rotation.z = -turn * ((Math.PI * 2) / 3);
       hinge.rotation.y = dr * 1.32;
-
       // Inside: light spills out as the door opens; one quarter slice comes out to the viewer.
       inner.intensity = dr * 9;
       backMat.color.setScalar(0.05 + 0.9 * dr);
@@ -439,20 +423,145 @@ export default function Vault() {
       released.position.set(sliceC * 1.05 - s * 0.55, sliceC * 1.05 - s * 1.95 + float, sz * 3.7);
       released.rotation.set(-0.55 * s, -0.32 * s, s * (-0.6 + (reduce ? 0 : Math.sin(time * 0.5) * 0.12)));
       stack.forEach((x) => (x.visible = dr > 0.02 || e > 0.02));
-
-      // Step text follows the same timeline.
-      if (howEl) {
-        let step = 1; for (let k = 1; k < 4; k++) if (T >= STEP_AT[k]) step = k + 1;
-        const sp = clamp((T - STEP_AT[step - 1]) / (STEP_AT[step] - STEP_AT[step - 1])).toFixed(3);
-        if (String(step) !== lastStep) { howEl.dataset.step = String(step); lastStep = String(step); }
-        if (sp !== lastSp) { howEl.style.setProperty("--sp", sp); lastSp = sp; }
-      }
-      return presence;
+      return sl;
+    };
+    const setCam = (T: number, f: Fit, oyLive: number, live: boolean, now = 0) => {
+      const intro = !live || reduce ? 1 : expoOut(clamp((now - t0) / 2600));
+      const dist = at(K.dist, T) * f.S * (1 + 0.28 * (1 - intro));
+      const yaw = at(K.yaw, T) + (live ? px * 0.06 - (1 - intro) * 0.35 : 0), pitch = at(K.pitch, T) - (live ? py * 0.04 : 0);
+      target.set(at(K.tx, T), 0, at(K.tz, T));
+      camera.position.set(target.x + dist * Math.sin(yaw) * Math.cos(pitch), target.y + dist * Math.sin(pitch), target.z + dist * Math.cos(yaw) * Math.cos(pitch));
+      camera.lookAt(target);
+      const oy = f.oy + oyLive;
+      camera.setViewOffset(w, h, -f.ox, -oy, w, h);
+      camera.updateMatrixWorld();
+      finish.uniforms.uCenter.value.set(0.5 + f.ox / w, 0.5 - oy / h);
+      return intro;
     };
 
-    // ---- Loop: render only while visible and while the vault is on stage. ----
+    // ---- Fitting: sample points on every part, projected to the screen ----
+    const pts: { o: THREE.Object3D; p: THREE.Vector3; slice?: boolean }[] = [];
+    const ring = (o: THREE.Object3D, r: number, z: number, n: number) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; pts.push({ o, p: new THREE.Vector3(Math.sin(a) * r, Math.cos(a) * r, z) }); } };
+    ring(frame, R + 0.9, 0, 36); ring(door, R, 0.2, 18); rings.forEach((g, i) => ring(g, LOCK_R[i] + 0.1, 0.06, 14)); ring(handle, 0.95, 0.1, 9);
+    for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) pts.push({ o: released, p: new THREE.Vector3(x, y, 0), slice: true });
+    const pv = new THREE.Vector3();
+    const project = (o: THREE.Object3D, p: THREE.Vector3) => { pv.copy(p).applyMatrix4(o.matrixWorld).project(camera); return [(pv.x + 1) * 0.5 * w, (1 - pv.y) * 0.5 * h] as const; };
+    const bbox = (Ts: number[], S: number) => {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const T of Ts) {
+        const sl = pose(T, 0, 0);
+        setCam(T, { S, ox: 0, oy: 0 }, 0, false);
+        scene.updateMatrixWorld();
+        for (const q of pts) {
+          if (q.slice && sl < 0.01) continue;
+          const [x, y] = project(q.o, q.p);
+          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        }
+      }
+      return { x0, y0, x1, y1 };
+    };
+    function fitAll() {
+      for (const sc of scenes) {
+        const fr = sc.frame.getBoundingClientRect(), sr = sc.slot.getBoundingClientRect();
+        const box = { x: sr.left - fr.left, y: sr.top - fr.top, w: sr.width, h: sr.height };
+        if (box.w < 10 || box.h < 10) continue;
+        let S = 1;
+        for (let it = 0; it < 6; it++) {
+          const b = bbox(sc.Ts, S);
+          const k = Math.min((box.w * 0.94) / (b.x1 - b.x0), (box.h * 0.94) / (b.y1 - b.y0));
+          S /= k;
+          if (Math.abs(k - 1) < 0.004) break;
+        }
+        const b = bbox(sc.Ts, S);
+        sc.fit = { S, ox: box.x + box.w / 2 - (b.x0 + b.x1) / 2, oy: box.y + box.h / 2 - (b.y0 + b.y1) / 2 };
+      }
+    }
+
+    const resize = () => {
+      w = el.clientWidth; h = el.clientHeight;
+      const narrow = w < 760;
+      dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
+      renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+      composer.setPixelRatio(dpr); composer.setSize(w, h);
+      bloom.strength = narrow ? 0.42 : 0.5;
+      finish.uniforms.uRes.value.set(w * dpr, h * dpr);
+      camera.aspect = w / h; camera.fov = narrow ? 34 : 30; camera.updateProjectionMatrix();
+      measure();
+    };
+
+    // ---- Callouts: projected every frame, written straight to the DOM (no React renders). ----
+    const handleTip = new THREE.Vector3(0, 0, 0.24), sliceMid = new THREE.Vector3(0, 0, 0.08);
+    const doorPt = new THREE.Vector3(-0.866 * (R - 0.16), 0.5 * (R - 0.16), 0.2);
+    const watchA = (30 / HOURS) * Math.PI * 2, watchPt = new THREE.Vector3(Math.sin(watchA) * (R + 0.66), Math.cos(watchA) * (R + 0.66), 0);
+    const holdPt = new THREE.Vector3();
+    const anchorOf = (name: string, T: number): readonly [number, number] => {
+      if (name === "lock") return project(door, doorPt);
+      if (name === "watch") return project(frame, watchPt);
+      if (name === "hold") { holdPt.set(-0.707 * (LOCK_R[0] + 0.09), -0.707 * (LOCK_R[0] + 0.09), rings[0].position.z + 0.07); return project(door, holdPt); }
+      const a = project(handle, handleTip), b = project(released, sliceMid), k = smoother((T - 2.88) / 0.1);
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    };
+    const callouts = (T: number, step: number, show: boolean) => {
+      if (!layer || !cos.length) return;
+      const lr = layer.getBoundingClientRect();
+      if (!show || lr.bottom < 0 || lr.top > h) return;
+      for (const c of cos) {
+        const k = CO_STEP[c.name];
+        const draw = reduce ? 1 : at(CO_KEYS[c.name], T);
+        const dim = k === step ? 1 : 0.42;
+        const [sx, sy] = anchorOf(c.name, T);
+        const ax = sx - lr.left, ay = sy - lr.top;
+        if (c.dot) {
+          c.dot.style.transform = `translate3d(${ax.toFixed(1)}px,${ay.toFixed(1)}px,0) scale(${(0.4 + 0.6 * clamp(draw * 2)).toFixed(3)})`;
+          c.dot.style.opacity = (clamp(draw * 3) * dim).toFixed(3);
+        }
+        if (mobile) continue;
+        if (c.path) {
+          const inner = c.side === "l" ? c.lx + c.lw : c.lx, outer = c.side === "l" ? c.lx : c.lx + c.lw;
+          const elbow = inner + (c.side === "l" ? 28 : -28);
+          c.path.setAttribute("d", `M${ax.toFixed(1)},${ay.toFixed(1)}L${elbow.toFixed(1)},${c.ly}L${outer},${c.ly}`);
+          c.path.style.strokeDashoffset = (1 - draw).toFixed(4);
+          c.path.style.opacity = dim.toFixed(2);
+        }
+        const vis = reduce ? 1 : clamp((draw - 0.35) / 0.5);
+        c.label.style.opacity = (vis * dim).toFixed(3);
+        c.label.style.pointerEvents = vis > 0.05 ? "" : "none";
+      }
+    };
+
+    // ---- Apply one frame ----
+    const visibleFrac = (r: DOMRect) => clamp((Math.min(h, r.bottom) - Math.max(0, r.top)) / h);
+    const apply = (T: number, now: number, dt: number) => {
+      const time = now / 1000;
+      // Which vault scene is on screen, and how far it has scrolled from its in-place position.
+      let sc: Scene | null = null, best = 0, liveTop = 0;
+      for (const s of scenes) {
+        const r = s.frame.getBoundingClientRect(), f = visibleFrac(r);
+        if (f > best) { best = f; sc = s; liveTop = r.top; }
+      }
+      if (!reduce) { px += (pointerX - px) * (1 - Math.exp(-dt * 2)); py += (pointerY - py) * (1 - Math.exp(-dt * 2)); }
+      let step = 1; for (let k = 1; k < 4; k++) if (T >= STEP_AT[k]) step = k + 1;
+      if (howEl && String(step) !== lastStep) { howEl.dataset.step = String(step); lastStep = String(step); }
+      if (!sc) { el.style.opacity = "0"; return 0; }
+      pose(T, time, dt);
+      const intro = setCam(T, sc.fit, liveTop, true, now);
+      scene.updateMatrixWorld();
+      finish.uniforms.uTime.value = reduce ? 0 : time;
+      el.style.opacity = (Math.min(intro * 1.15, 1) * smoother(best * 3)).toFixed(3);
+      callouts(T, step, sc.name === "how");
+      // Test hook (Playwright only): the vault's on-screen box and the callout anchors this frame.
+      const probe = window as unknown as { __probe?: boolean; __vaultBox?: unknown };
+      if (probe.__probe) {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const q of pts) { if (q.slice && at(K.slice, T) < 0.01) continue; const [x, y] = project(q.o, q.p); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        probe.__vaultBox = { T, scene: sc.name, x0, y0, x1, y1, anchors: cos.map((c) => [c.name, ...anchorOf(c.name, T)]) };
+      }
+      return best;
+    };
+
+    // ---- Loop: render only while a vault scene is on screen. ----
     let raf = 0, last = performance.now(), visible = true;
-    let smoothT = scrollT();
+    let smoothT = 0;
     let frames = 0, slow = 0;
     const loop = (now: number) => {
       raf = 0;
@@ -462,13 +571,15 @@ export default function Vault() {
       const presence = apply(smoothT, now, dt);
       if (presence > 0.001) {
         composer.render(dt);
-        // Adaptive quality: if frames run long, lower the pixel ratio (never below 1).
+        // Adaptive quality: if frames run long, lower the pixel ratio (never below 0.8).
         frames++; if (dt > 0.0185) slow++;
         if (frames >= 60) { if (slow > 30 && dpr > 0.8) { dpr = Math.max(0.8, dpr - 0.2); renderer.setPixelRatio(dpr); composer.setPixelRatio(dpr); composer.setSize(w, h); finish.uniforms.uRes.value.set(w * dpr, h * dpr); } frames = 0; slow = 0; }
       }
       if (visible) raf = requestAnimationFrame(loop);
     };
     const still = () => { const T = restT(scrollT()); if (apply(T, performance.now(), 0) > 0.001) composer.render(0); };
+    resize();
+    smoothT = scrollT();
 
     const onPointer = (ev: PointerEvent) => { pointerX = ev.clientX / window.innerWidth - 0.5; pointerY = ev.clientY / window.innerHeight - 0.5; };
     const onResize = () => { resize(); if (reduce) still(); };
@@ -502,7 +613,7 @@ export default function Vault() {
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
         if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose();
       });
-      [brushed, poolTex, shadowTex, backTex, flashTex, envTex].forEach((t) => t.dispose());
+      [brushed, poolTex, shadowTex, backTex, envTex].forEach((t) => t.dispose());
       composer.dispose(); rt.dispose(); pmrem.dispose(); renderer.dispose();
       renderer.domElement.remove();
     };
