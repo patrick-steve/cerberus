@@ -16,9 +16,10 @@ Live site: https://cerberus-mocha.vercel.app · Code: https://github.com/patrick
 
 1. **The problem:** open the live site. The second screen is zesty, a real Streamflow lock that released 20M tokens on one glitched trade.
 2. **The replays:** `/cases` shows four real MetaDAO founder deals checked hour by hour, and three real Streamflow locks that opened on a spike.
+   **Backtest on real locks** (`runs/backtest/SUMMARY.md`): on all 137 Streamflow locks we found that opened on one price reading (82 tokens, Mar 2025 to Dec 2026), Cerberus's checker would have kept every one shut at that moment. A week later the price was back under the target in 65 of the 92 that still traded. Rechecked at day 7, it would have paid 1 of 83 young locks, and that price mostly kept holding (133 of 167 hours the next week). Price test only (the trade checks need live data); rerun with `scripts/backtest-streamflow*.ts`.
 3. **The live watcher:** `/watcher` shows the 15-minute checks (a QStash schedule calls `/api/watch`), each decision and its Solana transaction.
-4. **A real early payout on Solana:** `/lock/Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj` is a devnet lock where the checker's verdict (on replayed CoinGecko data) was signed and the first slice was released in the same transaction.
-5. **The agent:** `/token/<mint>` (for example the ANT link on the site) shows the AI review with every tool call it made, and `/create` turns one sentence into an exact rule.
+4. **A real early payout on Solana:** `/lock/Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj` is a devnet lock where the checker's verdict (on replayed CoinGecko data) was signed and the first share was released in the same transaction.
+5. **The agent:** `/token/<mint>` (for example the BONK link on the site) shows the AI review with every tool call it made, and `/create` turns one sentence into an exact rule.
 6. **Who signs:** every lock page has a "Who signs?" panel with the checker key, the 48-hour key-change notice and the program's upgrade status.
 
 ## Where the Streamflow numbers come from
