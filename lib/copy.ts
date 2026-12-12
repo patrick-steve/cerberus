@@ -13,7 +13,7 @@ export const COPY = {
   devnetLabel: "Solana devnet",
   replayCardLabel: "Replay on CoinGecko data · price hold test only · Data by CoinGecko API",
   hypotheticalLabel: "hypothetical Cerberus rule · not a real lock, no tokens moved",
-  standInLabel: "stand-in devnet token",
+  standInLabel: "test token",
   rerunLabel: "Reruns the price-hold test from CoinGecko history; trade and funding evidence is saved at check time.",
   stagedWithheldLabel: "illustration · staged on devnet with our own wallets",
   upgradeableLabel: "upgradeable (devnet)",

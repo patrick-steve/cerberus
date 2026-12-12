@@ -42,18 +42,18 @@ export function WalletLock({ hash }: { hash: string }) {
       window.location.href = `/lock/${done.lock}?created=1&tx=${done.signature}`;
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
-      setError(/reject|cancel|denied/i.test(m) ? "Signing was cancelled. Nothing was created." : m);
+      setError(/reject|cancel|denied/i.test(m) ? "You cancelled in your wallet. Nothing was created." : m);
       setStep("idle");
     }
   }
 
   const busy = step !== "idle";
-  const words = { idle: "Create it with my wallet", connect: "Connecting to your wallet…", prepare: "Preparing the lock…", sign: "Approve it in your wallet…", send: "Creating the lock on Solana's test network…" }[step];
+  const words = { idle: "Lock it with my wallet", connect: "Connecting to your wallet…", prepare: "Getting the lock ready…", sign: "Approve it in your wallet…", send: "Putting the lock on Solana's test network…" }[step];
   return (
     <div className="wallet-lock">
-      <button type="button" className="btn" onClick={go} disabled={busy} aria-busy={busy}>{words}</button>
-      <p className="p-quiet">Your wallet owns the lock and receives every payout. We pay the network fee and give your wallet the test tokens to lock. Set your wallet to Solana&rsquo;s test network (devnet) first: in Phantom, Settings, Developer settings, Testnet mode.</p>
-      {noWallet && <p role="alert">No Solana wallet found in this browser. Install Phantom or Solflare, or use the button above to try it without a wallet.</p>}
+      <button type="button" className="button" onClick={go} disabled={busy} aria-busy={busy}>{words}</button>
+      <p className="p-quiet">Your wallet owns the lock, and every payout goes to it. We pay the network fee and send your wallet the test tokens to lock, so you don&rsquo;t need any SOL. First switch your wallet to Solana&rsquo;s test network (devnet): in Phantom, Settings → Developer settings → Testnet mode.</p>
+      {noWallet && <p role="alert">No Solana wallet found in this browser. Install Phantom or Solflare, or use &ldquo;Try it free&rdquo; above to lock a test token without a wallet.</p>}
       {error && <p role="alert">{error}</p>}
     </div>
   );

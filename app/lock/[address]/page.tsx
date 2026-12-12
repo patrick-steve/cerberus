@@ -140,7 +140,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       <p className="p-crumb"><Link href="/watcher"><span aria-hidden="true" className="p-back">←</span>The watcher</Link></p>
       {created && (
         <div className="p-banner" role="status">
-          <p><b>Locked. Your lock is live on Solana&rsquo;s test network.</b>{sig && <> <a href={ex("tx", sig)}>View the transaction</a></>}</p>
+          <p><b>Locked. Your lock is live on Solana&rsquo;s test network.</b>{meta?.createdBy === "wallet" && <> Your wallet owns it. Payouts go straight to it.</>}{sig && <> <a href={ex("tx", sig)}>View the transaction</a></>}</p>
         </div>
       )}
       {released === "1" && <div className="p-banner" role="status"><p><b>Released.</b> The end date passed, so everything still locked went to the recipient. No approval was needed.</p></div>}
@@ -149,6 +149,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       <header className="p-top">
         <p className="p-kicker">{plainTitle(meta?.title) ?? `Lock ${short(address)}`}</p>
         <h1 className={`p-statusline ${tone}`}>{status}</h1>
+        {meta?.createdBy === "wallet" && meta?.owner && <p className="p-owned"><i className="p-dot locked" aria-hidden="true" />Owned by wallet <a className="mono" href={ex("address", meta.owner)}>{short(meta.owner)}</a></p>}
         {!lock.fallbackDone && <p className="p-lede">Anything not paid out is released on {when(lock.fallbackTs)}. After that, anyone can release it.</p>}
         {staged ? <p className="p-label p-label-strong">{STAGED_LABEL}</p> : (LOCK_PLAIN[address]?.label ?? meta?.label) && <p className="p-label">{LOCK_PLAIN[address]?.label ?? meta?.label}</p>}
         {notUserCaption(meta?.token) && <p className="p-label"><strong>{notUserCaption(meta?.token)}.</strong></p>}

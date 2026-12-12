@@ -195,13 +195,20 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
           {d.hash && (
             <section className="p-step p-lockit" aria-labelledby="lock-h">
               <h2 id="lock-h" className="p-step-h"><span className="p-num" aria-hidden="true">3</span>Lock it</h2>
-              <form action={createLock} className="confirm">
-                <input type="hidden" name="hash" value={d.hash} />
-                <WorkingButton label="Create the lock" working="Creating the lock on Solana's test network." />
-              </form>
-              <p className="try-line">Try it free: we create a test token and lock it for you, with no wallet needed.</p>
-              <h3 className="p-h3">Or own it with your wallet</h3>
-              <WalletLock hash={d.hash} />
+              <div className="p-ways">
+                <div className="p-way" aria-labelledby="way-free">
+                  <h3 id="way-free" className="p-way-h">Try it free (no wallet)</h3>
+                  <p className="try-line">We create a test token and lock it for you. Nothing to install.</p>
+                  <form action={createLock} className="confirm">
+                    <input type="hidden" name="hash" value={d.hash} />
+                    <WorkingButton label="Create the lock" working="Creating the lock on Solana's test network." />
+                  </form>
+                </div>
+                <div className="p-way" aria-labelledby="way-wallet">
+                  <h3 id="way-wallet" className="p-way-h">Or lock it from your own wallet</h3>
+                  <WalletLock hash={d.hash} />
+                </div>
+              </div>
             </section>
           )}
 

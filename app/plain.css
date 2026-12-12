@@ -277,3 +277,29 @@
 .p-rerun { display: inline; margin: 0; }
 .p-rerun button { background: none; border: 0; padding: 0.625rem 0; min-height: 2.75rem; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .p-rerun button:hover { text-decoration-color: var(--lamp); }
+/* /create step 3: two ways to lock, side by side; stacked on a phone. */
+.p-ways { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-300); }
+.p-way { display: flex; flex-direction: column; gap: var(--s-200); padding: var(--s-400); background: var(--raised-2); border-radius: var(--r-2xl); min-width: 0; }
+.p-way-h { margin: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; color: var(--ink); }
+.p-way .try-line, .p-way .p-quiet { margin: 0; }
+.p-way form, .p-way .wallet-lock { margin: 0; }
+.p-way .confirm { margin-top: auto; }
+.p-way .wallet-lock { display: flex; flex-direction: column; gap: var(--s-200); flex: 1; }
+.p-way .wallet-lock .button { order: 2; align-self: flex-start; }
+.p-way .wallet-lock [role="alert"] { order: 3; margin: 0; color: var(--withheld); }
+.p-way .confirm .button, .p-way .wallet-lock .button { min-height: 3.25rem; padding-inline: var(--s-500); font-size: 1.125rem; max-width: 100%; white-space: normal; text-align: center; }
+.p-way .confirm .working { display: block; margin-top: var(--s-100); overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .p-ways { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .p-way { padding: var(--s-300); }
+  .p-way .confirm .button, .p-way .wallet-lock .button { width: 100%; padding-inline: var(--s-200); }
+}
+/* Lock page: who owns a lock made from a wallet. */
+.p-owned { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--ink-2); font-size: 1rem; }
+.p-owned a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
+@media (max-width: 760px) {
+  .p-lockit { padding: var(--s-200); }
+  .p-way { padding: var(--s-300) var(--s-200); }
+}
