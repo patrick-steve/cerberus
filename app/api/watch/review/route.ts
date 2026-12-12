@@ -21,8 +21,11 @@ export async function POST(req: Request) {
   const release = await storeLease(`review-run-${ctx.mint}`, 300);
   if (!release) return Response.json({ skipped: "a review of this token is running" });
   try {
+    const t0 = Date.now();
+    console.log(`watcher review started for ${ctx.mint}`);
     const r = await reviewToken(ctx, { context: "watcher", lock });
     await saveReview(r);
+    console.log(`watcher review done for ${ctx.mint} in ${Math.round((Date.now() - t0) / 1000)}s: ${r.error ?? r.conclusion}`);
     return Response.json({ ok: !r.error, conclusion: r.conclusion, withhold: r.withhold, tools: r.steps.length, costUsd: r.usage.costUsd });
   } finally {
     await release();

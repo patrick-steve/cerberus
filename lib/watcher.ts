@@ -162,7 +162,7 @@ async function dispatchReview(origin: string, ctx: ReviewContext, lock: string) 
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "Upstash-Retries": "0", "Upstash-Timeout": "290s", "Upstash-Forward-Authorization": `Bearer ${secret}` },
     body: JSON.stringify({ ctx, lock }),
-  }).catch(() => {});
+  }).then((r) => console.log(`review hand-off for ${ctx.mint}: QStash ${r.status}`), (e) => console.log(`review hand-off for ${ctx.mint} failed: ${(e as Error).message}`));
 }
 
 export async function runLog(limit = 100): Promise<RunEntry[]> {

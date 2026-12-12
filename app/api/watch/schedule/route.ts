@@ -41,5 +41,12 @@ export async function GET(req: Request) {
   if (!r.ok) return Response.json({ ok: false, status: r.status }, { status: 502 });
   const list = (await r.json()) as { scheduleId: string; cron: string; destination: string; createdAt?: number; lastScheduleTime?: number; nextScheduleTime?: number; isPaused?: boolean }[];
   // ids, timing and destination only: never the forwarded headers
-  return Response.json(list.map(({ scheduleId, cron, destination, lastScheduleTime, nextScheduleTime, isPaused }) => ({ scheduleId, cron, destination, lastScheduleTime, nextScheduleTime, isPaused })));
+  const schedules = list.map(({ scheduleId, cron, destination, lastScheduleTime, nextScheduleTime, isPaused }) => ({ scheduleId, cron, destination, lastScheduleTime, nextScheduleTime, isPaused }));
+  // Recent deliveries of the watcher's AI-review hand-off: state and time only.
+  const ev = await fetch(`${base}/v2/events?count=20&url=${encodeURIComponent(`${new URL(req.url).origin}/api/watch/review`)}`, { headers: { Authorization: `Bearer ${token}` } });
+  const reviewDeliveries = ev.ok
+    ? (((await ev.json()) as { events?: { time: number; state: string; messageId: string; responseStatus?: number; error?: string }[] }).events ?? [])
+        .map(({ time, state, messageId, responseStatus, error }) => ({ time, state, messageId, responseStatus, error: error?.slice(0, 200) }))
+    : { error: ev.status };
+  return Response.json({ schedules, reviewDeliveries });
 }
