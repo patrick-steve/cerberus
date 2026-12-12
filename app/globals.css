@@ -139,3 +139,5 @@ ol.readback li { margin-bottom: 0.5rem; max-width: 68ch; }
 .review .steps li { margin: 0.35rem 0; line-height: 1.55; }
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--ink); color: var(--stage); padding: 0.6rem 1rem; border-radius: 999px; text-decoration: none; font-weight: 600; }
 .skip:focus { top: 0.75rem; }
+/* The landing runs edge to edge; its header and footer follow it. */
+body:has(.landing) header.site .bar, body:has(.landing) footer.site .bar { max-width: none; padding-left: clamp(1.25rem, 4vw, 4rem); padding-right: clamp(1.25rem, 4vw, 4rem); }
