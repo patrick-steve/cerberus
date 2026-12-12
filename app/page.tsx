@@ -13,14 +13,14 @@ import "@/components/landing/landing.css";
 
 // Marketing's plain label under the comparison table.
 const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus, and none of their payouts is due yet. Data by CoinGecko API.";
-const RISK = "Runs on Solana devnet, Solana’s test network. Free to try, no wallet needed: we lock a stand-in test token for you.";
+const RISK = "Runs on Solana devnet, Solana’s test network. Free to try, no wallet needed: we lock a test token for you.";
 const tx = (sig: string) => `https://explorer.solana.com/tx/${sig}`;
 
 // Screen 4: each step's callout is anchored to one part of the vault (Vault.tsx reads data-co).
 const STEPS: [string, string, string][] = [
   ["lock", "Lock.", "The team locks its tokens until an end date."],
   ["watch", "Watch.", "Every 15 minutes, Cerberus checks the price, only on markets big and old enough to trust."], // N33
-  ["hold", "Hold.", "A price target counts only after the price stays above it for a whole week. Brief dips are allowed; a one-off spike isn’t enough."], // N31, N32
+  ["hold", "Hold.", "A price target counts only after the price stays above it for a whole week. Brief dips are allowed; a single spike isn’t enough."], // N31, N32
   ["release", "Pay out.", "Then that share is released. If over a quarter of the buying traces back to wallets the team funded, it’s held back."], // N29
 ];
 
@@ -51,7 +51,7 @@ const CHANGES = {
   line: "If zesty’s lock had used Cerberus, those 20 million tokens would have stayed locked through the spike.", // N20
   small: "Replayed at the second the real lock opened: the price had held the target in 0 of 166 traded hours that week. Price hold test only.", // N20
   forYou: [
-    ["Holders.", "A one-off spike can’t hand the team its tokens. zesty’s would have stayed locked."], // N20
+    ["Holders.", "A single spike can’t hand the team its tokens. zesty’s tokens would have stayed locked through the spike."], // N20
     ["Founders.", "Real growth gets paid sooner. Rip Cars would have been paid 54 days before its own three month rule."], // N45
     ["Lock services and launch platforms.", "1,091 of 1,221 active price locks can realistically only open on a price. With Cerberus, each would wait for a price that holds a week on markets you can trust."], // N9
   ] as [string, string][],
@@ -60,7 +60,7 @@ const BUILT = {
   head: "Built on CoinGecko and Solana",
   cgHead: "Every decision starts with CoinGecko’s onchain data",
   cg: [
-    ["Which markets can we trust?", "Every market for the token, with its depth, its age and the exact token it trades. Thin, brand-new or look-alike markets are left out.", "/onchain/networks/solana/tokens/{mint}/pools"],
+    ["Which markets can we trust?", "Every market for the token, with its depth, its age and the exact token it trades. Thin, very new or copycat markets are left out.", "/onchain/networks/solana/tokens/{mint}/pools"],
     ["Did the price really hold a week?", "Hourly and minute price history across every trusted market, checked every 15 minutes.", "/onchain/networks/solana/pools/{pool}/ohlcv"], // N33
     ["Are there real traders?", "The latest trades: at least 20 different wallets and 50 trades.", "/onchain/networks/solana/pools/{pool}/trades"], // N30
     ["Who paid for the buying?", "Where the 10 biggest buyers’ SOL came from, up to 2 hops back over 30 days.", "/onchain/networks/solana/wallets/{wallet}/transfers"], // N24 update
@@ -77,12 +77,12 @@ const BUILT = {
 const FAQ: [string, string][] = [
   ["What is Cerberus?", "A lock for a crypto team’s own tokens. Some are released early when the price hits a target, but only after the price holds there for a week. On the end date, everything is released."],
   ["Why wait a week?", "Because a price can jump for a minute on one small market. A week is much harder to fake, and real growth still gets paid."],
-  ["Which prices count?", "Only markets big enough and old enough to trust. Small or brand-new markets are left out, and Cerberus shows why."],
+  ["Which prices count?", "Only markets big enough and old enough to trust. Small or very new markets are left out, and Cerberus shows why."],
   // N24 update, N29
   ["What if the team buys its own token to push the price up?", "Cerberus traces where the biggest buyers’ money came from. If over a quarter of the buying traces back to wallets the team funded, the payout is held back. It’s a screen, not proof."],
   // N23
   ["Who controls it?", "The tokens sit in a program on Solana. Our checker approves early payouts, and changing who approves them takes 48 hours’ notice. After the end date, anyone can release the tokens, with no approval needed. In this test version we can still update the program; a real launch would lock it."],
-  ["Is this real money?", "Not yet. It runs on Solana’s test network with stand-in tokens. The team cases are replays on past price data. Nothing here is financial advice."],
+  ["Is this real money?", "Not yet. It runs on Solana’s test network with test tokens. The team cases are replays on past price data. Nothing here is financial advice."],
 ];
 
 export default function Home() {
@@ -98,7 +98,7 @@ export default function Home() {
       <section className="l-hero" data-scene="hero" data-frame aria-labelledby="hero-h">
         <div className="l-hero-top" data-enter>
           <h1 id="hero-h" className="l-gradient">{COPY.tagline}</h1>
-          <p className="l-lede">Some crypto teams get paid in their own token when its price hits a target. Cerberus pays them only after the price holds there for a week, so a one-off spike can&rsquo;t pay anyone out.</p>
+          <p className="l-lede">Some crypto teams get paid in their own token when its price hits a target. Cerberus pays them only after the price holds there for a week, so a single spike can&rsquo;t pay anyone out.</p>
         </div>
         <div className="l-slot" data-slot="hero" aria-hidden="true" />
         <div className="l-hero-foot" data-enter>
