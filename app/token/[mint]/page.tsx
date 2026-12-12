@@ -9,7 +9,6 @@ import { agentAvailable } from "@/lib/agent";
 import { reviewToken, saveReview, latestReview, contextFromMarket, recentReviewCount, REVIEW_LIMITS } from "@/lib/reviewer";
 import { ReviewPanel } from "@/components/Review";
 import { fmtDate } from "@/lib/cases";
-import { trailRow, poolLabels, gapWords } from "@/lib/addr";
 
 async function askAgent(form: FormData) {
   "use server";
@@ -34,8 +33,6 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
-// "ANT / USDC on meteora (AbCd…wXyZ)": the venue muted, the address only when the same name repeats.
-const poolCell = (l: string) => { const m = l.match(/^(.*?) on (.*)$/); return m ? <>{m[1]} <span className="muted">on {m[2]}</span></> : l; };
 const END: Record<string, string> = { team: "Team linked", hub: "Stops at an exchange or service", unlinked: "No team link found", "no-funding-found": "Funded before the look back" };
 
 export default async function Token({ params, searchParams }: { params: Promise<{ mint: string }>; searchParams: Promise<{ agent?: string }> }) {
@@ -45,7 +42,6 @@ export default async function Token({ params, searchParams }: { params: Promise<
   try { new PublicKey(mint); } catch { notFound(); }
   const e = await marketEvidenceQuick(mint, (fn) => after(fn));
   const f = e.funding;
-  const labels = poolLabels(e.pools);
   return (
     <>
       <nav aria-label="On this page"><ul className="jump">
@@ -63,14 +59,14 @@ export default async function Token({ params, searchParams }: { params: Promise<
       <p>{e.pools.filter((p) => p.kept).length} of {e.pools.length} markets count. The rest are left out because a small trade could move them, they are too new, or they trade a different token.</p>
       <table className="log stack">
         <thead><tr><th>Market</th><th>Counted?</th><th>Why</th></tr></thead>
-        <tbody>{e.pools.slice(0, 6).map((p, i) => (
-          <tr key={p.address}><td>{poolCell(labels[i])}</td><td>{p.kept ? "Counted" : "Left out"}</td><td>{p.why}</td></tr>
+        <tbody>{e.pools.slice(0, 6).map((p) => (
+          <tr key={p.address}><td>{p.name} <span className="muted">on {p.dex}</span></td><td>{p.kept ? "Counted" : "Left out"}</td><td>{p.why}</td></tr>
         ))}</tbody>
       </table>
       {e.pools.length > 6 && (
         <details className="more"><summary>The other {e.pools.length - 6} markets</summary>
-          <table className="log"><tbody>{e.pools.slice(6).map((p, i) => (
-            <tr key={p.address}><td>{poolCell(labels[i + 6])}</td><td>{p.kept ? "Counted" : "Left out"}</td><td>{p.why}</td></tr>
+          <table className="log"><tbody>{e.pools.slice(6).map((p) => (
+            <tr key={p.address}><td>{p.name} <span className="muted">on {p.dex}</span></td><td>{p.kept ? "Counted" : "Left out"}</td><td>{p.why}</td></tr>
           ))}</tbody></table>
         </details>
       )}
@@ -90,16 +86,12 @@ export default async function Token({ params, searchParams }: { params: Promise<
           <h2>Where the top buyers&rsquo; money came from</h2>
           <table className="log">
             <thead><tr><th>Buyer</th><th>Share of buying</th><th>Trail</th></tr></thead>
-            <tbody>{f.trails.map((t) => {
-              const row = trailRow(t, e.team.map((x) => x.address));
-              return (
-                <tr key={t.wallet}>
-                  <td><a href={`https://solscan.io/account/${t.wallet}`}>{row.buyer}</a></td>
-                  <td>{pct(t.buyShare)}</td>
-                  <td><strong>{END[t.end]}.</strong> {row.words}</td>
-                </tr>
-              );
-            })}</tbody>
+            <tbody>{f.trails.map((t) => (
+              <tr key={t.wallet}>
+                <td><a href={`https://solscan.io/account/${t.wallet}`}>{short(t.wallet)}</a></td>
+                <td>{pct(t.buyShare)}</td>
+                <td><strong>{END[t.end]}.</strong> {t.words}</td>
+              </tr>))}</tbody>
           </table>
           <p className="muted small">An exchange or service here is a wallet that received SOL from 25 or more different wallets in 30 days; past it, money can&rsquo;t be traced to one owner. {COPY.attribution}.</p>
         </>
@@ -107,7 +99,6 @@ export default async function Token({ params, searchParams }: { params: Promise<
       <h2 id="review" className="section-gap">The agent&rsquo;s judgement</h2>
       <p>The fixed checks above follow set rules. The agent reviewer goes further: it reads the trading patterns, follows buyers&rsquo; money past where the rules stop, and looks for one party behind the activity. It can hold a slice back; it can never release one.</p>
       {agent && AGENT_NOTE[agent] && <p className="panel" role="status">{AGENT_NOTE[agent]}</p>}
-      {review && e.at - review.at >= 3600 && <p className="muted small">This review ran at {new Date(review.at * 1000).toISOString().slice(11, 16)} UTC{e.at - review.at >= 86400 ? ` on ${fmtDate(new Date(review.at * 1000).toISOString())}` : ""}, {gapWords(e.at - review.at)} before the numbers above.</p>}
       {review ? <ReviewPanel r={review} title={`Agent review of ${review.symbol || "this token"}, ${fmtDate(new Date(review.at * 1000).toISOString())}, ${new Date(review.at * 1000).toISOString().slice(11, 16)} UTC`} /> : <p className="muted">No review of this token yet.</p>}
       {agentAvailable() && (
         <form action={askAgent}><input type="hidden" name="mint" value={mint} />
