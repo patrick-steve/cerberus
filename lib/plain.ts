@@ -27,7 +27,9 @@ export function plainWhy(reason: string, explanation: string): string | null {
     case "Window not over yet":
       if ((m = explanation.match(/only (.+?) of (.+?) had passed\.(?: In that time it was at or above the (?:milestone|price target) in (\d+) of (\d+) traded minutes?\.)?/))) {
         const so = m[3] !== undefined ? ` So far it was at or above the target in ${m[3]} of ${m[4]} traded minutes.` : "";
-        return `Too early to tell. The lock started ${m[1]} ago, and the price has to hold for ${m[2]}.${so}`;
+        return m[1] === m[2]
+          ? `Too early to tell. The lock started just under ${m[2]} ago, and the price has to hold for ${m[2]}.${so}`
+          : `Too early to tell. The lock started ${m[1]} ago, and the price has to hold for ${m[2]}.${so}`;
       }
       return null;
     case "Did not hold":
@@ -153,14 +155,14 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
     title: "Live demo lock on POPCAT (test token)",
     header: "POPCAT demo lock (test token)",
     line: "Set up so you can watch a live decision during judging: the target is just above POPCAT’s average from the week before, and the hold is 1 day instead of 7. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 15 Dec.",
-    label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target just above last week’s average and a 1 day hold, so a decision can happen during judging. It is not a real growth target.",
+    label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target 1% above last week’s average and a 1 day hold, so a decision can happen during judging. It is not a real growth target.",
   },
   // Made 12 Dec 18:51 UTC: the same demo lock with a 3-hour hold, so a decision lands the same evening (22:00 UTC pass).
   GgzrKqSKV39a4UYdJUs8yACutUMRwbz5b7PbcCAVSSrc: {
     title: "Live demo lock on POPCAT, 3 hour hold (test token)",
     header: "POPCAT 3 hour demo lock (test token)",
     line: "Set up so you can watch a live decision during judging: the target is just above POPCAT’s average from the week before, and the hold is 3 hours instead of 7 days. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 14 Dec.",
-    label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target just above last week’s average and a 3 hour hold, so a decision can happen during judging. It is not a real growth target.",
+    label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target 1% above last week’s average and a 3 hour hold, so a decision can happen during judging. It is not a real growth target.",
   },
 };
 

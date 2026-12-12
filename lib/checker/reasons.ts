@@ -40,6 +40,13 @@ const dur = (h: number) => {
   const m = Math.round(h * 60);
   return m === 1 ? "1 minute" : `${m} minutes`;
 };
+/** Time passed, rounded down, so a window that is nearly over never reads as "24 hours of 24 hours". */
+const durDown = (h: number) => {
+  if (h >= 2) return `${Math.floor(h)} hours`;
+  if (h >= 1) return "1 hour";
+  const m = Math.floor(h * 60);
+  return m === 1 ? "1 minute" : `${m} minutes`;
+};
 const sinceStart = (e: Evidence) =>
   e.sinceStartTradedMinutes > 0
     ? ` In that time it was at or above the price target in ${e.sinceStartAtOrAbove} of ${e.sinceStartTradedMinutes} traded minute${e.sinceStartTradedMinutes > 1 ? "s" : ""}.`
@@ -52,7 +59,7 @@ export function explain(reason: Reason, e: Evidence): string {
     case Reason.HELD:
       return `Held at or above the price target in ${e.hoursAtOrAbove} of ${e.tradedHours} traded hours over ${window}, across ${e.poolsUsed} pool${e.poolsUsed > 1 ? "s" : ""}, and still above it at check time.`;
     case Reason.WINDOW_NOT_ELAPSED:
-      return `The ${window.replace(" days", "-day").replace(" hours", "-hour")} hold window can't start before the lock did: only ${dur(e.windowElapsedHours)} of ${window} had passed.` + sinceStart(e);
+      return `The ${window.replace(" days", "-day").replace(" hours", "-hour")} hold window can't start before the lock did: only ${durDown(e.windowElapsedHours)} of ${window} had passed.` + sinceStart(e);
     case Reason.NOT_HELD:
       return e.hoursAtOrAbove === 0
         ? `Not held: at or above the price target in 0 of ${e.tradedHours} traded hours over ${window}` +

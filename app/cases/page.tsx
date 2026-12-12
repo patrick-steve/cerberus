@@ -72,6 +72,13 @@ export default function Cases() {
         <p className="p-take p-tradeoff"><b>{PROOF.tradeoff[0]}</b> {PROOF.tradeoff[1]}</p>
         <p className="p-label">{LABEL}</p>
       </section>
+
+      <section className="p-sec" id="held-back" aria-labelledby="held-h">
+        <h2 id="held-h" className="p-h2">What a held-back payout looks like</h2>
+        <p className="p-take">The price target was met, but 92% of the buying came from wallets the team funded (the limit is 25%), so the share stayed locked. The checker signed that decision and the program recorded it on Solana.</p>
+        <p className="p-take"><Link href="/lock/7d5aNyK1cTznS4B4wf7teXPwPAtvpP7cxqYyZtg5eRoM">See the held-back lock<span aria-hidden="true"> →</span></Link></p>
+        <p className="p-label">Illustration: staged on Solana’s test network with our own wallets. The market and trades are made up, because the test network has no CoinGecko market.</p>
+      </section>
     </div>
   );
 }

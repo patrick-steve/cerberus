@@ -118,7 +118,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
         {ev?.source === "replay" && <p className="p-exact">{COPY.replayCardLabel}</p>}
         {ev?.review && <ReviewPanel r={ev.review} title="The agent's review for this decision" />}
         {(ev?.source === "watcher" || ev?.source === "staged") && ev.evidence && (
-          <details className="p-more"><summary>The evidence</summary><EvidencePanel e={ev.evidence} pools={meta?.pools} devnet={ev.source === "staged"} /></details>
+          <details className="p-more"><summary>The evidence</summary><EvidencePanel e={ev.evidence} pools={meta?.pools} devnet={ev.source === "staged"} teamWallets={meta?.teamWallets?.length} /></details>
         )}
         {ev?.source === "staged" && (
           <p className="p-exact">Real test-network money transfers: <a href={ev.fundingTxs?.fundTeam}>we fund the team wallet</a>, <a href={ev.fundingTxs?.teamFundsBuyers}>the team wallet funds two buyers and a middle wallet</a>, <a href={ev.fundingTxs?.middleFundsBuyer3}>the middle wallet funds the third buyer</a>. The market and trades are made up.</p>

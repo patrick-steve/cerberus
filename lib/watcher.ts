@@ -129,10 +129,11 @@ async function watchPass(only: string[] | undefined, opts: { origin?: string }):
         }
       }
       // An earned share is never paid without a finished agent review: while one is running, failed
-      // recently or the agent is unavailable, it waits (fails closed). The end date still releases everything.
-      if (verdict.outcome === Outcome.EARNED && (reviewPending || !review || review.error)) {
+      // recently, ran out of time or the agent is unavailable, it waits (fails closed). The end date still releases everything.
+      if (verdict.outcome === Outcome.EARNED && (reviewPending || !review || review.error || review.cutShort)) {
         const why = reviewPending ? "the agent's review is running"
           : !agentAvailable() ? "the agent reviewer isn't available right now"
+          : review?.cutShort ? "the agent's last review ran out of time before it could check everything; it is rerun within the hour"
           : "the agent's last review didn't finish; it is retried within the hour";
         out.push(await log({ ...base, tranche: t, outcome: "Waiting for review", reason: REASON_LABEL[verdict.reason as Reason], explanation: explain(verdict.reason, verdict.evidence),
           action: `not paid yet: the price test passed, and ${why}. The agent can hold the share back, never release it. The next pass decides.`, tx: null }));

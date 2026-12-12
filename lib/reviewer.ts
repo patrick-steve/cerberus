@@ -31,6 +31,8 @@ export interface Review {
   usage: { input: number; output: number; cacheRead: number; costUsd: number };
   context: "watcher" | "on-request" | "hunt"; lock?: string; deterministic?: string;
   error?: string;
+  /** The investigation hit its time limit and was made to submit early. It can hold a share back, but never clears one. */
+  cutShort?: boolean;
 }
 
 export interface ReviewContext {
@@ -332,7 +334,8 @@ What the fixed checks found: ${ctx.deterministic}`;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const finished = await Promise.race([loop, new Promise<false>((res) => { timer = setTimeout(() => res(false), HARD_STOP_MS); })]);
     clearTimeout(timer);
-    if (!finished && !submitted) {
+    const forced = !finished && !submitted;
+    if (forced) {
       const found = steps.map((s, i) => `${i + 1}. ${s.tool} (${s.input}): ${s.saw}`).join("\n") || "nothing yet";
       const finish = (async () => {
         const last = client.beta.messages.toolRunner({
@@ -369,7 +372,7 @@ What the fixed checks found: ${ctx.deterministic}`;
     // Code, not the model, decides whether a withhold stands: high confidence and at least one concern finding.
     const withhold = r.withhold && r.conclusion === "concern" && r.confidence === "high" && r.findings.some((f) => f.weight === "concern");
     return {
-      ...base, conclusion: r.conclusion, withhold, confidence: r.confidence, headline: scrub(r.headline), why: scrub(r.why),
+      ...base, ...(forced ? { cutShort: true } : {}), conclusion: r.conclusion, withhold, confidence: r.confidence, headline: scrub(r.headline), why: scrub(r.why),
       findings: r.findings.map((f) => ({ question: scrub(f.question), looked_at: scrub(f.looked_at), found: scrub(f.found), weight: f.weight })), steps, usage,
     };
   } catch (e) {

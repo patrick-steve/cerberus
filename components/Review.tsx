@@ -26,6 +26,7 @@ export function ReviewPanel({ r, title = "The agent's review" }: { r: Review; ti
       <div className={`verdict ${cls}`}>{verdict}</div>
       <p className="headline">{plainTools(r.headline)}</p>
       <p className="only-hold"><b>It can only hold a release back.</b> It can never cause one: a release still needs every fixed check to pass and the checker&rsquo;s signature.</p>
+      {r.cutShort && <p className="only-hold"><b>This review ran out of time.</b> It can still hold a release back, but it can&rsquo;t clear one: the watcher reruns it before any payout.</p>}
       {r.why && <p>{plainTools(r.why)}</p>}
       {r.steps.length > 0 && (
         <>
