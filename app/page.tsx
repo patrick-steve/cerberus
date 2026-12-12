@@ -30,7 +30,7 @@ const STEPS: [string, string, string][] = [
 // Screens A and B: Longtail/landing-pitch.md, "## SCREENS A and B (12 Dec…)", verbatim (marketing).
 // Judge-review addition (landing-pitch.md, 12 Dec): the adoption path, under the lock services card and as an FAQ item.
 // Marketing, 12 Dec (status feed and Blink live). The release clause waits for build to confirm a real release through the Blink.
-const ADOPT = "Built today: every lock has a public status feed and a Solana Blink. A launch site or wallet can show a lock’s status in its own screens. Not yet: no lock service or launch platform has plugged it in.";
+const ADOPT = "Built today: every lock has a public status feed and a Solana Blink. A launch site or wallet can show a lock’s status in its own screens, and after the end date anyone can release a lock straight from its link; the tokens always go to the lock’s recipient. Not yet: no lock service or launch platform has plugged it in.";
 const ADOPT_FAQ = "Today a team locks its tokens in Cerberus directly. Any lock service or launch platform can already read a lock’s status from its public feed (cerberus-mocha.vercel.app/api/locks/{address}), with no prices in it, and show it in its own screens. Asking Cerberus before releasing its own price locks would be the next step; that isn’t built. No lock service uses Cerberus yet.";
 const CHANGES = {
   line: "If zesty’s lock had used Cerberus, those 20 million tokens would have stayed locked through the spike.", // N20

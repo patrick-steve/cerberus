@@ -155,7 +155,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
         {!lock.fallbackDone && <p className="p-lede">Anything not paid out is released on {when(lock.fallbackTs)}. After that, anyone can release it.</p>}
         {staged ? <p className="p-label p-label-strong">{STAGED_LABEL}</p> : (LOCK_PLAIN[address]?.label ?? meta?.label) && <p className="p-label">{LOCK_PLAIN[address]?.label ?? meta?.label}</p>}
         {notUserCaption(meta?.token) && !/doesn’t use Cerberus/.test(LOCK_PLAIN[address]?.label ?? "") && <p className="p-label"><strong>{notUserCaption(meta?.token)}.</strong></p>}
-        <p className="p-share">Share this lock: in wallets and on X that support Solana Blinks, its link shows the lock&rsquo;s status. <a href={`/api/locks/${address}`} rel="nofollow">Status feed (JSON)<span aria-hidden="true"> →</span></a></p>
+        <p className="p-share">Share this lock: in wallets and on X that support Solana Blinks, its link shows the lock&rsquo;s status. After the end date, anyone can release it from there, with no SOL needed, and the tokens go to the recipient. <a href={`/api/locks/${address}`} rel="nofollow">Status feed (JSON)<span aria-hidden="true"> →</span></a></p>
       </header>
 
       <nav aria-label="On this page"><ul className="p-jump">
