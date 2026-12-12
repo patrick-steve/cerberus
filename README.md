@@ -66,14 +66,14 @@ CoinGecko's onchain API is the only market data Cerberus reads, and every decisi
 - **Which markets to trust** (`lib/checker/market.ts`): `/onchain/networks/solana/tokens/{mint}/pools` lists every market; the checker keeps those with enough depth, age and real trading, and says why each other one was left out.
 - **Did the price hold?** (`lib/checker/check.ts`): `/onchain/networks/solana/pools/{pool}/ohlcv/hour` (and minute candles for the last minutes) gives a cross-market hourly price for the whole hold window; one glitched trade can't pass a week of hours.
 - **Who was trading?** (`lib/checker/market.ts`, `lib/reviewer.ts`): `/onchain/networks/solana/pools/{pool}/trades` gives trader counts, wallets trading with themselves, and the team-linked share of buying.
-- **Where the buyers' money came from** (`lib/reviewer.ts`): `/onchain/networks/solana/wallets/{wallet}/transfers` lets the AI reviewer follow SOL back to shared funders (for example, one wallet that funded 85 of the 116 wallets trading JOB).
+- **Where the buyers' money came from** (`lib/reviewer.ts`): `/onchain/networks/solana/wallets/{wallet}/transfers` lets the AI reviewer follow SOL back to shared funders (for example, one wallet that had sent SOL to at least 85 of the 116 wallets trading JOB).
 - **Finding tokens and checks** (`/check`, `scripts/hunt.ts`): `/onchain/search/pools`, `/onchain/networks/solana/tokens/{mint}`, `tokens/multi`, `trending_pools` and `pools`.
 - **The backtest** (`runs/backtest/`): the same calls replayed over the history of all 137 Streamflow locks that opened on a price.
 
 ## How Solana is used
 
 - **An onchain program holds the tokens** (`program/`, devnet `AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNNGXp9fLiiVE`): the vault, the rule's fingerprint and each price target live on chain. It releases a share only on an Ed25519-signed EARNED verdict from the checker key, and anyone can release what's left after the end date.
-- **Every decision is a transaction:** the watcher records each verdict on chain every 15 minutes, with the reason and no price, so each lock page links its history on Solana Explorer.
+- **Decisions are transactions:** the watcher checks every 15 minutes and writes each new decision on chain, with its reason and no price (an unchanged 'not yet' at most every 6 hours), so each lock page links its history on Solana Explorer.
 - **Wallets:** a team can create a lock with its own Phantom or Solflare wallet as owner and recipient; the server pays the fee.
 - **Actions and Blinks:** `/api/actions/lock/{address}` (found through `/actions.json`) shows a lock's status and, after its end date, offers a release transaction anyone can sign, with the server paying the fee (a wallet holding 0 SOL released a test lock this way).
 - **Real Solana data for the problem:** the Streamflow numbers and the backtest read real Solana mainnet price locks.
