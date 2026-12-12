@@ -240,3 +240,6 @@ ol.readback li { margin-bottom: var(--s-75); max-width: 65ch; }
   .review table.log td:first-child { font-weight: 600; color: var(--ink); }
 }
 .check-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* Buyer links in the funding trail tables: full-size tap targets (website builder, 13 Dec). */
+table.log td:first-child a { display: inline-flex; align-items: center; min-height: 2.75rem; }

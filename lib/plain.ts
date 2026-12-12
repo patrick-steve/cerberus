@@ -136,9 +136,10 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
     line: "Watches BONK’s real market. The locked tokens are test tokens. Demo setting: a 2 hour hold instead of 7 days. Once a hold ends, the AI reviews the lock on its own every 6 hours.",
   },
   // Made 12 Dec ~18:05 UTC so a live decision can land before judging ends (POPCAT was steady just above its prior-week average).
-  AytQE4Nqou2nfTw1pR7QbpbMuo88DhJHJpBDVQ4ygWVX: {
-    title: "1-day live demo lock on POPCAT (test token)",
-    line: "Watches POPCAT’s real market. The locked tokens are test tokens. Demo settings: the target is just 1.01 times POPCAT’s average from the week before, and the hold is 1 day, so a decision can land before judging ends; a real lock uses 2 times or more and a week. If the price holds, the AI reviews it before anything is paid. If not, everything is released on its end date, 15 Dec.",
+  AytQE4Nqou2nfTw1pR7QbpbMuo88DhJHJpBDVQ4ygWVX: { // marketing, 13 Dec: so nobody mistakes it for a real growth target
+    title: "Live demo lock on POPCAT (test token)",
+    line: "Set up so you can watch a live decision during judging: the target is just above POPCAT’s average from the week before, and the hold is 1 day instead of 7. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 15 Dec.",
+    label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target just above last week’s average and a 1 day hold, so a decision can happen during judging. It is not a real growth target.",
   },
 };
 
