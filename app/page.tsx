@@ -76,15 +76,15 @@ export default function Home() {
           <div className="l-pair">
             <article className="l-panel l-case">
               <h3>{rip.token}</h3>
-              <p className="verdict earned">Earned</p>
-              <p className="l-case-line">Cerberus: earned 30 Aug 2026, held at double its sale price for a week across 3 markets. Their own 3-month rule: 54 days later.</p>
+              <p className="verdict earned">Would have earned</p>
+              <p className="l-case-line">Cerberus: would have earned 30 Aug 2026, held at double its sale price for a week across 3 markets. Their own 3-month rule: 54 days later.</p>
               <HourStrip mask={rip.evidence.hourMask} label={rip.ours.explanation} />
               <p className="l-label">{ICO_LABEL}</p>
             </article>
             <article className="l-panel l-case">
               <h3>{cred.token}</h3>
-              <p className="verdict not_yet">Never earned</p>
-              <p className="l-case-line">Touched double its sale price on 24 days. Never held a week, so never earned.</p>
+              <p className="verdict not_yet">Would not have earned</p>
+              <p className="l-case-line">Touched double its sale price on 24 days. Never held a week, so it would never have earned.</p>
               <HourStrip mask={cred.evidence.hourMask} label={cred.ours.explanation} />
               <p className="l-label">{ICO_LABEL}</p>
             </article>
@@ -120,7 +120,7 @@ export default function Home() {
             <Link className="l-link" href={`/token/${ANT}`}>Read a full review</Link>
           </div>
           <figure className="l-panel l-trail" aria-label="The agent's review of one token, step by step">
-            <p className="l-kicker">The agent reviewing ANT</p>
+            <p className="l-kicker">Agent review of ANT, 12 Dec 2026, 04:07 UTC</p>
             <ol>
               <li><span>Market profile</span>20 markets listed; 4 counted.</li>
               <li><span>Trading patterns</span>300 trades by 157 wallets; 28 wallets nearly net out, 15% of volume.</li>
