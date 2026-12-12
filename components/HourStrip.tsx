@@ -13,13 +13,15 @@ export function HourStrip({ mask, label }: { mask: string; label: string }) {
 }
 
 /** Legend swatches use the same classes as the strip cells, so the two can't drift apart. */
-export function StripLegend() {
+export function StripLegend({ mask }: { mask?: string } = {}) {
+  // Only the kinds of hour this strip actually has (all four when no mask is given).
+  const has = (c: string) => !mask || mask.includes(c);
   return (
     <div className="legend strip-legend" aria-hidden="true">
-      <span><b className="h1" />at or above the price target</span>
-      <span><b className="h0" />below it</span>
-      <span><b className="hn" />no trades</span>
-      <span><b className="hp" />before the lock existed</span>
+      {has("1") && <span><b className="h1" />at or above the price target</span>}
+      {has("0") && <span><b className="h0" />below it</span>}
+      {has("-") && <span><b className="hn" />no trades</span>}
+      {has(".") && <span><b className="hp" />before the lock existed</span>}
     </div>
   );
 }

@@ -323,3 +323,14 @@ html.lenis, html.lenis body { height: auto; }
 @media (min-width: 761px) and (max-width: 1100px) { .l-tl-4 .l-tl-big { font-size: 3.75rem; } }
 @media (min-width: 761px) { .l-sowhat { padding-block: var(--s-200); } }
 .l-sowhat { max-width: none; }
+
+/* Judge-review additions: the trade-off line (same size as the takeaway, a little wider), the adoption line. */
+.l-proof .l-take.l-tradeoff { margin-top: var(--s-300); max-width: 60ch; font-weight: 400; color: var(--ink-2); text-wrap: pretty; }
+.l-tradeoff b { color: var(--ink); font-weight: 600; }
+.l-for-one p.l-for-more { margin-top: var(--s-200); color: var(--ink-3); font-size: 1rem; line-height: 1.5rem; }
+.l-size .l-source + .l-source { margin-top: var(--s-100); }
+/* How step 4: the quiet link to a real payout on the test network. */
+.co .co-link { display: flex; align-items: center; min-height: 2.75rem; margin-top: var(--s-50); font-size: 0.9375rem; line-height: 1.375rem; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; pointer-events: auto; }
+.co .co-link:hover { color: var(--ink); text-decoration-color: var(--lamp); }
+.co .co-link span { color: var(--lamp); margin-left: 0.25rem; }
+.co .co-link { display: inline-block; min-height: 0; padding-block: 0.6875rem; margin-block: -0.4375rem 0; }

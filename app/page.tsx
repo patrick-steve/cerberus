@@ -6,6 +6,7 @@ import Scroll from "@/components/landing/Scroll";
 import { CountUp } from "@/components/landing/CountUp";
 import { TaglineReveal } from "@/components/landing/TaglineReveal";
 import { ProofBlock, PROOF } from "@/components/ProofBlock";
+import { REPLAY_PAYOUT } from "@/lib/plain";
 import "@/components/landing/landing.css";
 
 // Words: Longtail/landing-pitch.md, "FINAL PLAIN LANDING (12 Dec)", verbatim (marketing). Numbers: VERIFIED-NUMBERS.md only
@@ -27,14 +28,16 @@ const STEPS: [string, string, string][] = [
 
 
 // Screens A and B: Longtail/landing-pitch.md, "## SCREENS A and B (12 Dec…)", verbatim (marketing).
+// Judge-review addition (landing-pitch.md, 12 Dec): the adoption path, under the lock services card and as an FAQ item.
+const ADOPT = "Today a team locks its tokens in Cerberus directly. A lock service or launch platform could ask Cerberus for its decision before releasing a price unlock, instead of trusting one price reading. That isn’t built yet.";
 const CHANGES = {
   line: "If zesty’s lock had used Cerberus, those 20 million tokens would have stayed locked through the spike.", // N20
   small: "Replayed at the second the real lock opened: the price had held the target in 0 of 166 traded hours that week. Price hold test only.", // N20
   forYou: [
     ["Holders.", "A single spike can’t release locked tokens. zesty’s would have stayed locked through the spike."], // N20
     ["Founders.", "Real growth gets paid sooner. Rip Cars would have been paid 54 days before its own three month rule."], // N45
-    ["Lock services and launch platforms.", "1,091 of 1,221 active price locks can realistically only open on a price. With Cerberus, each would wait for a price that holds a week on markets you can trust."], // N9
-  ] as [string, string][],
+    ["Lock services and launch platforms.", "1,091 of 1,221 active price locks can realistically only open on a price. With Cerberus, each would wait for a price that holds a week on markets you can trust.", ADOPT], // N9; adoption path: judge-review addition
+  ] as [string, string, string?][],
 };
 const BUILT = {
   head: "Built on CoinGecko and Solana",
@@ -63,6 +66,7 @@ const FAQ: [string, string][] = [
   // N23
   ["Who controls it?", "The tokens sit in a program on Solana. Our checker approves early payouts, and changing who approves them takes 48 hours’ notice. After the end date, anyone can release the tokens, with no approval needed. In this test version we can still update the program; a real launch would lock it."],
   ["Is this real money?", "Not yet. It runs on Solana’s test network with test tokens. The team cases are replays on past price data. Nothing here is financial advice."],
+  ["How would a lock service use it?", ADOPT],
 ];
 
 export default function Home() {
@@ -118,10 +122,11 @@ export default function Home() {
           </p>
           <p className="l-fig">
             <span className="l-fig-n"><CountUp value={137} />+</span>
-            <span className="l-fig-t"> have already opened on a price.</span>
+            <span className="l-fig-t"> have already opened because a price reached the target.</span>
           </p>
         </div>
         <p className="l-source">Our count of price locks on the Solana lock service Streamflow, from Solana&rsquo;s public records, Dec 2026.</p>
+        <p className="l-source">Opened = the lock service&rsquo;s last recorded price reached the target before the end date. We looked closely at 12 tokens whose locks opened this way; three are in Cases.</p>
       </section>
 
       {/* 4. The fix: the exploded vault, a leader line from each part to its step. */}
@@ -133,7 +138,7 @@ export default function Home() {
             {STEPS.map(([co, b, t], i) => (
               <li key={co} className="co" data-co={co} data-n={i + 1} data-side={i % 2 ? "r" : "l"}>
                 <span className="co-n" aria-hidden="true">{i + 1}</span>
-                <p><b>{b}</b> {t}</p>
+                <p><b>{b}</b> {t}{co === "release" && <> <Link className="co-link" href={`/lock/${REPLAY_PAYOUT.lock}`}>See it happen: a test lock paid out on replayed price data<span aria-hidden="true"> →</span></Link></>}</p>
               </li>
             ))}
           </ol>
@@ -153,6 +158,7 @@ export default function Home() {
         </header>
         <ProofBlock />
         <p className="l-take">{PROOF.takeaway}</p>
+        <p className="l-take l-tradeoff"><b>{PROOF.tradeoff[0]}</b> {PROOF.tradeoff[1]}</p>
         <p className="l-label">{REPLAY_LABEL}</p>
         <Link className="l-link" href="/cases">See each case<span aria-hidden="true"> →</span></Link>
       </section>
@@ -164,10 +170,11 @@ export default function Home() {
           <p className="l-label">{CHANGES.small} <a href={COPY.attributionUrl}>{COPY.attribution}</a>.</p>
         </div>
         <div className="l-for">
-          {CHANGES.forYou.map(([h, t]) => (
+          {CHANGES.forYou.map(([h, t, more]) => (
             <div key={h} className="l-for-one">
               <h3>{h}</h3>
               <p>{t}</p>
+              {more && <p className="l-for-more">{more}</p>}
             </div>
           ))}
         </div>

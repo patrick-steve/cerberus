@@ -2,7 +2,7 @@ import { COPY } from "@/lib/copy";
 import Link from "next/link";
 import { runLog, watchedLocks, RunEntry } from "@/lib/watcher";
 import { storeGetMany, storeBeat, keys } from "@/lib/store";
-import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone } from "@/lib/plain";
+import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone, LOCK_PLAIN, REPLAY_PAYOUT } from "@/lib/plain";
 import "../plain.css";
 
 // Words: Longtail/pages-plain.md, "## /watcher", verbatim (marketing). N31 (24 hour test hold), N33 (15 minutes, 6 hours).
@@ -16,7 +16,7 @@ const ago = (s: number) => { const m = Math.max(0, Math.round(s / 60)); return m
 export default async function Watcher() {
   const log = await runLog(150);
   const locks = await watchedLocks();
-  const all = locks.concat(log.map((e) => e.lock));
+  const all = locks.concat(log.map((e) => e.lock), [REPLAY_PAYOUT.lock]);
   const titles = Object.fromEntries((await storeGetMany(all.map((a) => keys.lockMeta(a)))).map((m, i) => [all[i], plainTitle(m?.title as string | undefined)]));
   // Each lock's newest row shows where it stands now; later repeats that only noted the same decision are folded.
   const newest = new Map<string, RunEntry>();
@@ -49,20 +49,30 @@ export default async function Watcher() {
         <div className="p-tile"><span className="p-tile-k">Decisions written to Solana</span><b>{written}</b><span className="p-tile-s">in the latest {log.length} checks</span></div>
       </div>
 
-      {locks.length > 0 && (
-        <ul className="p-cards" aria-label="Locks being watched">
-          {locks.map((a) => {
-            const e = newest.get(a);
-            return (
-              <li key={a} className="p-card">
-                <h2>{titles[a] ?? a}</h2>
-                <p className={`p-status ${e ? outcomeTone(e.outcome) : "waiting"}`}><i className="p-dot" aria-hidden="true" />{e ? plainStatus(e.outcome, e.reason) : "Not yet"}</p>
-                <Link className="p-go" href={`/lock/${a}`}>Open this lock<span aria-hidden="true"> →</span></Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <ul className="p-cards" aria-label="Locks being watched">
+        {locks.map((a) => {
+          const e = newest.get(a);
+          const own = LOCK_PLAIN[a];
+          return (
+            <li key={a} className="p-card">
+              <h2>{own?.title ?? titles[a] ?? a}</h2>
+              <p className={`p-status ${e ? outcomeTone(e.outcome) : "waiting"}`}><i className="p-dot" aria-hidden="true" />{e ? plainStatus(e.outcome, e.reason) : "Not yet"}</p>
+              {own?.line && <p className="p-card-line">{own.line}</p>}
+              <Link className="p-go" href={`/lock/${a}`}>Open this lock<span aria-hidden="true"> →</span></Link>
+            </li>
+          );
+        })}
+        {/* A real early payout: a replay lock, not watched, shown so the release path can be seen on Solana. */}
+        <li className="p-card">
+          <h2>{LOCK_PLAIN[REPLAY_PAYOUT.lock].title}</h2>
+          <p className="p-status earned"><i className="p-dot" aria-hidden="true" />Met, paid out</p>
+          <p className="p-card-line">{LOCK_PLAIN[REPLAY_PAYOUT.lock].line}</p>
+          <div className="p-card-links">
+            <Link className="p-go" href={`/lock/${REPLAY_PAYOUT.lock}`}>Open this lock<span aria-hidden="true"> →</span></Link>
+            <a className="p-go p-go-quiet" href={REPLAY_PAYOUT.tx}>See the payout<span aria-hidden="true"> →</span></a>
+          </div>
+        </li>
+      </ul>
       <p className="p-note">Test locks use a 24 hour hold, so you can see results sooner. Real locks use a week.</p>
 
       <section className="p-sec" aria-labelledby="log-h">

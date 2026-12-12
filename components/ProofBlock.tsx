@@ -15,6 +15,8 @@ export const PROOF = {
   ],
   cols: ["Team", "What happened", "Without Cerberus", "With Cerberus"],
   takeaway: "Cerberus pays when growth holds for a week. Not on a spike, and not months later.",
+  // Judge-review addition (landing-pitch.md, 12 Dec), N44, N45: fairness to holders, same weight as the takeaway.
+  tradeoff: ["The tradeoff:", "a week is faster than three months, so a week that later fades still pays the first share, as with Umbra. Cerberus guards against spikes, not against every later dip. Each later share needs its own target to hold a week."] as [string, string],
 };
 const TABLE: { name: string; did: string; without: Cell; with: Cell }[] = [
   { name: "ripcars", did: "Doubled and held there for months.", without: ["pays", "Their own rule reached double 54 days later."], with: ["pays", "Would be paid 30 Aug 2026, as soon as it held a week."] }, // N44, N45, N51

@@ -38,6 +38,8 @@ export default function Cases() {
         <h3 className="p-h3">{PROOF.head}</h3>
         <p className="p-intro">{PROOF.sub}</p>
         <div className="p-proof"><ProofBlock link /></div>
+        <p className="p-take">{PROOF.takeaway}</p>
+        <p className="p-take p-tradeoff"><b>{PROOF.tradeoff[0]}</b> {PROOF.tradeoff[1]}</p>
         <p className="p-label">{LABEL}</p>
       </section>
     </div>

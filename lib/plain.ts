@@ -116,3 +116,20 @@ export function plainWarning(t: string): string {
     return `${m[1]} other token${m[1] === "1" ? " uses" : "s use"} the name ${m[2]} on Solana. Only markets for this exact token are used. Buyers should check the token\u2019s address.`;
   return t;
 }
+
+/** Demo locks with their own words (marketing, 12 Dec): watcher card title and line, and a plain lock page label. */
+export const REPLAY_PAYOUT = {
+  lock: "Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj",
+  tx: "https://explorer.solana.com/tx/4Wg3fJs2pudcdJKbX9riqeBueueVpGuCpCPxJ3MCJmpk3HDgXLFm5jRPGrcBAo1GxY6zu1Niv1gtEuvZYzSCTu7y?cluster=devnet",
+};
+export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?: string }> = {
+  [REPLAY_PAYOUT.lock]: {
+    title: "Paid out on replayed data (test token)",
+    line: "Cerberus’s checker approved this lock on past CoinGecko data for USELESS: from 4 to 11 Sep 2026, the price held twice its earlier average in 168 of 168 traded hours. 10 million test tokens were released in the same transaction. A made-up rule on Solana’s test network; USELESS’s team doesn’t use Cerberus, and no USELESS tokens moved.",
+    label: "A made-up Cerberus rule on USELESS, replayed on CoinGecko data for 4 to 11 Sep 2026. A test token stands in for USELESS: no USELESS tokens moved.",
+  },
+  Hhn3RmbXsiHeP9cBqQLG8EYCsiQAQe65jJB3Y7b1TfhN: {
+    title: "Live demo lock on BONK (test token)",
+    line: "Watches BONK’s real market. The locked tokens are test tokens. Demo setting: a 2 hour hold instead of 7 days. Once a hold ends, the AI reviews the lock on its own every 6 hours.",
+  },
+};

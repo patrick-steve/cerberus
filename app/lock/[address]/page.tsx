@@ -19,7 +19,8 @@ import { releaseAfterDate } from "@/lib/chain/submit";
 import { fmtDate } from "@/lib/cases";
 import { EvidencePanel } from "@/components/Evidence";
 import { storeBeat } from "@/lib/store";
-import { plainOutcome, plainWhy, plainHeldBack, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS } from "@/lib/plain";
+import { plainOutcome, plainWhy, plainHeldBack, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS, LOCK_PLAIN } from "@/lib/plain";
+import { gapWords } from "@/lib/addr";
 import "../../plain.css";
 
 // Words: Longtail/pages-plain.md, "## Lock page" (marketing), verbatim. The checker's own sentences stay as small print.
@@ -112,7 +113,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
         </div>
         <p className="p-dec-why">{why ?? `${reason}. ${ev?.explanation ?? ""}`}</p>
         {why && <p className="p-exact">The checker&rsquo;s exact words: {reason}. {ev?.explanation ?? ""}</p>}
-        {ev?.evidence?.hourMask && <div className="p-strip"><HourStrip mask={ev.evidence.hourMask} label={ev.explanation} /><StripLegend /></div>}
+        {ev?.evidence?.hourMask && <div className="p-strip"><HourStrip mask={ev.evidence.hourMask} label={ev.explanation} /><StripLegend mask={ev.evidence.hourMask} /></div>}
         {ev?.source === "replay" && <p className="p-exact">{COPY.replayCardLabel}</p>}
         {ev?.review && <ReviewPanel r={ev.review} title="The agent's review for this decision" />}
         {(ev?.source === "watcher" || ev?.source === "staged") && ev.evidence && (
@@ -121,10 +122,10 @@ export default async function LockPage({ params, searchParams }: { params: Promi
         {ev?.source === "staged" && (
           <p className="p-exact">Real test-network money transfers: <a href={ev.fundingTxs?.fundTeam}>we fund the team wallet</a>, <a href={ev.fundingTxs?.teamFundsBuyers}>the team wallet funds two buyers and a middle wallet</a>, <a href={ev.fundingTxs?.middleFundsBuyer3}>the middle wallet funds the third buyer</a>. The market and trades are made up.</p>
         )}
-        <p className="p-dec-links">
+        <div className="p-dec-links">
           {ev?.tx && <>Written to Solana: <a href={ev.tx}>see it<span aria-hidden="true"> →</span></a> · </>}
-          <a href={ex("address", r.address)}>The record on Solana</a>{ev?.source !== "staged" && <> · <Link href={`/lock/${address}?rerun=${r.seq}#rerun`}>Rerun this check</Link></>}
-        </p>
+          <a href={ex("address", r.address)}>The record on Solana</a>{ev?.source !== "staged" && <> · <form className="p-rerun" method="get" action={`/lock/${address}#rerun`} rel="nofollow"><input type="hidden" name="rerun" value={r.seq} /><button type="submit">Rerun this check</button></form></>}
+        </div>
       </li>
     );
   };
@@ -149,7 +150,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
         <p className="p-kicker">{plainTitle(meta?.title) ?? `Lock ${short(address)}`}</p>
         <h1 className={`p-statusline ${tone}`}>{status}</h1>
         {!lock.fallbackDone && <p className="p-lede">Anything not paid out is released on {when(lock.fallbackTs)}. After that, anyone can release it.</p>}
-        {staged ? <p className="p-label p-label-strong">{STAGED_LABEL}</p> : meta?.label && <p className="p-label">{meta.label}</p>}
+        {staged ? <p className="p-label p-label-strong">{STAGED_LABEL}</p> : (LOCK_PLAIN[address]?.label ?? meta?.label) && <p className="p-label">{LOCK_PLAIN[address]?.label ?? meta?.label}</p>}
         {notUserCaption(meta?.token) && <p className="p-label"><strong>{notUserCaption(meta?.token)}.</strong></p>}
       </header>
 
@@ -194,7 +195,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
           <div className="p-warn" id="rerun">
             <h3 className="p-h3">Rerun: {rerunResult.outcome}</h3>
             <p>{rerunResult.explanation}</p>
-            {rerunResult.mask && <HourStrip mask={rerunResult.mask} label={rerunResult.explanation} />}
+            {rerunResult.mask && <><HourStrip mask={rerunResult.mask} label={rerunResult.explanation} /><StripLegend mask={rerunResult.mask} /></>}
             <p><span className={`tag ${rerunResult.matches ? "ok" : ""}`}>{rerunResult.matches ? "Matches the recorded decision" : "Differs from the recorded decision"}</span></p>
             <p className="p-exact">{COPY.rerunLabel} {COPY.attribution}.</p>
           </div>
@@ -206,6 +207,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
         <section className="p-sec">
           <h2 className="p-h2">The agent&rsquo;s latest review</h2>
           <p className="p-intro">The watcher has the agent review this token after the hold window runs. It can hold a slice back, never release one.</p>
+          {newest && newest.r.recordedTs - liveReview.at >= 3600 && <p className="p-exact">This review ran at {when(liveReview.at)}, {gapWords(newest.r.recordedTs - liveReview.at)} before the numbers above.</p>}
           <ReviewPanel r={liveReview} title="The agent's latest review of this token" />
         </section>
       )}

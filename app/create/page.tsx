@@ -8,6 +8,7 @@ import { agentAvailable, settingsFromWords, AgentSettings } from "@/lib/agent";
 import { WorkingButton } from "./Working";
 import { MintField } from "@/components/MintField";
 import { plainReadBack, plainWarning } from "@/lib/plain";
+import { short4 } from "@/lib/addr";
 import "../plain.css";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +74,8 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
   const drafted = !!d?.rule;
   const kept = d?.pools.filter((p) => p.kept) ?? [];
   const leftOut = d?.pools.filter((p) => !p.kept) ?? [];
+  // When the same market name and venue repeat, each also shows its short pool address.
+  const dup = (p: { name: string; dex: string }) => (d?.pools.filter((q) => q.name === p.name && q.dex === p.dex).length ?? 0) > 1;
 
   const form = (
     <form action="/create" id="lock-form" className="p-form">
@@ -158,11 +161,11 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
             <div className="p-markets">
               <div>
                 <h3 className="p-h3">Markets Cerberus will trust</h3>
-                {kept.length ? <ul className="p-mlist">{kept.map((p) => <li key={p.address}><i className="p-dot kept" aria-hidden="true" /><span><b>{p.name}</b> <span className="p-dex">on {p.dex}</span><small>{p.why}</small></span></li>)}</ul> : <p className="p-quiet">None.</p>}
+                {kept.length ? <ul className="p-mlist">{kept.map((p) => <li key={p.address}><i className="p-dot kept" aria-hidden="true" /><span><b>{p.name}</b> <span className="p-dex">on {p.dex}{dup(p) ? ` (${short4(p.address)})` : ""}</span><small>{p.why}</small></span></li>)}</ul> : <p className="p-quiet">None.</p>}
               </div>
               <div>
                 <h3 className="p-h3">Left out, and why</h3>
-                {leftOut.length ? <ul className="p-mlist">{leftOut.slice(0, LEFT_OUT_SHOWN).map((p) => <li key={p.address}><i className="p-dot" aria-hidden="true" /><span><b>{p.name}</b> <span className="p-dex">on {p.dex}</span><small>{p.why}</small></span></li>)}</ul> : <p className="p-quiet">None.</p>}
+                {leftOut.length ? <ul className="p-mlist">{leftOut.slice(0, LEFT_OUT_SHOWN).map((p) => <li key={p.address}><i className="p-dot" aria-hidden="true" /><span><b>{p.name}</b> <span className="p-dex">on {p.dex}{dup(p) ? ` (${short4(p.address)})` : ""}</span><small>{p.why}</small></span></li>)}</ul> : <p className="p-quiet">None.</p>}
                 {leftOut.length > LEFT_OUT_SHOWN && <p className="p-more-link">{leftOut.length - LEFT_OUT_SHOWN} more left out for the same reasons. <Link href={`/token/${d.rule.mint}`}>Every market and why</Link></p>}
               </div>
             </div>
