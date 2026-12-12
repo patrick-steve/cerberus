@@ -1,8 +1,6 @@
 # [NAME]
 
-<!-- TOP LINES: written by the marketing session (name, tagline, pitch). Keep [NAME] until the user picks the name. -->
-
-Team tokens unlock early only when growth holds.
+<!-- TOP LINES: left empty for the marketing session (name, tagline, pitch). Keep [NAME] until the user confirms the name. -->
 
 A team locks its tokens on Solana with milestones it chooses ("2× the token's average over the week before the lock"). A checker reads CoinGecko's onchain market data and releases a slice only when the token **held** that milestone for the whole window, across real markets, traded by real wallets, with buying the team didn't fund. Anything not earned is released on the lock's date anyway, so the team keeps its normal unlock and can only gain an earlier one.
 
