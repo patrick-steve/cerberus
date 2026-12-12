@@ -62,15 +62,15 @@ export default async function Token({ params, searchParams }: { params: Promise<
       <h2 id="markets">Markets</h2>
       <p>{e.pools.filter((p) => p.kept).length} of {e.pools.length} markets count. The rest are left out because a small trade could move them, they are too new, or they trade a different token.</p>
       <table className="log stack">
-        <thead><tr><th>Market</th><th>Counted?</th><th>Why</th></tr></thead>
+        <thead><tr><th>Market</th><th>Used?</th><th>Why</th></tr></thead>
         <tbody>{e.pools.slice(0, 6).map((p, i) => (
-          <tr key={p.address}><td>{poolCell(labels[i])}</td><td>{p.kept ? "Counted" : "Left out"}</td><td>{p.why}</td></tr>
+          <tr key={p.address}><td>{poolCell(labels[i])}</td><td>{p.kept ? "Used" : "Left out"}</td><td>{p.why}</td></tr>
         ))}</tbody>
       </table>
       {e.pools.length > 6 && (
         <details className="more"><summary>The other {e.pools.length - 6} markets</summary>
           <table className="log"><tbody>{e.pools.slice(6).map((p, i) => (
-            <tr key={p.address}><td>{poolCell(labels[i + 6])}</td><td>{p.kept ? "Counted" : "Left out"}</td><td>{p.why}</td></tr>
+            <tr key={p.address}><td>{poolCell(labels[i + 6])}</td><td>{p.kept ? "Used" : "Left out"}</td><td>{p.why}</td></tr>
           ))}</tbody></table>
         </details>
       )}

@@ -26,13 +26,13 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
     } catch (e) {
       error = /Invalid public key|Non-base58/i.test(String(e))
         ? "That isn't a Solana token address. Paste the token's mint address."
-        : "Solana mainnet didn't answer. Try again in a minute.";
+        : "The live Solana network didn't answer. Try again in a minute.";
     }
   }
   return (
     <>
       <h1>Check a token&rsquo;s locks</h1>
-      <p className="lede">Paste a Solana token address to see what opens its Streamflow price locks, in plain words. Nothing moves; this only reads the chain.</p>
+      <p className="lede">Holding a Solana token? Paste its address to see whether its Streamflow locks can open all at once on one price reading, before that happens. This only reads the live Solana network; nothing moves.</p>
       <form className="check" action="/check">
         <label htmlFor="mint">Token address on Solana</label>
         <div><MintField defaultValue={mint ?? ""} placeholder="e.g. Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" /></div>
@@ -43,7 +43,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
       {result && (
         <section aria-live="polite">
           <h2>{result.summary}</h2>
-          {notUserCaption(result.mint) && <p className="labels small"><strong>{notUserCaption(result.mint)}.</strong> These are its existing Streamflow locks, read from mainnet.</p>}
+          {notUserCaption(result.mint) && <p className="labels small"><strong>{notUserCaption(result.mint)}.</strong> These are its existing Streamflow locks, read from the live Solana network.</p>}
           {result.locks.map((l) => (
             <div className="panel" key={l.contract.address} data-reveal>
               <p className={`small st ${l.status === "opened-on-price" ? "withheld" : ""}`}>{STATUS[l.status] ?? l.status}</p>

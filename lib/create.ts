@@ -83,10 +83,10 @@ export async function draftLock(i: DraftInput): Promise<Draft> {
   if (!kept.length) problems.push("No market for this token is old and deep enough to count, so no milestone could ever be judged fairly.");
 
   const warnings: Warning[] = [];
-  if (!facts.ok) warnings.push({ level: "caution", text: "Couldn't read the token's settings from Solana mainnet; check its mint and freeze authority yourself." });
-  if (facts.mintAuthority) warnings.push({ level: "stop", text: `Someone can still mint more of this token (${facts.mintAuthority.slice(0, 4)}…${facts.mintAuthority.slice(-4)}). Holders can't trust a milestone while supply can grow; that wallet is counted as team.` });
-  if (facts.freezeAuthority) warnings.push({ level: "caution", text: "Someone can freeze holders' token accounts. That can trap buyers and prop up the market, so buyers will discount milestones met while it's in place." });
-  if (facts.token2022) warnings.push({ level: "caution", text: "This is a Token-2022 token. The devnet lock holds a stand-in token, but the mainnet version will need Token-2022 support first." });
+  if (!facts.ok) warnings.push({ level: "caution", text: "Couldn't read the token's settings from the live Solana network; check its mint and freeze authority yourself." });
+  if (facts.mintAuthority) warnings.push({ level: "stop", text: `Someone can still mint more of this token (${facts.mintAuthority.slice(0, 4)}…${facts.mintAuthority.slice(-4)}). Holders can't trust a price target while supply can grow; that wallet is treated as team.` });
+  if (facts.freezeAuthority) warnings.push({ level: "caution", text: "Someone can freeze holders' token accounts. That can trap buyers and prop up the market, so buyers will discount price targets met while it's in place." });
+  if (facts.token2022) warnings.push({ level: "caution", text: "This is a Token-2022 token. The test-network lock holds a stand-in token, but a version on the live Solana network will need Token-2022 support first." });
   if (look.others.length) warnings.push({ level: "caution", text: `${look.others.length} other token${look.others.length > 1 ? "s use" : " uses"} the symbol ${look.symbol} on Solana. Only markets for this exact token address count; buyers should check the address.` });
   if (kept.length === 1) warnings.push({ level: "caution", text: "Only one market counts, so there's no second market to cross-check it against." });
   if (team.length === 0) warnings.push({ level: "caution", text: "No team wallets were listed or found. Buying from wallets the team funded can only be caught if the team's own wallets are known." });

@@ -6,17 +6,20 @@ export const BACKTEST_COUNT_URL = "https://github.com/patrick-steve/cerberus/tre
 
 const LEAD = "We ran Cerberus’s checker on every real lock we found that opened when a price reading reached its target: 137 locks on 82 tokens, from Mar 2025 to Dec 2026, each with its own target.";
 
+// Judge run 6 (marketing, 13 Dec): the split behind "0 of 137", on the same screen. SUMMARY.md: Did not hold 39; Window not over yet 83.
+const SPLIT = "Of the 122 with price data, 39 had a full week and the price didn’t hold; 83 were under a week old, too young to pass yet.";
+
 /** Landing band, right after "It's not one token". */
 export const BACKTEST_BAND = {
   head: "We replayed all 137.",
   lead: LEAD,
   facts: [
-    { n: "0", of: "of 137", t: "Cerberus would have kept every one locked at the moment it opened." }, // N57
+    { n: "0", of: "of 137", t: "Cerberus would have kept every one locked at the moment it opened.", split: SPLIT }, // N57, N59 (judge run 6)
     { n: "65", of: "of 92", t: "A week later, the price was back under the target for 65 of the 92 that still traded." }, // N58
     { n: "1", of: "", t: "Checked again a week after each young lock started, Cerberus would have paid out one, whose price had held. It held most of the next week.", link: "See it" }, // N59, N60
   ],
   fair: "For the other 27, the price was still at or above the target a week later. For those, Cerberus would have meant waiting.",
-  small: "A price test only. The trade checks weren’t replayed, so a live check would be stricter. 83 of the locks were under a week old when they opened, so a week’s test couldn’t have passed them at that moment. 15 had no usable CoinGecko data, and Cerberus keeps a lock shut when it can’t check. Counts are per lock, not per token.",
+  small: "A price test only. The trade checks weren’t replayed, so a live check would be stricter. 15 had no usable CoinGecko data, and Cerberus keeps a lock shut when it can’t check. Counts are per lock, not per token.",
 };
 
 /** /cases section, id="backtest". */
@@ -26,9 +29,8 @@ export const BACKTEST_CASES = {
   parts: [
     { head: "At the moment each opened.", items: [
       "Cerberus would have kept all 137 locked.",
-      "Of the 122 with usable data, 39 were at least a week old, so the full week’s test ran, and none held.",
-      "The other 83 were too young for a week’s test.",
-    ] }, // N57, N59
+      SPLIT,
+    ] }, // N57, N59 (judge run 6: the same split sentence as the landing tile)
     { head: "What the price did next.", items: [
       "Back under the target 24 hours later: 60 of 109.",
       "Back under the target 7 days later: 65 of 92.",

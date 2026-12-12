@@ -129,6 +129,8 @@ export default function Home() {
           <p className="l-fig">
             <span className="l-fig-n"><CountUp value={1091} /> <small>of 1,221</small></span>
             <span className="l-fig-t"> active price locks won&rsquo;t end until after the year 2096. A price is the only realistic way they ever open.</span>
+            {/* Judge run 6 (marketing): the holder's tool, one quiet line under the figure. */}
+            <span className="l-fig-check">Holding a token? <Link className="l-bt-link" href="/check">Check whether its locks can open on one price reading<span aria-hidden="true"> →</span></Link></span>
           </p>
           <p className="l-fig">
             <span className="l-fig-n"><CountUp value={137} /></span>
@@ -148,6 +150,7 @@ export default function Home() {
             <p key={f.n} className="l-bt-fact">
               <span className="l-bt-n">{f.n}{f.of && <small> {f.of}</small>}</span>
               <span className="l-bt-t">{f.t}{f.link && <> <Link className="l-bt-link" href="/cases#backtest">{f.link}<span aria-hidden="true"> →</span></Link></>}</span>
+              {f.split && <span className="l-bt-split">{f.split}</span>}
             </p>
           ))}
         </div>

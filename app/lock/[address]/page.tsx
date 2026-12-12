@@ -59,7 +59,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   const amt = (x: bigint) => (Number(x) / 10 ** dec).toLocaleString("en-US");
   const earned = earnedCount(v);
   const now = Math.floor(Date.now() / 1000);
-  const words = (i: number) => meta?.milestoneWords?.[i] ?? (rule ? ("x" in rule.milestones[i] ? `${(rule.milestones[i] as any).x}× the baseline` : "the lock's own target") : `milestone ${i + 1}`);
+  const words = (i: number) => meta?.milestoneWords?.[i] ?? (rule ? ("x" in rule.milestones[i] ? `${(rule.milestones[i] as any).x}× the baseline` : "the lock's own target") : `price target ${i + 1}`);
 
   let rerunResult: { outcome: string; explanation: string; matches: boolean; mask?: string } | null = null;
   if (rerun !== undefined && rule) {

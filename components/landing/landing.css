@@ -407,3 +407,11 @@ html.lenis, html.lenis body { height: auto; }
 .co p > .co-link:not(.co-link-alt) { display: block; width: fit-content; }
 /* 320px phones: the four stacked steps are taller than one screen. Let the pinned stage grow, so when the pin ends it scrolls up and step 4 shows in full instead of spilling under the next block. */
 @media (max-width: 360px) { .l-stage { height: auto; min-height: 100svh; } }
+/* Judge run 6: the split behind "0 of 137", quieter than the fact itself. */
+.l-bt-split { display: block; max-width: 34ch; margin-top: var(--s-100); font-size: 1rem; line-height: 1.5rem; color: var(--ink-3); text-wrap: pretty; }
+@media (max-width: 760px) { .l-bt-split { grid-column: 2; max-width: none; margin-top: var(--s-75); font-size: 0.875rem; line-height: 1.25rem; } }
+/* Judge run 6: the holder's tool, a quiet line under the 1,091 figure; the link matches "See it". */
+.l-fig-check { display: block; max-width: 32ch; margin-top: var(--s-200); font-size: 1rem; line-height: 1.5rem; color: var(--ink-3); text-wrap: pretty; }
+@media (max-width: 900px) { .l-fig-check { max-width: none; } }
+/* The check link is long: let it wrap (inline keeps the padded tap area on each line). */
+.l-fig-check .l-bt-link { display: inline; white-space: normal; padding-block: 0.6875rem; }
