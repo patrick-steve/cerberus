@@ -10,14 +10,14 @@ export const CASES_PAGE = {
   spikeRows: [
     { name: "zesty", lock: "zesty, 9 Jul 2025", happened: "A trade worth less than a cent showed a price 37 times too high on one market. 90 seconds later, 20 million tokens were released.", under: "Would have stayed locked. The price had held the target in 0 of 166 traded hours that week." }, // N20, N22
     { name: "0x", lock: "0x, 28 Aug 2026", happened: "Tiny buys every 6 to 9 seconds for 5 minutes. Across markets, the price over those 5 minutes was only 56% of the target. Within a day it was about a tenth of it.", under: "Would have stayed locked. The lock was 12 hours old, and the price has to hold a week." }, // N21
-    { name: "fkeupw", lock: "FkeuPW, 1 Jul 2026", happened: "The lock opened 2 minutes after it was made. The owner sold all 784 million tokens 7 seconds after taking them out, and the price fell 97% within the hour.", under: "Would have stayed locked. The lock was 2 minutes old, and the price has to hold a week." }, // N21
+    { name: "fkeupw", lock: "FkeuPW, 1 Jul 2026", happened: "The lock opened 2 minutes after it was made. The owner sold all 784 million tokens 7 seconds after the tokens reached them, and the price fell 97% within the hour.", under: "Would have stayed locked. The lock was 2 minutes old, and the price has to hold a week." }, // N21
   ],
   spikeLabel: "Replay on past price data: what Cerberus would have done at the second each lock opened. Price hold test only. Data by CoinGecko API.",
   dealsHead: "Real founder pay deals",
 };
 
 export const NOT_TESTED = "This replays the price test only. The checks on real traders and team-funded buying need live trade lists, which CoinGecko keeps only for a short time.";
-export const dealLabel = (team: string) => `Replay on past price data, as of 12 Dec 2026. ${team} doesn’t use Cerberus, and its founder payout isn’t due yet. The sale price isn’t shown. Data by CoinGecko API.`;
+export const dealLabel = (team: string) => `Replay on past price data, as of 12 Dec 2026. ${team} doesn’t use Cerberus. This shows when Cerberus would have paid, not what it was actually paid. The sale price isn’t shown. Data by CoinGecko API.`;
 export const SPIKE_LABEL = "Replay on past price data, using the lock’s own target (not shown). Price hold test only. Data by CoinGecko API.";
 
 export type Tone = "earned" | "withheld" | "neutral";
@@ -38,7 +38,7 @@ export const CASE_PLAIN: Record<string, CasePlain> = {
     kind: "deal",
     meaning: "Real growth. Cerberus would have paid Rip Cars’ founders 54 days before their own rule.", // N45
     badges: [{ text: "Would have paid: 30 Aug 2026", tone: "earned" }],
-    happened: "Rip Cars sold its token to the public on a Solana launch platform, MetaDAO. Its price doubled and kept holding. Under Cerberus, the first share would have been paid at the first check after a full week at double: 30 Aug 2026, 05:00 UTC.", // N44
+    happened: "Rip Cars sold its token to the public on a Solana launch platform, MetaDAO. Its price doubled and held there for months. Under Cerberus, the first share would have been paid at the first check after a full week at double: 30 Aug 2026, 05:00 UTC.", // N44
     second: { head: "Their own rule", text: "Rip Cars’ own rule pays when the three month average reaches double. That first happened on 23 Oct 2026, 54 days later." }, // N45
     evidence: ["Markets used: 3 trusted markets.", "Hours with trades that week: 135 of 168.", "Hours at or above double: 135 of 135 (at least 9 in 10 needed).", "Checked every 15 minutes from when hourly data begins (25 Jul 2026)."],
   },
@@ -89,7 +89,7 @@ export const CASE_PLAIN: Record<string, CasePlain> = {
     kind: "spike",
     meaning: "This lock opened 2 minutes after it was made, and the owner sold everything 7 seconds later. Under Cerberus, it couldn’t have opened before a week had passed.",
     badges: [{ text: "The real lock: Opened", tone: "withheld" }, { text: "Under Cerberus: Would have stayed locked", tone: "neutral" }],
-    happened: "On 1 Jul 2026, the lock opened 2 minutes after it was created. The owner sold all 784 million tokens 7 seconds after taking them out. The price fell 97% within the hour.",
+    happened: "On 1 Jul 2026, the lock opened 2 minutes after it was created. The owner sold all 784 million tokens 7 seconds after the tokens reached them. The price fell 97% within the hour.",
     second: { head: "Under Cerberus", text: "Too early. The lock was 2 minutes old. Its one traded minute really was above the target. The point is the week, not the price." }, // N21
   },
 };

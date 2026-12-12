@@ -34,7 +34,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
       <h1>Check a token&rsquo;s locks</h1>
       <p className="lede">Paste a Solana token address to see what opens its Streamflow price locks, in plain words. Nothing moves; this only reads the chain.</p>
       <form className="check" action="/check">
-        <label htmlFor="mint">Token mint address</label>
+        <label htmlFor="mint">Token address on Solana</label>
         <div><MintField defaultValue={mint ?? ""} placeholder="e.g. Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" /></div>
         <button className="button" type="submit">Check locks</button>
       </form>

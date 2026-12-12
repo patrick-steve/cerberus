@@ -13,7 +13,7 @@ import "@/components/landing/landing.css";
 // the vault lives in the hero, the how-it-works diagram and the close; [data-slot] marks where it sits in each.
 
 // Marketing's plain label under the comparison table.
-const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus, and none of their payouts is due yet. Data by CoinGecko API.";
+const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus. This shows when Cerberus would have paid, not what they were actually paid. Data by CoinGecko API.";
 const RISK = "Runs on Solana devnet, Solana’s test network. Free to try, no wallet needed: we lock a test token for you.";
 const tx = (sig: string) => `https://explorer.solana.com/tx/${sig}`;
 
@@ -31,7 +31,7 @@ const CHANGES = {
   line: "If zesty’s lock had used Cerberus, those 20 million tokens would have stayed locked through the spike.", // N20
   small: "Replayed at the second the real lock opened: the price had held the target in 0 of 166 traded hours that week. Price hold test only.", // N20
   forYou: [
-    ["Holders.", "A single spike can’t hand the team its tokens. zesty’s tokens would have stayed locked through the spike."], // N20
+    ["Holders.", "A single spike can’t release locked tokens. zesty’s would have stayed locked through the spike."], // N20
     ["Founders.", "Real growth gets paid sooner. Rip Cars would have been paid 54 days before its own three month rule."], // N45
     ["Lock services and launch platforms.", "1,091 of 1,221 active price locks can realistically only open on a price. With Cerberus, each would wait for a price that holds a week on markets you can trust."], // N9
   ] as [string, string][],

@@ -5,7 +5,7 @@ import "../plain.css";
 
 // Words: Longtail/pages-plain.md, "## /cases" (marketing), verbatim. Section 2 is the landing's 4-team block, word for word.
 export const metadata = { title: "Cases" };
-const LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus, and none of their payouts is due yet. Data by CoinGecko API.";
+const LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus. This shows when Cerberus would have paid, not what they were actually paid. Data by CoinGecko API.";
 
 export default function Cases() {
   return (
