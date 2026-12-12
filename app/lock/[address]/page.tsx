@@ -17,9 +17,9 @@ const ex = (k: "tx" | "address", v: string) => `https://explorer.solana.com/${k}
 const when = (ts: number) => `${fmtDate(new Date(ts * 1000).toISOString())}, ${new Date(ts * 1000).toISOString().slice(11, 16)} UTC`;
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
-export default async function LockPage({ params, searchParams }: { params: Promise<{ address: string }>; searchParams: Promise<{ rerun?: string }> }) {
+export default async function LockPage({ params, searchParams }: { params: Promise<{ address: string }>; searchParams: Promise<{ rerun?: string; created?: string }> }) {
   const { address } = await params;
-  const { rerun } = await searchParams;
+  const { rerun, created } = await searchParams;
   let v;
   try { v = await readLock(address); } catch { v = null; }
   if (!v) notFound();
@@ -46,6 +46,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   return (
     <>
       <p className="muted"><Link href="/">Home</Link></p>
+      {created && <p className="panel" role="status">Lock created on devnet. The watcher will check it on its next pass; its first verdict will be &ldquo;not yet&rdquo; until the hold window can be over.</p>}
       <h1>{meta?.title ?? `Lock ${short(address)}`}</h1>
       <p className="lede">{earned} of {lock.tranches.length} milestones earned. Anything not earned is released to the recipient on {when(lock.fallbackTs)}.</p>
       {meta?.label && <p className="muted small">{meta.label}</p>}

@@ -89,3 +89,10 @@ pre.rule { background: var(--paper); border: 1px solid var(--rule); border-radiu
 details.more { margin-top: 0.75rem; }
 details.more summary { cursor: pointer; font-weight: 600; }
 table.log td:first-child a { white-space: nowrap; }
+form.create { display: grid; gap: 1rem; max-width: 40rem; margin: 1.5rem 0 2.5rem; }
+form.create label { display: grid; gap: 0.35rem; font-weight: 600; }
+form.create select, form.create input[type="date"] { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); max-width: 20rem; }
+form.create button { justify-self: start; }
+ol.readback li { margin-bottom: 0.5rem; max-width: 68ch; }
+.warnings li { margin-bottom: 0.5rem; }
+.warnings li.stop { color: var(--withheld); }

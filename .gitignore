@@ -21,3 +21,4 @@ dist/
 .memsearch/
 *.tsbuildinfo
 runs/watcher.log
+data/store/drafts/
