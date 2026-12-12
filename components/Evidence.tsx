@@ -7,14 +7,20 @@ const END: Record<string, string> = { team: "team linked", hub: "stops at an exc
 export function EvidencePanel({ e, pools, devnet }: { e: any; pools?: { name: string; dex: string; address?: string }[]; devnet?: boolean }) {
   const acct = (a: string) => (devnet ? `https://explorer.solana.com/address/${a}?cluster=devnet` : `https://solscan.io/account/${a}`);
   const f = e.funding;
+  // Count only hours since the lock started: before its hold ends, the window reaches back before it existed ('.').
+  const mask: string = e.hourMask ?? "";
+  const pre = mask.includes(".");
+  const held = pre ? (mask.match(/1/g) ?? []).length : e.hoursAtOrAbove;
+  const traded = pre ? (mask.match(/[01]/g) ?? []).length : e.tradedHours;
   return (
     <div className="evidence">
       <dl className="facts">
         <dt>Markets used</dt><dd>{devnet ? "One invented market (illustration)" : pools?.length ? poolLabels(pools).join("; ") : `${e.poolsUsed} pools`}</dd>
-        <dt>Hours held</dt><dd>{e.hoursAtOrAbove} of {e.tradedHours} whole clock hours with trading were at or above the target</dd>
+        <dt>Hours held</dt><dd>{held} of {traded} whole clock hours with trading{pre ? " since the lock started" : ""} were at or above the target</dd>
         {e.traders24h !== null && e.traders24h !== undefined && <><dt>Distinct traders</dt><dd>{e.traders24h} wallets made {e.trades24h} trades {devnet ? "in the invented trading" : `in the latest ${e.tradeCoverageHours} hours of trades CoinGecko returns`}</dd></>}
         {f && <><dt>Who bought</dt><dd>{f.buyers} buying wallets in those trades; the top {f.traced} made {pct(f.tracedShare)} of their buying</dd>
-          <dt>Team linked buying</dt><dd>{pct(f.teamLinkedShare)} came from team wallets or wallets they funded, up to {f.config.maxHops} hops and {f.config.lookbackDays} days back (the limit is 25%)</dd></>}
+          <dt>Team linked buying</dt><dd>{pct(f.teamLinkedShare)} came from team wallets or wallets they funded, up to {f.config.maxHops} hops and {f.config.lookbackDays} days back (the limit is 25%)</dd>
+            {(() => { const old = Math.max(0, f.tracedShare - f.teamLinkedShare - f.hubShare - f.unlinkedShare); const ends = f.hubShare + old; return ends >= 0.05 ? <><dt>Couldn&rsquo;t be followed</dt><dd>{pct(ends)} of the buying: {pct(f.hubShare)} from wallets whose money trail stops at an exchange or service, {pct(old)} from wallets funded more than {f.config.lookbackDays} days ago. These count as not team linked; a screen, not proof.</dd></> : null; })()}</>}
       </dl>
       {f && f.trails.length > 0 && (
         <details open={devnet}>

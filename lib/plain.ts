@@ -128,11 +128,19 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
     line: "Cerberus’s checker approved this lock on past CoinGecko data for USELESS: from 4 to 11 Sep 2026, the price held twice its earlier average in 168 of 168 traded hours. 10 million test tokens were released in the same transaction. An invented rule on Solana’s test network; USELESS’s team doesn’t use Cerberus, and no USELESS tokens moved.",
     label: "An invented Cerberus rule on USELESS, replayed on CoinGecko data for 4 to 11 Sep 2026. A test token stands in for USELESS: no USELESS tokens moved.",
   },
+  // Build, 12 Dec: plain labels over the saved ones, which said "stand-in devnet token" and "milestone".
+  "9Mg7VFpsFrvoFWGeDckwAwepN3fwAVmVczePwyHX9Nko": {
+    label: "A lock made with this site\u2019s create form, on USELESS\u2019s real market. It holds a test token, so no USELESS tokens move, and USELESS\u2019s team doesn\u2019t use Cerberus. Demo setting: a 24 hour hold instead of 7 days.",
+  },
+  EEETEMr2xvJ2QYkC3ixNXpYKeHuz1F8vKrLk3K7VdEn9: {
+    label: "Shows the date rule: a live price target of 2 times, very unlikely to be met, and an end date one hour after the lock was made. After that date the watcher released everything to the recipient, with no checker signature. It holds a test token, so no USELESS tokens move, and USELESS\u2019s team doesn\u2019t use Cerberus.",
+  },
   Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7: {
     label: "A live rule on USELESS, checked by the watcher on CoinGecko data as it comes in. The lock holds a test token, so no USELESS tokens move, and USELESS\u2019s team doesn\u2019t use Cerberus. Demo setting: a 24 hour hold instead of 7 days.",
   },
   Hhn3RmbXsiHeP9cBqQLG8EYCsiQAQe65jJB3Y7b1TfhN: {
     title: "Live demo lock on BONK (test token)",
+    label: "A demo lock on BONK\u2019s real market, holding a test token, so no BONK tokens move, and BONK\u2019s team doesn\u2019t use Cerberus. Demo setting: a 2 hour hold instead of 7 days.",
     header: "BONK demo lock (test token)",
     line: "Watches BONK’s real market. The locked tokens are test tokens. Demo setting: a 2 hour hold instead of 7 days. Once a hold ends, the AI reviews the lock on its own every 6 hours.",
   },

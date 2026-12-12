@@ -79,9 +79,10 @@ export default async function Token({ params, searchParams }: { params: Promise<
       <div className="panel">
         <dl className="facts">
           <dt>Distinct traders</dt><dd>{e.traders} wallets made {e.trades} trades in the latest {e.coverageHours} hours of trades CoinGecko returns</dd>
-          <dt>Team wallets</dt><dd>{e.team.length ? e.team.map((t) => <span key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a> ({t.source}). </span>) : "None found. A team adds its own when it creates a lock."}</dd>
+          <dt>Wallets treated as team</dt><dd>{e.team.length ? e.team.map((t) => <span key={t.address}><a href={`https://solscan.io/account/${t.address}`}>{short(t.address)}</a> ({t.source}). </span>) : "None found. A team adds its own when it creates a lock."}</dd>
           {f && <><dt>Who bought</dt><dd>{f.buyers} buying wallets in those trades; the top {f.traced} made {pct(f.tracedShare)} of their buying</dd>
-            <dt>Team linked buying</dt><dd>{pct(f.teamLinkedShare)}, counting wallets the team funded up to {f.config.maxHops} hops and {f.config.lookbackDays} days back. A payout is held back above 25%.</dd></>}
+            <dt>Team linked buying</dt><dd>{pct(f.teamLinkedShare)}, counting wallets the team funded up to {f.config.maxHops} hops and {f.config.lookbackDays} days back. A payout is held back above 25%.</dd>
+            {(() => { const old = Math.max(0, f.tracedShare - f.teamLinkedShare - f.hubShare - f.unlinkedShare); const ends = f.hubShare + old; return ends >= 0.05 ? <><dt>Couldn&rsquo;t be followed</dt><dd>{pct(ends)} of the buying: {pct(f.hubShare)} from wallets whose money trail stops at an exchange or service, {pct(old)} from wallets funded more than {f.config.lookbackDays} days ago. These count as not team linked; a screen, not proof.</dd></> : null; })()}</>}
         </dl>
       </div>
 
