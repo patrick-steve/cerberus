@@ -20,7 +20,7 @@
     "2026-06-11T04:30:00.000Z",
     "2026-06-18T04:30:00.000Z"
   ],
-  "windowChosen": "The first 15-minute check at which both counted markets have hourly data on CoinGecko (its MetaDAO pool's hourly history begins 9 Jun 2026). It was already earned there, at 18 Jun 2026 04:30 UTC, so this is the earliest verdict the data allows, not necessarily the first time it would have been earned.",
+  "windowChosen": "The first 15-minute check at which both counted markets have hourly data on CoinGecko (its MetaDAO pool's hourly history begins 9 Jun 2026). It would already have been earned there, at 18 Jun 2026 04:30 UTC, so this is the earliest verdict the data allows, not necessarily the first time it would have been earned.",
   "replayedAt": 1797050536,
   "ours": {
     "outcome": "EARNED",

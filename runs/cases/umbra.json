@@ -15,7 +15,7 @@
     "2026-11-03T04:15:00.000Z",
     "2026-11-10T04:15:00.000Z"
   ],
-  "windowChosen": "The first check, of every 15-minute check since CoinGecko's hourly data for its MetaDAO pool begins (9 Jun 2026; the token traded from Oct 2025), that the checker would have marked earned: 10 Nov 2026 04:15 UTC, at 148 of 164 traded hours (the bar is 90%). It was earned at 4 checks that morning, the last at 05:45 UTC, and never again: after that each check found it below the milestone in the last minutes or found no recent trades.",
+  "windowChosen": "The first check, of every 15-minute check since CoinGecko's hourly data for its MetaDAO pool begins (9 Jun 2026; the token traded from Oct 2025), that the checker would have marked earned: 10 Nov 2026 04:15 UTC, at 148 of 164 traded hours (the bar is 90%). It would have been earned at 4 checks that morning, the last at 05:45 UTC, and never again: after that each check found it below the milestone in the last minutes or found no recent trades.",
   "replayedAt": 1797050351,
   "ours": {
     "outcome": "EARNED",

@@ -74,7 +74,7 @@ export default function Home() {
           <div className="l-copy">
             <h2 id="spike-h">One spike can open a price lock.</h2>
             <p className="l-body">
-              Crypto teams are starting to get paid when their price grows, not on a date. But today&rsquo;s price locks open within a
+              Crypto teams are starting to get paid when their price grows, not on a date. But price locks like Streamflow&rsquo;s open within a
               minute of the target being hit, so one spike can release a team&rsquo;s tokens.
             </p>
             <figure className="l-zesty">
