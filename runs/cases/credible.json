@@ -20,7 +20,7 @@
     "2026-11-07T13:00:00.000Z",
     "2026-11-14T13:00:00.000Z"
   ],
-  "windowChosen": "best window found by an hourly scan from 2026-05-01 00:00 UTC to 2026-12-11 00:00 UTC: 103 of 154 traded hours at or above (before the full checker)",
+  "windowChosen": "Its best week by an hourly scan (7 to 14 Nov 2026). Of every 15-minute check since hourly data begins (17 Jul 2026) to 12 Dec 2026, none would have been marked earned; none even passed the hourly hold.",
   "replayedAt": 1797049850,
   "ours": {
     "outcome": "NOT_YET",
@@ -51,5 +51,6 @@
       "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
     ]
   },
-  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API"
+  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API",
+  "theirRule": "Their own rule, a 90-day average of hourly closes on the MetaDAO pool alone, never reached 2× (checked to 12 Dec 2026)."
 }

@@ -77,6 +77,7 @@ function IcoCaseView({ c }: { c: IcoCase }) {
           <dt>Traded hours in the week</dt><dd>{c.evidence.tradedHours} of {c.evidence.fullHours}</dd>
           <dt>Hours at or above the milestone</dt><dd>{c.evidence.hoursAtOrAbove} of {c.evidence.tradedHours} (at least 90% needed)</dd>
           <dt>Which week</dt><dd>{c.windowChosen}</dd>
+          {c.theirRule && <><dt>The team&rsquo;s own rule</dt><dd>{c.theirRule}</dd></>}
           <dt>Not applied to past windows</dt><dd>The real-trader and team-funding checks need live trade lists, which CoinGecko keeps for a short time. This is the price-hold test only.</dd>
         </dl>
         <p className="muted small">The ICO price is the team&rsquo;s public sale price; it isn&rsquo;t shown here. {COPY.attribution}.</p>

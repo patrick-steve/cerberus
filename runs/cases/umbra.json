@@ -12,28 +12,28 @@
     }
   ],
   "holdWindow": [
-    "2026-11-03T06:00:00.000Z",
-    "2026-11-10T06:00:00.000Z"
+    "2026-11-03T04:15:00.000Z",
+    "2026-11-10T04:15:00.000Z"
   ],
-  "windowChosen": "Best week in May–Dec 2026 by an hourly scan (3–10 Nov: 150 of 165 traded hours at or above). Checked every 15 minutes from 10 Nov 06:00 UTC, as the watcher does: in 37 checks over about 9 hours it was never earned (each time either below the milestone in the last minutes or no recent trades), and then the window no longer held.",
-  "replayedAt": 1797049932,
+  "windowChosen": "The first check, of every 15-minute check since CoinGecko's hourly data for its MetaDAO pool begins (9 Jun 2026; the token traded from Oct 2025), that the checker would have marked earned: 10 Nov 2026 04:15 UTC, at 148 of 164 traded hours (the bar is 90%). It was earned at 4 checks that morning, the last at 05:45 UTC, and never again: after that each check found it below the milestone in the last minutes or found no recent trades.",
+  "replayedAt": 1797050351,
   "ours": {
-    "outcome": "NOT_YET",
-    "reason": "Below the milestone right now",
-    "explanation": "Held over the window, but below the milestone across pools in the last minutes. Checked again later."
+    "outcome": "EARNED",
+    "reason": "Held for the whole window",
+    "explanation": "Held at or above the milestone in 148 of 164 traded hours over 7 days, across 1 pool, and still above it at check time."
   },
   "evidence": {
     "windowHours": 168,
-    "fullHours": 168,
-    "tradedHours": 165,
-    "hoursAtOrAbove": 150,
-    "hourMask": "0000000111111111111111111111111111111111111111111111111111111111111111111111111-11111111111111111111111111111111111111-111-111111111111111111111111111100000000111111111",
-    "streakHours": 9,
-    "minutesChecked": 996,
-    "tradedMinutes": 120,
-    "minutesAtOrAbove": 49,
-    "sinceStartTradedMinutes": 120,
-    "sinceStartAtOrAbove": 49,
+    "fullHours": 167,
+    "tradedHours": 164,
+    "hoursAtOrAbove": 148,
+    "hourMask": "00000000111111111111111111111111111111111111111111111111111111111111111111111111-11111111111111111111111111111111111111-111-1111111111111111111111111111000000001111111",
+    "streakHours": 7,
+    "minutesChecked": 979,
+    "tradedMinutes": 124,
+    "minutesAtOrAbove": 48,
+    "sinceStartTradedMinutes": 124,
+    "sinceStartAtOrAbove": 48,
     "poolsUsed": 1,
     "maxPoolDivergence": null,
     "traders24h": null,
@@ -46,5 +46,6 @@
       "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
     ]
   },
-  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API"
+  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API",
+  "theirRule": "Their own rule, a 90-day average of hourly closes on the MetaDAO pool alone, never reached 2× on any 90-day span CoinGecko's hourly data covers (7 Sep to 12 Dec 2026)."
 }

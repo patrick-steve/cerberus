@@ -26,9 +26,9 @@ export const STREAMFLOW_CASES = ["zesty", "0x", "fkeupw"];
 export interface IcoCase {
   name: string; token: string; mint: string; kind: "ico-replay"; milestone: string;
   pools: { address: string; name: string; dex: string }[]; holdWindow: [string, string]; windowChosen: string; replayedAt: number;
-  ours: { outcome: string; reason: string; explanation: string }; evidence: any; label: string;
+  ours: { outcome: string; reason: string; explanation: string }; evidence: any; label: string; theirRule?: string;
 }
-export const ICO_CASES = ["ripcars", "credible", "umbra"];
+export const ICO_CASES = ["ripcars", "credible", "umbra", "avici"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const fmtDate = (iso: string) => { const d = new Date(iso); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 /** Streamflow's side in words, without repeating the "Opened" label above it. */

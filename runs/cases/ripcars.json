@@ -22,30 +22,30 @@
     }
   ],
   "holdWindow": [
-    "2026-09-14T14:30:00.000Z",
-    "2026-09-21T14:30:00.000Z"
+    "2026-08-23T05:00:00.000Z",
+    "2026-08-30T05:00:00.000Z"
   ],
-  "windowChosen": "Best week in Aug–Sep 2026 by an hourly scan (14–21 Sep), then checked every 15 minutes from 21 Sep 12:00 UTC, as the watcher does, until the first verdict that settles it: 21 Sep 2026 14:30 UTC",
-  "replayedAt": 1797049798,
+  "windowChosen": "The first check, of every 15-minute check since hourly data begins (25 Jul 2026), that the checker would have marked earned: 30 Aug 2026 05:00 UTC. Earlier checks failed the hourly hold, or found no trades in the last minutes.",
+  "replayedAt": 1797050173,
   "ours": {
     "outcome": "EARNED",
     "reason": "Held for the whole window",
-    "explanation": "Held at or above the milestone in 139 of 139 traded hours over 7 days, across 3 pools, and still above it at check time."
+    "explanation": "Held at or above the milestone in 135 of 135 traded hours over 7 days, across 3 pools, and still above it at check time."
   },
   "evidence": {
     "windowHours": 168,
-    "fullHours": 167,
-    "tradedHours": 139,
-    "hoursAtOrAbove": 139,
-    "hourMask": "1111111111111111111111111111111-11--11-11111111111111-111-1111---11-111111111-111111111111111111111111-111111111-1-11-111111111-1-1111--1--11-11-1--1-111111111111111--",
-    "streakHours": 167,
-    "minutesChecked": 935,
-    "tradedMinutes": 55,
-    "minutesAtOrAbove": 55,
-    "sinceStartTradedMinutes": 55,
-    "sinceStartAtOrAbove": 55,
+    "fullHours": 168,
+    "tradedHours": 135,
+    "hoursAtOrAbove": 135,
+    "hourMask": "11-1--111-11111111--11111111-111-1111-1---11111-111111111111-11-11111-111-1111----11111-11111111111-1111-111111-11111-11---111111111111111111--1111-1111111111-111111111",
+    "streakHours": 168,
+    "minutesChecked": 1000,
+    "tradedMinutes": 78,
+    "minutesAtOrAbove": 78,
+    "sinceStartTradedMinutes": 78,
+    "sinceStartAtOrAbove": 78,
     "poolsUsed": 3,
-    "maxPoolDivergence": 0.003353112055538121,
+    "maxPoolDivergence": 0.008676980335863727,
     "traders24h": null,
     "trades24h": null,
     "tradeCoverageHours": null,
@@ -56,5 +56,6 @@
       "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
     ]
   },
-  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API"
+  "label": "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API",
+  "theirRule": "Their own rule, a 90-day average of hourly closes on the MetaDAO pool alone, first reached 2× on 23 Oct 2026, the first day a full 90 days of data existed."
 }

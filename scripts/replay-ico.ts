@@ -21,6 +21,7 @@ const H = 3600;
 const args = process.argv.slice(2);
 const take = (flag: string, n: number) => { const i = args.indexOf(flag); return i < 0 ? null : args.splice(i, n + 1).slice(1); };
 const save = take("--save", 2);
+const labelArg = take("--counterfactual", 1); // replaces the counterfactual clause of the card label
 const best = take("--best", 2);
 const end = take("--end", 1);
 const walk = take("--walk", 1); // --walk <hours>: step 15 minutes at a time from T, as the watcher would, until the first EARNED
@@ -96,7 +97,7 @@ if (save) {
     replayedAt: Math.floor(Date.now() / 1000),
     ours: { outcome: Outcome[v.outcome], reason: REASON_LABEL[v.reason], explanation: words },
     evidence: publicEvidence(e),
-    label: "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API",
+    label: `Replay on CoinGecko data · counterfactual: ${labelArg?.[0] ?? "this team's minimum unlock time hasn't passed"} · not a Cerberus user · Data by CoinGecko API`,
   }, null, 2));
   console.log(`saved runs/cases/${save[0]}.json`);
 }

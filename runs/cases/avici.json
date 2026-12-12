@@ -1,0 +1,56 @@
+{
+  "name": "avici",
+  "token": "Avici",
+  "mint": "BANKJmvhT8tiJRsBSS1n2HryMBPvT5Ze4HU95DUAmeta",
+  "kind": "ico-replay",
+  "milestone": "2× its ICO price",
+  "pools": [
+    {
+      "address": "3D854kknnQhu9xVaRNV154oZ9oN2WF3tXsq3LDu7fFMn",
+      "name": "AVICI / USDC",
+      "dex": "metadao"
+    },
+    {
+      "address": "5gB4NPgFB3MHFHSeKN4sbaY6t9MB8ikCe9HyiKYid4Td",
+      "name": "AVICI / USDC",
+      "dex": "meteora-damm-v2"
+    }
+  ],
+  "holdWindow": [
+    "2026-06-11T04:30:00.000Z",
+    "2026-06-18T04:30:00.000Z"
+  ],
+  "windowChosen": "The first 15-minute check at which both counted markets have hourly data on CoinGecko (its MetaDAO pool's hourly history begins 9 Jun 2026). It was already earned there, at 18 Jun 2026 04:30 UTC, so this is the earliest verdict the data allows, not necessarily the first time it would have been earned.",
+  "replayedAt": 1797050536,
+  "ours": {
+    "outcome": "EARNED",
+    "reason": "Held for the whole window",
+    "explanation": "Held at or above the milestone in 147 of 163 traded hours over 7 days, across 2 pools, and still above it at check time."
+  },
+  "evidence": {
+    "windowHours": 168,
+    "fullHours": 167,
+    "tradedHours": 163,
+    "hoursAtOrAbove": 147,
+    "hourMask": "00000-00-00000000011111111111111111111111111111111111111111111111111111111-111111111111111111111111111111111111111111111111111111111111111-1111111111111111111111111111",
+    "streakHours": 149,
+    "minutesChecked": 998,
+    "tradedMinutes": 739,
+    "minutesAtOrAbove": 739,
+    "sinceStartTradedMinutes": 739,
+    "sinceStartAtOrAbove": 739,
+    "poolsUsed": 2,
+    "maxPoolDivergence": 0.01587364430224336,
+    "traders24h": null,
+    "trades24h": null,
+    "tradeCoverageHours": null,
+    "teamBuyShare": null,
+    "funding": null,
+    "windowElapsedHours": 168,
+    "notes": [
+      "trade-level screens need a live check (CoinGecko keeps 24 h of trades); not applied to this past window"
+    ]
+  },
+  "label": "Replay on CoinGecko data · counterfactual: Avici's real triggers are fixed prices far above 2× · not a Cerberus user · Data by CoinGecko API",
+  "theirRule": "Their own rule, a 90-day average of hourly closes on the MetaDAO pool alone, didn't reach 2× on any 90-day span CoinGecko's hourly data covers (7 Sep to 12 Dec 2026); earlier spans can't be computed."
+}
