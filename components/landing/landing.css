@@ -399,3 +399,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 /* The lock-service answer holds a long feed URL: let it wrap at 320 instead of widening the list. */
 .l-faq-list dd { overflow-wrap: anywhere; }
+/* N62: the live payout leads; the replay is a quieter second link. */
+.co .co-link-alt { display: block; width: fit-content; margin-top: 0; font-size: 0.875rem; color: var(--ink-3); }
+/* On phones the pinned stage has no room for a second link: the live payout alone. */
+@media (max-width: 900px) { .co .co-link-alt { display: none; } }

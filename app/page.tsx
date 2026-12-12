@@ -60,6 +60,9 @@ const BUILT = {
   ] as [string, string][],
 };
 
+// Marketing, 13 Dec (N62): the POPCAT 3 hour demo lock that paid out on its own on 12 Dec.
+const DEMO_PAYOUT_LOCK = "GgzrKqSKV39a4UYdJUs8yACutUMRwbz5b7PbcCAVSSrc";
+
 // Marketing, judge run 5 (landing-pitch.md, 13 Dec): why not just an average price?
 const WHY_AVG: [string, string] = ["Why not just use an average price?", "An average still pays when the buying is fake: wallets trading with themselves, or buyers the team paid for. Cerberus also checks who was buying and where their money came from, and every decision is public, so a team can show holders it earned its payout."];
 
@@ -161,7 +164,7 @@ export default function Home() {
             {STEPS.map(([co, b, t], i) => (
               <li key={co} className="co" data-co={co} data-n={i + 1} data-side={i % 2 ? "r" : "l"}>
                 <span className="co-n" aria-hidden="true">{i + 1}</span>
-                <p><b>{b}</b> {t}{co === "release" && <> <Link className="co-link" href={`/lock/${REPLAY_PAYOUT.lock}`}>See it happen: a test lock paid out on replayed price data<span aria-hidden="true"> →</span></Link></>}</p>
+                <p><b>{b}</b> {t}{co === "release" && <> <Link className="co-link" href={`/lock/${DEMO_PAYOUT_LOCK}`}>See it happen: a demo lock paid out on its own, on POPCAT&rsquo;s real market<span aria-hidden="true"> →</span></Link> <Link className="co-link co-link-alt" href={`/lock/${REPLAY_PAYOUT.lock}`}>Another, on replayed price data<span aria-hidden="true"> →</span></Link></>}</p>
               </li>
             ))}
           </ol>
