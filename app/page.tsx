@@ -1,73 +1,172 @@
 import Link from "next/link";
 import { COPY } from "@/lib/copy";
-import { loadCase, fmtDate, sfWords, EarnedCase, StreamflowCase } from "@/lib/cases";
-import { HourStrip, StripLegend } from "@/components/HourStrip";
+import { loadCase, StreamflowCase, IcoCase } from "@/lib/cases";
+import { HourStrip } from "@/components/HourStrip";
+import Vault from "@/components/landing/Vault";
+import "@/components/landing/landing.css";
+
+// Words: Longtail/landing-pitch.md (marketing). Numbers: VERIFIED-NUMBERS.md only. No prices anywhere.
+const STAGED_LOCK = "7d5aNyK1cTznS4B4wf7teXPwPAtvpP7cxqYyZtg5eRoM";
+const LIVE_LOCK = "Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7";
+const PROGRAM = "AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNNGXp9fLiiVE";
+const ANT = "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe";
+const ICO_LABEL = "Replay on CoinGecko data · counterfactual: this team's minimum unlock time hasn't passed · not a Cerberus user · Data by CoinGecko API";
+const ZESTY_LABEL = "Replay on CoinGecko data · zesty's own target under Cerberus's 7-day rule · price-hold test only · Data by CoinGecko API";
+const tx = (sig: string) => `https://explorer.solana.com/tx/${sig}`;
 
 export default function Home() {
-  const z = loadCase<StreamflowCase>("zesty")!;
-  const u = loadCase<EarnedCase>("useless")!;
-  const u2 = u.milestones[0];
+  const z = loadCase<StreamflowCase & { txs: Record<string, string> }>("zesty")!;
+  const rip = loadCase<IcoCase>("ripcars")!;
+  const cred = loadCase<IcoCase>("credible")!;
+
   return (
-    <>
-      <h1>{COPY.tagline}</h1>
-      <p className="lede">
-        A team locks its own tokens. Each slice can come out early, but only when the market has held a milestone for
-        a whole week, across every pool where the token trades, on real trades the team didn&rsquo;t make. Whatever
-        hasn&rsquo;t been earned comes out on a fixed date anyway.
-      </p>
+    <div className="landing">
+      <Vault />
 
-      <section className="case" aria-labelledby="zesty-h">
-        <header>
-          <h2 id="zesty-h">zesty, {fmtDate(z.replayedAt)}</h2>
-          <Link href="/cases/zesty">The full case</Link>
-        </header>
-        <p className="labels">{COPY.replayCardLabel}</p>
-        <div className="row">
-          <div className="who">Streamflow&rsquo;s price lock<span>one price reading at the target</span></div>
-          <div><div className="verdict opened">Opened</div><p>{sfWords(z.streamflow)}</p></div>
-        </div>
-        <div className="row">
-          <div className="who">The same lock under {COPY.name}<span>the lock&rsquo;s own target, held for 7 days</span></div>
-          <div>
-            <div className="verdict not_yet">{COPY.outcomeByName[z.ours.outcome]}</div>
-            <p>{z.ours.explanation}</p>
-            <HourStrip mask={z.evidence.hourMask} label={z.ours.explanation} />
+      <section className="l-sec l-hero" data-scene="hero" aria-labelledby="hero-h">
+        <div className="l-wrap">
+          <div className="l-col" data-enter>
+            <h1 id="hero-h">{COPY.tagline}</h1>
+            <p className="l-lede">A token lock for crypto teams on Solana. Tokens unlock early only after the price holds for a week.</p>
+            <div className="l-actions">
+              <Link className="button" href="/create">Create a lock</Link>
+              <Link className="button quiet" href="/cases">See the real cases</Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="case" aria-labelledby="useless-h">
-        <header>
-          <h2 id="useless-h">USELESS, {fmtDate(u.holdWindow[0])} to {fmtDate(u.holdWindow[1])}</h2>
-          <Link href="/lock/Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj">The devnet lock</Link>
-        </header>
-        <p className="labels">{COPY.replayCardLabel}<br />{COPY.hypotheticalLabel}<br />{COPY.notUserLabel("USELESS")}</p>
-        <div className="row">
-          <div className="who">Milestone 1<span>2× its mid-August average</span></div>
-          <div>
-            <div className="verdict earned">{COPY.outcomeByName[u2.outcome]}</div>
-            <p>{u2.explanation}</p>
-            <HourStrip mask={u2.evidence.hourMask} label={u2.explanation} />
+      <section className="l-sec" data-scene="spike" aria-labelledby="spike-h">
+        <div className="l-wrap">
+          <div className="l-col">
+            <h2 id="spike-h">One spike can open a price lock.</h2>
+            <p className="l-body">
+              Crypto teams are starting to get paid when their price grows, not on a date. But today&rsquo;s price locks open within a
+              minute of the target being hit, so one spike can release a team&rsquo;s tokens.
+            </p>
+            <figure className="l-panel l-zesty">
+              <p className="l-kicker">A real Streamflow price lock: zesty, 9 Jul 2025</p>
+              <p className="l-fact">One 2-lamport buy printed 37× the real price on one pool. 90 s later, 20M locked tokens unlocked.</p>
+              <a className="l-link" href={tx(z.txs.withdrawal)}>See the unlock on Solana Explorer</a>
+            </figure>
           </div>
         </div>
-        {u.milestones.slice(1).map((m) => (
-          <div className="row" key={m.milestone}>
-            <div className="who">Milestone {u.milestones.indexOf(m) + 1}<span>{m.milestone}× its mid-August average</span></div>
-            <div><div className={`verdict ${m.outcome.toLowerCase()}`}>{COPY.outcomeByName[m.outcome]}</div><p>{m.explanation}</p></div>
-          </div>
-        ))}
-        <StripLegend />
       </section>
 
-      <div className="actions">
-        <Link className="button" href="/create">Create a lock</Link>
-        <Link className="button quiet" href="/check">Check a token&rsquo;s locks</Link>
-      </div>
-      <p className="muted small">
-        Other replays: <Link href="/cases/0x">0x, 28 Aug 2026</Link> and <Link href="/cases/fkeupw">FkeuPW, 1 Jul 2026</Link>.
-        What a withheld milestone looks like: <Link href="/lock/7d5aNyK1cTznS4B4wf7teXPwPAtvpP7cxqYyZtg5eRoM">an illustration staged on devnet with our own wallets</Link>.
-        The checker at work: <Link href="/watcher">the watcher&rsquo;s run log</Link>.
-      </p>
-    </>
+      <section className="l-sec l-how" data-scene="how" data-step="1" aria-labelledby="how-h">
+        <div className="l-sticky">
+          <div className="l-wrap">
+            <div className="l-col">
+              <h2 id="how-h">How Cerberus works</h2>
+              <ol className="l-steps">
+                <li data-n="1"><b>Lock.</b> The team locks its tokens until a date it sets.</li>
+                <li data-n="2"><b>Watch.</b> Every 15 minutes, Cerberus checks each live lock on CoinGecko data.</li>
+                <li data-n="3"><b>Hold.</b> A milestone counts only after 7 days across the markets that count.</li>
+                <li data-n="4"><b>Release or hold back.</b> Earned slices release on Solana; team-funded buying holds them back.</li>
+              </ol>
+              <p className="l-note">On the lock date, everything releases. No one can keep the tokens locked forever.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="l-sec l-proof" data-scene="proof" aria-labelledby="proof-h">
+        <div className="l-wrap">
+          <h2 id="proof-h" className="l-wide">9 Solana teams (MetaDAO) promise their founders pay at 2× their sale price. We replayed their deals.</h2>
+          <div className="l-pair">
+            <article className="l-panel l-case">
+              <h3>{rip.token}</h3>
+              <p className="verdict earned">Earned</p>
+              <p className="l-case-line">Cerberus: earned 30 Aug 2026, held at double its sale price for a week across 3 markets. Their own 3-month rule: 54 days later.</p>
+              <HourStrip mask={rip.evidence.hourMask} label={rip.ours.explanation} />
+              <p className="l-label">{ICO_LABEL}</p>
+            </article>
+            <article className="l-panel l-case">
+              <h3>{cred.token}</h3>
+              <p className="verdict not_yet">Never earned</p>
+              <p className="l-case-line">Touched double its sale price on 24 days. Never held a week, so never earned.</p>
+              <HourStrip mask={cred.evidence.hourMask} label={cred.ours.explanation} />
+              <p className="l-label">{ICO_LABEL}</p>
+            </article>
+          </div>
+          <div className="l-pair l-pair-small">
+            <article className="l-panel l-case">
+              <h3>The spike that opened a real lock</h3>
+              <p className="verdict not_yet">Not yet</p>
+              <p className="l-case-line">zesty&rsquo;s lock, replayed under Cerberus&rsquo;s 7-day rule: at or above the target in 0 of 166 traded hours over 7 days.</p>
+              <HourStrip mask={z.evidence.hourMask} label={z.ours.explanation} />
+              <p className="l-label">{ZESTY_LABEL}</p>
+            </article>
+            <article className="l-panel l-case">
+              <h3>When the team buys its own rise</h3>
+              <p className="verdict withheld">Withheld</p>
+              <p className="l-case-line">92% of the buying came from wallets the team funded.</p>
+              <p className="l-label">{COPY.stagedWithheldLabel}</p>
+              <Link className="l-link" href={`/lock/${STAGED_LOCK}`}>Open the staged lock</Link>
+            </article>
+          </div>
+          <Link className="button quiet l-more" href="/cases">See all four cases</Link>
+        </div>
+      </section>
+
+      <section className="l-sec" data-scene="agent" aria-labelledby="agent-h">
+        <div className="l-wrap l-split">
+          <div className="l-col">
+            <h2 id="agent-h">An AI agent that can only say wait.</h2>
+            <p className="l-body">
+              An AI agent writes the lock&rsquo;s rule from one sentence and reviews each lock for what rules miss, like wash trading.
+              It can hold a release back but never cause one.
+            </p>
+            <Link className="l-link" href={`/token/${ANT}`}>Read a full review</Link>
+          </div>
+          <figure className="l-panel l-trail" aria-label="The agent's review of one token, step by step">
+            <p className="l-kicker">The agent reviewing ANT</p>
+            <ol>
+              <li><span>Market profile</span>20 markets listed; 4 counted.</li>
+              <li><span>Trading patterns</span>300 trades by 157 wallets; 28 wallets nearly net out, 15% of volume.</li>
+              <li><span>Trading patterns</span>A thin side market: 300 trades in 13 minutes.</li>
+              <li><span>Common funders</span>No shared funder found across 42 wallets.</li>
+            </ol>
+            <p className="l-finding">One wallet trades every 12 seconds and nets out 83.5% of its own volume, on a thin market the rules already leave out.</p>
+            <p className="l-label">{COPY.attribution}</p>
+          </figure>
+        </div>
+      </section>
+
+      <section className="l-sec" data-scene="chain" aria-labelledby="chain-h">
+        <div className="l-wrap">
+          <div className="l-col">
+            <h2 id="chain-h">What lives on Solana</h2>
+            <p className="l-body">
+              A Solana program (devnet) holds the tokens and releases a slice only on a signed verdict bound to that lock. Every verdict
+              and its reason is recorded onchain. No price ever is. After the lock date, anyone can release the rest, with no signature needed.
+            </p>
+            <dl className="l-facts">
+              <div><dt>Checker key changes</dt><dd>wait 48 hours</dd></div>
+              <div><dt>After the lock date</dt><dd>anyone can release</dd></div>
+              <div><dt>Program</dt><dd>{COPY.upgradeableLabel}; a real launch would freeze it</dd></div>
+            </dl>
+            <div className="l-links">
+              <a className="l-link" href={`https://explorer.solana.com/address/${PROGRAM}?cluster=devnet`}>The program on Explorer</a>
+              <Link className="l-link" href={`/lock/${LIVE_LOCK}`}>A live lock and who signs it</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="l-sec l-close" data-scene="close" aria-labelledby="close-h">
+        <div className="l-wrap">
+          <div className="l-col">
+            <h2 id="close-h" className="l-display">Growth that holds gets paid. Spikes don&rsquo;t.</h2>
+            <div className="l-actions">
+              <Link className="button" href="/create">Create a lock</Link>
+              <Link className="button quiet" href="/cases">See the cases</Link>
+              <Link className="button quiet" href="/watcher">Watch it run</Link>
+            </div>
+            <p className="l-label"><a href={COPY.attributionUrl}>{COPY.attribution}</a></p>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

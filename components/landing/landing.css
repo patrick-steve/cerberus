@@ -1,0 +1,99 @@
+/* Landing page only. Tokens come from app/globals.css (DESIGN.md). */
+main:has(> .landing) { max-width: none; padding: 0; }
+body:has(.landing) header.site { background: color-mix(in oklch, var(--stage) 92%, transparent); }
+.landing { position: relative; isolation: isolate; }
+
+/* The 3D stage: fixed behind the sections; a soft key light pools behind the vault. */
+.vault-stage { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 1; transition: opacity .2s linear; }
+.vault-stage canvas { width: 100% !important; height: 100% !important; display: block; animation: vault-in 1.6s var(--ease) both; }
+.landing::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(60vmax 50vmax at 72% 48%, oklch(0.24 0.012 255) 0%, transparent 60%), var(--stage); }
+.vault-still { position: absolute; right: 8vw; top: 50%; width: min(38vw, 30rem); transform: translateY(-50%); }
+@keyframes vault-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+
+.l-wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; width: 100%; }
+.l-sec { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 6rem 0; }
+.l-col { max-width: 33rem; }
+.l-wide { max-width: 26ch; font-size: clamp(1.75rem, 3.2vw, 2.75rem); margin-bottom: 2.5rem; }
+
+.landing h1 { font-size: clamp(2.75rem, 5.6vw, 5.25rem); line-height: 1.02; letter-spacing: -0.038em; font-weight: 680; max-width: 13ch; margin-bottom: 1.5rem; }
+.landing h2 { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 650; margin-bottom: 1.25rem; }
+.l-display { font-size: clamp(2.5rem, 5vw, 4.5rem) !important; max-width: 14ch; }
+.l-lede { font-size: clamp(1.15rem, 1.5vw, 1.375rem); line-height: 1.5; color: var(--ink-2); max-width: 30ch; margin: 0 0 2.25rem; }
+.l-body { font-size: 1.1875rem; line-height: 1.6; color: var(--ink-2); max-width: 34ch; }
+.l-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.l-note { color: var(--ink-3); font-size: 0.9375rem; margin-top: 2rem; max-width: 34ch; }
+.l-label { color: var(--ink-3); font-size: 0.8125rem; line-height: 1.5; margin: 1rem 0 0; }
+.l-label a { color: var(--ink-3); }
+.l-kicker { color: var(--ink-3); font-size: 0.875rem; margin: 0 0 0.6rem; }
+.l-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 550; text-decoration-color: color-mix(in oklch, var(--ink) 35%, transparent); }
+.l-links { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.25rem; }
+
+.l-panel { background: color-mix(in oklch, var(--raised) 92%, transparent); border: 1px solid var(--line); border-radius: var(--r3); padding: 1.6rem 1.75rem; margin: 0; }
+.l-zesty { margin-top: 2.25rem; }
+.l-fact { font-size: 1.25rem; line-height: 1.45; letter-spacing: -0.01em; font-weight: 550; margin: 0 0 0.5rem; max-width: 32ch; }
+
+/* Hero entrance: once, on load. */
+[data-enter] > * { animation: l-up .9s var(--ease) both; }
+[data-enter] > *:nth-child(2) { animation-delay: .12s; }
+[data-enter] > *:nth-child(3) { animation-delay: .24s; }
+@keyframes l-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* How it works: the text stays put while the vault plays the week (scene is 2.6 screens tall). */
+.l-how { display: block; min-height: 260vh; padding: 0; }
+.l-sticky { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 5rem 0; }
+.l-steps { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.35rem; }
+.l-steps li { position: relative; padding: 0.85rem 0 0.85rem 3.25rem; color: var(--ink-3); font-size: 1.125rem; line-height: 1.5; transition: color .5s var(--ease); }
+.l-steps li b { color: var(--ink-2); font-weight: 600; transition: color .5s var(--ease); }
+.l-steps li::before { content: attr(data-n); position: absolute; left: 0; top: 0.75rem; width: 2.1rem; height: 2.1rem; border-radius: 999px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 0.875rem; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; transition: background .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease); }
+.l-how[data-step="1"] li[data-n="1"], .l-how[data-step="2"] li[data-n="2"], .l-how[data-step="3"] li[data-n="3"], .l-how[data-step="4"] li[data-n="4"] { color: var(--ink); }
+.l-how[data-step="1"] li[data-n="1"] b, .l-how[data-step="2"] li[data-n="2"] b, .l-how[data-step="3"] li[data-n="3"] b, .l-how[data-step="4"] li[data-n="4"] b { color: var(--ink); }
+.l-how[data-step="1"] li[data-n="1"]::before, .l-how[data-step="2"] li[data-n="2"]::before, .l-how[data-step="3"] li[data-n="3"]::before, .l-how[data-step="4"] li[data-n="4"]::before { background: var(--lamp); border-color: var(--lamp); color: var(--stage); }
+
+/* Proof: the vault steps back; panels are opaque enough to read over it. */
+.l-proof { display: block; padding: 7rem 0; }
+.l-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.l-pair-small { margin-top: 1.25rem; }
+.l-case h3 { font-size: 1.0625rem; color: var(--ink-2); font-weight: 550; margin: 0 0 0.35rem; }
+.l-case .verdict { margin: 0 0 0.6rem; font-size: clamp(2rem, 3vw, 2.75rem); }
+.l-case-line { font-size: 1.0625rem; color: var(--ink); margin: 0 0 0.75rem; max-width: 44ch; }
+.l-pair-small .verdict { font-size: clamp(1.6rem, 2.2vw, 2rem); }
+.l-more { margin-top: 2rem; }
+
+/* Agent: words left, the real trail right. */
+.l-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 4rem; align-items: center; }
+.l-trail ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.l-trail li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.75rem; padding: 0.7rem 0; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.975rem; }
+.l-trail li::before { content: counter(step); grid-row: span 2; color: var(--ink-3); font-variant-numeric: tabular-nums; font-weight: 600; }
+.l-trail li span { color: var(--ink); font-weight: 600; font-size: 0.9375rem; }
+.l-finding { margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); font-weight: 600; font-size: 1.0625rem; line-height: 1.45; }
+
+.l-facts { margin: 2rem 0 0; display: grid; gap: 0; max-width: 34rem; }
+.l-facts div { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--line); }
+.l-facts dt { color: var(--ink-3); }
+.l-facts dd { margin: 0; color: var(--ink); }
+
+.l-close { padding-bottom: 8rem; }
+
+@media (max-width: 900px) {
+  .l-pair, .l-split { grid-template-columns: 1fr; gap: 1.25rem; }
+}
+@media (max-width: 760px) {
+  .l-sec { align-items: flex-end; padding: 52vh 0 4rem; }
+  .l-hero { padding-top: 56vh; }
+  .l-how { padding: 0; }
+  .l-sticky { align-items: flex-start; padding: 40vh 0 2rem; }
+  .l-steps li { font-size: 1rem; padding: 0.55rem 0 0.55rem 2.9rem; }
+  .l-steps li::before { top: 0.45rem; width: 1.9rem; height: 1.9rem; }
+  .l-how .l-note { display: none; }
+  .l-how h2 { margin-bottom: 0.25rem; }
+  .l-proof { padding: 5rem 0; }
+  .l-proof, .l-sec[data-scene="agent"], .l-sec[data-scene="chain"] { align-items: flex-start; padding-top: 5rem; }
+  .landing h1 { font-size: clamp(2.4rem, 10vw, 3.25rem); }
+  .l-facts div { grid-template-columns: 1fr; gap: 0.15rem; }
+  .l-actions .button { flex: 1 1 100%; }
+  .l-panel { padding: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-stage canvas, [data-enter] > * { animation: none; }
+}

@@ -26,3 +26,4 @@ data/store/agent-words/
 
 .vercel
 .env*
+.taste-skill/
