@@ -22,6 +22,8 @@ Live site: https://cerberus-mocha.vercel.app · Code: https://github.com/patrick
 5. **The agent:** `/token/<mint>` (for example the BONK link on the site) shows the AI review with every tool call it made, and `/create` turns one sentence into an exact rule.
 6. **Who signs:** every lock page has a "Who signs?" panel with the checker key, the 48-hour key-change notice and the program's upgrade status.
 
+**Why not a time-weighted price (TWAP) in the lock itself?** A TWAP measures price only, so it still pays on wash-traded or team-funded buying. Cerberus adds who traded and where their money came from (trader and team-funding screens on CoinGecko trades and wallet transfers, plus an AI review), and records each decision publicly on Solana, so a team can prove its unlock was earned.
+
 ## Screenshots
 
 | | |
