@@ -403,3 +403,7 @@ html.lenis, html.lenis body { height: auto; }
 .co .co-link-alt { display: block; width: fit-content; margin-top: 0; font-size: 0.875rem; color: var(--ink-3); }
 /* On phones the pinned stage has no room for a second link: the live payout alone. */
 @media (max-width: 900px) { .co .co-link-alt { display: none; } }
+/* The main link on its own block, so the step text ends its own paragraph and text-wrap: pretty can lift a lone last word. */
+.co p > .co-link:not(.co-link-alt) { display: block; width: fit-content; }
+/* 320px phones: the four stacked steps are taller than one screen. Let the pinned stage grow, so when the pin ends it scrolls up and step 4 shows in full instead of spilling under the next block. */
+@media (max-width: 360px) { .l-stage { height: auto; min-height: 100svh; } }
