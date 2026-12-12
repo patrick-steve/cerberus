@@ -20,7 +20,7 @@ const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 const MODEL = "claude-opus-5-5";
 const CG_BUDGET = 320; // CoinGecko network calls one review may make
-const WRAP_UP_MS = 170_000, HARD_STOP_MS = 265_000;
+const WRAP_UP_MS = 120_000, HARD_STOP_MS = 195_000, FINISH_MS = 75_000;
 
 export interface ReviewStep { tool: string; input: string; saw: string }
 export interface ReviewFinding { question: string; looked_at: string; found: string; weight: "clears" | "neutral" | "concern" }
@@ -87,7 +87,8 @@ export async function reviewToken(ctx: ReviewContext, opts: { context: Review["c
   const cgStart = stats.net;
   const overBudget = () => stats.net - cgStart > CG_BUDGET;
   // A serverless request has 300 seconds. After WRAP_UP_MS the tools stop working and ask the agent
-  // to submit what it has; a review still running at HARD_STOP_MS ends as "no review" (it holds nothing back).
+  // to submit what it has; if it is still running at HARD_STOP_MS, one short final call (FINISH_MS at most)
+  // gives it its own findings so far and asks for the review. Only if that fails too does it end as "no review".
   const t0 = Date.now();
   const late = () => Date.now() - t0 > WRAP_UP_MS;
   const LATE = "Time is up for this review: call submit_review now with what you have found, and say what you could not check.";
@@ -295,8 +296,34 @@ What the fixed checks found: ${ctx.deterministic}`;
     const finished = await Promise.race([loop, new Promise<false>((res) => { timer = setTimeout(() => res(false), HARD_STOP_MS); })]);
     clearTimeout(timer);
     if (!finished && !submitted) {
-      usage.costUsd = Math.round(((usage.input * 4 + usage.cacheRead * 0.2 + usage.output * 20) / 1e6) * 100) / 100;
-      return { ...base, ...empty("the review ran out of time"), steps, usage };
+      const found = steps.map((s, i) => `${i + 1}. ${s.tool} (${s.input}): ${s.saw}`).join("\n") || "nothing yet";
+      const finish = (async () => {
+        const last = client.beta.messages.toolRunner({
+          model: MODEL,
+          max_tokens: 8000,
+          max_iterations: 2,
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
+          output_config: { effort: "low" },
+          system: SYSTEM,
+          tools: [submit],
+          messages: [{ role: "user", content: `${user}\n\nYour investigation ran out of time. What your tools returned so far:\n${found}\n\nCall submit_review now, using only these results. Say in your findings what you could not check.` }],
+        });
+        for await (const m of last) {
+          usage.input += m.usage.input_tokens + (m.usage.cache_creation_input_tokens ?? 0);
+          usage.cacheRead += m.usage.cache_read_input_tokens ?? 0;
+          usage.output += m.usage.output_tokens;
+          stop = m.stop_reason;
+          if (submitted) break;
+        }
+        return true;
+      })().catch(() => false);
+      await Promise.race([finish, new Promise<false>((res) => { timer = setTimeout(() => res(false), FINISH_MS); })]);
+      clearTimeout(timer);
+      if (!submitted) {
+        usage.costUsd = Math.round(((usage.input * 4 + usage.cacheRead * 0.2 + usage.output * 20) / 1e6) * 100) / 100;
+        return { ...base, ...empty("the review ran out of time"), steps, usage };
+      }
     }
     usage.costUsd = Math.round(((usage.input * 4 + usage.cacheRead * 0.2 + usage.output * 20) / 1e6) * 100) / 100;
     if (stop === "refusal") return { ...base, ...empty("The agent declined to review this token."), steps, usage };
