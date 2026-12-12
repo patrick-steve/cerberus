@@ -12,6 +12,15 @@ Market data: [Data by CoinGecko API](https://www.coingecko.com/en/api). No price
 
 Live site: https://cerberus-mocha.vercel.app (Solana devnet; hosted on Vercel, store on Upstash Redis).
 
+## Try it in three minutes (no install)
+
+1. **The problem:** open the live site. The second screen is zesty, a real Streamflow lock that released 20M tokens on one glitched trade.
+2. **The replays:** `/cases` shows four real MetaDAO founder deals checked hour by hour, and three real Streamflow locks that opened on a spike.
+3. **The live watcher:** `/watcher` shows the 15-minute checks (a QStash schedule calls `/api/watch`), each decision and its Solana transaction.
+4. **A real early payout on Solana:** `/lock/Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj` is a devnet lock where the checker's verdict (on replayed CoinGecko data) was signed and the first slice was released in the same transaction.
+5. **The agent:** `/token/<mint>` (for example the ANT link on the site) shows the AI review with every tool call it made, and `/create` turns one sentence into an exact rule.
+6. **Who signs:** every lock page has a "Who signs?" panel with the checker key, the 48-hour key-change notice and the program's upgrade status.
+
 ## MetaDAO founder packages, replayed
 
 `/cases` runs the exact checker, every 15 minutes, over the hourly history of four MetaDAO tokens at 2× their ICO price (counterfactuals; the ICO price is never stored or shown), beside the teams' own 90-day-average rule. Scripts: `scripts/first-earned.ts`, `scripts/replay-ico.ts`, `scripts/twap90.ts`.
@@ -22,7 +31,7 @@ Live site: https://cerberus-mocha.vercel.app (Solana devnet; hosted on Vercel, s
 |---|---|
 | `/create` | Draft a lock: pick the token, milestones (multiples of its 7-day average, never a dollar price), hold window, release date and team wallets. The draft shows which markets count and which were dropped and why, warnings (mint or freeze authority, Token-2022, lookalike tokens, a single market, no team wallets), and the rule's fingerprint. Creating it writes the fingerprint into the onchain lock. Optional: describe the lock in words and an agent turns them into settings (needs an Anthropic key; off otherwise). |
 | `/lock/<address>` | The lock's public page: milestones and their status, every verdict with its evidence, a "Who signs?" panel (checker key, 48-hour key-change notice, pause state, release date, recipient, program upgrade status), the full rule with a fingerprint check, and a **Release after the date (anyone)** button once the date has passed. |
-| `/badge/<address>` | An SVG badge: "N of M milestones earned". |
+| `/badge/<address>` | An SVG badge: "N of M price targets met". |
 | `/check` | Look up a token's existing Streamflow price locks and what condition opens each one. |
 | `/token/<mint>` | The live market check for a token: markets counted, traders, trades, and where the top buyers' money came from. |
 | `/watcher` | The watcher's run log: every check it made, and what it recorded on chain. |
@@ -54,21 +63,57 @@ Native Rust program `earned_lock` on devnet: `AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNN
 
 ## The watcher
 
-`lib/watcher.ts` checks every lock marked for watching: it judges the next unreleased milestone, records EARNED or a changed verdict on chain (an unchanged NOT YET at most every 6 hours), saves the evidence, and releases locks whose date has passed. Run it with `npm run watch` (a pass every 15 minutes), or call `GET /api/watch` with `Authorization: Bearer $WATCH_SECRET` from a scheduler.
+`lib/watcher.ts` checks every lock marked for watching: it judges the next unreleased milestone, records EARNED or a changed verdict on chain (an unchanged NOT YET at most every 6 hours), saves the evidence, and releases locks whose date has passed. On the live site an Upstash QStash schedule calls `POST /api/watch` (with `Authorization: Bearer $WATCH_SECRET`) every 15 minutes; locally, run `npm run watch`. A Redis lease stops two passes from overlapping.
 
 ## Run it locally
 
+Needs Node 22+. Settings go in `.env.local` (gitignored); copy `.env.example` to start.
+
+**Level 1: read-only, with only a CoinGecko key.** Every page renders, `/check`, `/token/<mint>` and `/cases` work, and `/create` drafts a rule and reads it back. Creating a lock needs level 2.
+
 ```bash
 npm install
-cp .env.example .env      # then fill in COINGECKO_API_KEY (CoinGecko Pro / onchain endpoints)
-# secrets/payer.local.json  devnet payer keypair (fund with devnet SOL)
-# secrets/checker.local     checker signing key
-npm run dev               # http://localhost:3000
-npm run test:checker      # 13 offline checker cases
+cp .env.example .env.local      # set COINGECKO_API_KEY (a CoinGecko Pro key: the onchain endpoints)
+npm run dev                     # http://localhost:3000
+npm run test:checker            # 13 offline checker cases, no key needed
 npm run typecheck
 ```
 
-Optional: `ANTHROPIC_API_KEY` turns on the words-to-settings agent on `/create` (Claude Opus 5.5, structured output; the team's words are treated as data, never instructions).
+Without Redis settings the app stores rules, verdicts and runs as JSON files under `data/store`. Lock pages read Solana devnet directly, so the existing locks show up locally too.
+
+**Level 2: your own locks, with your own program.** The deployed program pins our checker key, so for your own verdicts deploy your own copy and pin your own key:
+
+```bash
+# 1. a devnet payer
+solana-keygen new -o secrets/payer.local.json
+solana airdrop 2 $(solana-keygen pubkey secrets/payer.local.json) --url devnet
+# 2. build and deploy the program (Agave CLI + platform tools; devnet needs sBPF v3)
+cd program && cargo build-sbf --arch v3 && cd ..
+solana program deploy program/target/deploy/earned_lock.so --url devnet --keypair secrets/payer.local.json
+# 3. point the app at it: set LOCK_PROGRAM_ID=<the printed program id> in .env.local
+# 4. end-to-end test: creates secrets/checker.local (a 32-byte hex seed) if missing,
+#    pins its public key in your program's config, locks a test token, records a signed
+#    verdict and releases the first slice
+npm run e2e
+npm run watch                   # the watcher: a pass every 15 minutes
+```
+
+**Settings**
+
+| Variable | Needed for | Notes |
+|---|---|---|
+| `COINGECKO_API_KEY` | everything | CoinGecko Pro key; sent as a header, never in a URL |
+| `ANTHROPIC_API_KEY` | `/create` words-to-settings, the AI reviewer | optional; both are off without it |
+| `LOCK_PROGRAM_ID` | your own program | defaults to the deployed devnet program |
+| `PAYER_FILE` or `PAYER_SECRET_JSON` | creating locks, recording verdicts | devnet keypair file (default `secrets/payer.local.json`) or its JSON array |
+| `CHECKER_SECRET_FILE` or `CHECKER_SECRET_HEX` | signing verdicts | 32-byte ed25519 seed as hex (default `secrets/checker.local`) |
+| `SOLANA_RPC` | devnet reads and writes | defaults to the public devnet RPC |
+| `MAINNET_RPC` | reading the token's mint and Streamflow locks | defaults to the public mainnet RPC |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | hosted store | Upstash Redis; keys are prefixed `cerberus:`. Without them, JSON files |
+| `WATCH_SECRET` (or `CRON_SECRET`) | `/api/watch` | bearer token the scheduler sends |
+| `QSTASH_TOKEN`, `QSTASH_URL` | the 15-minute schedule | set by Vercel's Upstash QStash integration; `POST /api/watch/schedule` (with `WATCH_SECRET`) creates the schedule from the host |
+
+**Hosting** (what the live site runs): Vercel for the app, Upstash Redis for the store, an Upstash QStash schedule that calls `/api/watch` every 15 minutes, and a daily Vercel cron (`vercel.json`) as a backstop. A lease in Redis makes sure two passes never run at once.
 
 ## Layout
 
