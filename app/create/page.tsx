@@ -6,6 +6,7 @@ import { createDevnetLock, webLocksLastHour } from "@/lib/chain/createLock";
 import { COPY } from "@/lib/copy";
 import { agentAvailable, settingsFromWords, AgentSettings } from "@/lib/agent";
 import { WorkingButton } from "./Working";
+import { WalletLock } from "./WalletLock";
 import { MintField } from "@/components/MintField";
 import { plainReadBack, plainWarning } from "@/lib/plain";
 import { short4 } from "@/lib/addr";
@@ -199,6 +200,8 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
                 <WorkingButton label="Create the lock" working="Creating the lock on Solana's test network." />
               </form>
               <p className="try-line">Try it free: we create a test token and lock it for you, with no wallet needed.</p>
+              <h3 className="p-h3">Or own it with your wallet</h3>
+              <WalletLock hash={d.hash} />
             </section>
           )}
 
