@@ -89,19 +89,22 @@ export default function Home() {
       {/* 2. The problem as one picture: the real zesty lock, 9 Jul 2025 (zesty case, N22). */}
       <section className="l-screen l-problem" data-scene="problem" aria-labelledby="problem-h">
         <h2 id="problem-h" className="l-head">One tiny trade. 90 seconds. 20 million tokens.</h2>
-        <figure className="l-tl" data-draw>
+        {/* The chain, one beat each (marketing, checked against N47 to N50): the deal, the crumb, the rounding, the release, then the so what. A sequence: no beat claims the rounding caused the release. */}
+        <figure className="l-tl l-tl-4" data-draw>
           <ol className="l-tl-steps">
-            <li className="n1"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>Someone bought a crumb of the token, for less than a cent.</p></li>
+            <li className="n0"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>The deal: the lock would release 20 million tokens when the price reached its target, almost 3 times the real price at the time.</p></li>
+            <li className="n1"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>A trading bot with no link to the lock’s owner bought a crumb of the token, for less than a cent.</p></li>
             <li className="n2">
               <span className="l-tl-mark" aria-hidden="true"><i className="l-tl-spike" /><b className="l-tl-big">37×</b></span>
-              <p>One market showed its price 37 times higher than everywhere else.</p>
+              <p>Rounding made that one tiny trade show a price 37 times the real one, on one market.</p>
             </li>
-            <li className="n3"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /><b className="l-tl-big">20M</b></span><p>90 seconds later, the team&rsquo;s lock released 20 million tokens.</p></li>
+            <li className="n3"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /><b className="l-tl-big">20M</b></span><p>90 seconds later, the lock released the 20 million tokens. 17 seconds after that, they were in the owner&rsquo;s wallet.</p></li>
           </ol>
           <span className="l-tl-span" aria-hidden="true"><b>90 s</b></span>
+          <p className="l-sowhat"><b>The real price never reached the target. Not in the next 15 hours.</b> The tokens were released for growth that never happened, and 20 million tokens meant to stay locked could now be sold.</p>
           <figcaption>A real lock on a popular Solana lock service, Streamflow, 9 Jul 2025.</figcaption>
         </figure>
-        <p className="l-take">A lock like this opens on a single price reading. Nothing checks whether that price was real, or whether it lasted.</p>
+        <p className="l-take">A lock like this opens on a single price reading. It doesn&rsquo;t check whether the price was real, or whether it lasted. <span className="l-take-c">Cerberus checks both.</span></p>
         <a className="l-link" href={tx(z.txs.withdrawal)}>See it on the Solana record<span aria-hidden="true"> →</span></a>
       </section>
 

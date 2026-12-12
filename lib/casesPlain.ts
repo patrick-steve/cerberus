@@ -28,6 +28,7 @@ export interface CasePlain {
   happened: string;
   second?: { head: string; text: string }; // "Their own rule" (deals) or "Under Cerberus" (spikes)
   note?: string;
+  sowhat?: [string, string]; // the "so what", set apart in the withheld tone: [bold lead, rest]
   evidence?: string[];
   txs?: boolean; // show the transaction links as evidence
 }
@@ -70,7 +71,9 @@ export const CASE_PLAIN: Record<string, CasePlain> = {
     kind: "spike",
     meaning: "One trade worth less than a cent released 20 million tokens. Under Cerberus, they would have stayed locked through the spike.", // N20, N22
     badges: [{ text: "The real lock: Opened", tone: "withheld" }, { text: "Under Cerberus: Would have stayed locked", tone: "neutral" }],
-    happened: "On 9 Jul 2025, someone bought a crumb of zesty for less than a cent. One market showed a price 37 times higher than the real one. 90 seconds later, the lock released 20 million tokens.",
+    // The chain in marketing's checked words (N47, N22, N50, N48, N49): a sequence, never "the rounding caused the release".
+    happened: "The deal: the lock would release 20 million tokens when the price reached its target, almost 3 times the real price at the time. A trading bot with no link to the lock’s owner bought a crumb of the token, for less than a cent. Rounding made that one tiny trade show a price 37 times the real one, on one market. 90 seconds later, the lock released the 20 million tokens. 17 seconds after that, they were in the owner\u2019s wallet.",
+    sowhat: ["The real price never reached the target. Not in the next 15 hours.", "The tokens were released for growth that never happened, and 20 million tokens meant to stay locked could now be sold."],
     second: { head: "Under Cerberus", text: "Checked at the second the real lock opened: the price had been at or above the lock’s own target in 0 of 166 traded hours that week. Not even close." },
     evidence: ["Markets used: 2 trusted markets.", "Hours with trades that week: 166 of 167."],
     txs: true,

@@ -271,3 +271,55 @@ html.lenis, html.lenis body { height: auto; }
   .l-reveal .w { color: var(--ink); }
   .l-link::after, .l-link span { transition: none; }
 }
+
+/* Problem screen, four beats: the deal comes first and stays quiet; the 90 s bracket spans beats 3 to 4;
+   the "so what" sits apart in the withheld tone. */
+.l-tl-4 .l-tl-steps { --gap: var(--s-500); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.l-tl-4 .l-tl-steps p { font-size: 1.125rem; line-height: 1.625rem; max-width: 24ch; }
+.l-tl-4 .n0 p { color: var(--ink-3); }
+.l-tl-4 .n0 .l-tl-dot { width: 0.625rem; height: 0.625rem; background: var(--stage); box-shadow: inset 0 0 0 1.5px var(--ink-3); transform: translate(-0.1875rem, 50%); }
+.l-tl-4 .l-tl-big { font-size: 6rem; left: var(--s-300); }
+.l-tl-4 .l-tl-span { left: calc(2 * ((100% - 3 * var(--gap, var(--s-500))) / 4 + var(--s-500))); width: calc((100% - 3 * var(--s-500)) / 4 + var(--s-500)); }
+.l-sowhat { margin: var(--s-600) 0 0; padding: var(--s-300) var(--s-400); border-radius: var(--r-2xl); background: var(--withheld-soft); text-align: left; font-size: 1.25rem; line-height: 1.875rem; color: var(--ink); text-wrap: pretty; }
+.l-sowhat b { color: var(--withheld); font-weight: 700; }
+.l-tl-4 figcaption { margin-top: var(--s-300); text-align: left; }
+.l-take-c { color: var(--earned); font-weight: 700; white-space: nowrap; }
+.draw-ready .l-tl[data-draw] .n0 .l-tl-dot { transition-delay: 0ms; }
+.draw-ready .l-tl[data-draw] .l-sowhat { opacity: 0; transition: opacity 700ms var(--ease) 1500ms; }
+.draw-ready .l-tl[data-draw].is-in .l-sowhat { opacity: 1; }
+@media (min-width: 761px) {
+  .l-screen.l-problem:has(.l-tl-4) { --tl-h: 8rem; }
+  .l-problem .l-tl-4 .l-tl-steps li { padding-top: calc(var(--tl-h) + var(--s-500)); }
+  .l-problem .l-tl-4 { margin-top: var(--s-600); }
+  .l-problem .l-tl-4 .l-tl-span { top: calc(var(--tl-h) + var(--s-300)); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .l-tl-4 .l-tl-steps { --gap: var(--s-300); }
+  .l-tl-4 .l-tl-big { font-size: 3.75rem; left: var(--s-200); }
+  .l-tl-4 .l-tl-steps p { font-size: 1rem; line-height: 1.5rem; }
+  .l-tl-4 .l-tl-span { left: calc(2 * ((100% - 3 * var(--s-300)) / 4 + var(--s-300))); width: calc((100% - 3 * var(--s-300)) / 4 + var(--s-300)); }
+}
+@media (max-width: 760px) {
+  .l-tl-4 .l-tl-steps { grid-template-columns: 1fr; }
+  .l-tl-4 .l-tl-big { font-size: 3.5rem; }
+  .l-tl-4 .n0 .l-tl-dot { transform: translate(-50%, 0); }
+  .l-tl-4 .l-tl-steps p { font-size: 1rem; line-height: 1.5rem; }
+  .l-sowhat { margin-top: var(--s-500); padding: var(--s-300); font-size: 1.0625rem; line-height: 1.625rem; }
+  .l-take-c { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .draw-ready .l-tl[data-draw] .l-sowhat { opacity: 1; transition: none; } }
+/* Fit: the four-beat problem screen stays one screen at 1440x900. */
+.l-tl-4 .l-tl-steps p { max-width: none; }
+.l-sowhat { margin-top: var(--s-400); }
+.l-tl-4 figcaption { margin-top: var(--s-200); }
+.l-problem:has(.l-tl-4) .l-take { margin-top: var(--s-400); }
+@media (min-width: 761px) {
+  .l-screen.l-problem:has(.l-tl-4) { --tl-h: 6.5rem; }
+  .l-problem .l-tl-4 .l-tl-steps li { padding-top: calc(var(--tl-h) + var(--s-400) + var(--s-75)); }
+  .l-problem .l-tl-4 { margin-top: var(--s-500); }
+  .l-problem .l-tl-4 .l-tl-span { top: calc(var(--tl-h) + var(--s-200) + var(--s-50)); }
+  .l-tl-4 .l-tl-big { font-size: 5rem; bottom: var(--s-200); }
+}
+@media (min-width: 761px) and (max-width: 1100px) { .l-tl-4 .l-tl-big { font-size: 3.75rem; } }
+@media (min-width: 761px) { .l-sowhat { padding-block: var(--s-200); } }
+.l-sowhat { max-width: none; }
