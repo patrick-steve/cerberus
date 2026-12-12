@@ -128,6 +128,9 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
     line: "Cerberus’s checker approved this lock on past CoinGecko data for USELESS: from 4 to 11 Sep 2026, the price held twice its earlier average in 168 of 168 traded hours. 10 million test tokens were released in the same transaction. An invented rule on Solana’s test network; USELESS’s team doesn’t use Cerberus, and no USELESS tokens moved.",
     label: "An invented Cerberus rule on USELESS, replayed on CoinGecko data for 4 to 11 Sep 2026. A test token stands in for USELESS: no USELESS tokens moved.",
   },
+  Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7: {
+    label: "A live rule on USELESS, checked by the watcher on CoinGecko data as it comes in. The lock holds a test token, so no USELESS tokens move, and USELESS\u2019s team doesn\u2019t use Cerberus. Demo setting: a 24 hour hold instead of 7 days.",
+  },
   Hhn3RmbXsiHeP9cBqQLG8EYCsiQAQe65jJB3Y7b1TfhN: {
     title: "Live demo lock on BONK (test token)",
     line: "Watches BONK’s real market. The locked tokens are test tokens. Demo setting: a 2 hour hold instead of 7 days. Once a hold ends, the AI reviews the lock on its own every 6 hours.",

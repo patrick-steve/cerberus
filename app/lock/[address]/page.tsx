@@ -152,7 +152,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
         {meta?.createdBy === "wallet" && meta?.owner && <p className="p-owned"><i className="p-dot locked" aria-hidden="true" />Owned by wallet <a className="mono" href={ex("address", meta.owner)}>{short(meta.owner)}</a></p>}
         {!lock.fallbackDone && <p className="p-lede">Anything not paid out is released on {when(lock.fallbackTs)}. After that, anyone can release it.</p>}
         {staged ? <p className="p-label p-label-strong">{STAGED_LABEL}</p> : (LOCK_PLAIN[address]?.label ?? meta?.label) && <p className="p-label">{LOCK_PLAIN[address]?.label ?? meta?.label}</p>}
-        {notUserCaption(meta?.token) && <p className="p-label"><strong>{notUserCaption(meta?.token)}.</strong></p>}
+        {notUserCaption(meta?.token) && !/doesn’t use Cerberus/.test(LOCK_PLAIN[address]?.label ?? "") && <p className="p-label"><strong>{notUserCaption(meta?.token)}.</strong></p>}
       </header>
 
       <nav aria-label="On this page"><ul className="p-jump">
