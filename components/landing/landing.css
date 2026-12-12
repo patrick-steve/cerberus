@@ -82,8 +82,8 @@ html.lenis, html.lenis body { height: auto; }
 .draw-ready .l-tl[data-draw].is-in .l-tl-big, .draw-ready .l-tl[data-draw].is-in .l-tl-dot { opacity: 1; }
 
 /* 3. How big: two figures side by side, a hairline between them. */
-.l-figs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: var(--s-800); }
-.l-fig { margin: 0; padding: 0 var(--s-700); display: flex; flex-direction: column; align-items: center; }
+.l-figs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 72rem; margin: var(--s-800) auto 0; }
+.l-fig { width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 0 var(--s-700); display: flex; flex-direction: column; align-items: center; }
 .l-fig + .l-fig { border-left: 1px solid var(--line); }
 .l-fig-n { display: block; font-size: 8rem; line-height: 1; font-weight: 600; letter-spacing: -0.045em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .l-fig-n small { display: block; font-size: 2.25rem; line-height: 2.5rem; letter-spacing: -0.02em; color: var(--ink-3); margin-top: var(--s-100); }
@@ -151,17 +151,33 @@ html.lenis, html.lenis body { height: auto; }
 .l-for-one h3 { font-size: 1.75rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); margin: 0; text-wrap: balance; }
 .l-for-one p { font-size: 1.125rem; line-height: 1.75rem; color: var(--ink-2); margin: var(--s-150, 0.75rem) 0 0; text-wrap: pretty; }
 
-/* B. Built on CoinGecko and Solana: plain questions lead; each CoinGecko endpoint sits under its answer in small mono. */
+/* B. Built on CoinGecko and Solana. CoinGecko: the four questions as a numbered flow whose rail draws on once,
+   each endpoint a quiet mono pill, ending in the one thing that is published. Solana: three raised panels. */
 .l-built { justify-content: flex-start; }
-.l-built-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-800); width: 100%; max-width: 88rem; margin: var(--s-700) auto 0; text-align: left; }
-.l-built h3 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; color: var(--ink-3); margin: 0 0 var(--s-200); }
-.l-qs { list-style: none; margin: 0; padding: 0; }
-.l-qs li { padding: var(--s-300) 0; border-top: 1px solid var(--line); }
-.l-qs b { display: block; font-size: 1.375rem; line-height: 1.875rem; font-weight: 700; color: var(--ink); }
-.l-qs p { margin: var(--s-75) 0 0; font-size: 1.0625rem; line-height: 1.625rem; color: var(--ink-2); max-width: 60ch; text-wrap: pretty; }
-.l-qs code { display: block; margin-top: var(--s-100); font-size: 0.8125rem; line-height: 1.25rem; color: var(--ink-3); overflow-wrap: normal; }
-.l-built-note { margin: var(--s-200) 0 0; padding-top: var(--s-300); border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.5rem; color: var(--ink-2); max-width: 60ch; }
-.l-built-note a { color: var(--ink-2); }
+.l-built-cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-800); width: 100%; max-width: 88rem; margin: var(--s-700) auto 0; text-align: left; align-items: start; }
+.l-built h3 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 var(--s-500); text-wrap: balance; }
+.l-flow { position: relative; padding-left: 4rem; }
+.l-flow::before { content: ""; position: absolute; left: 1.375rem; top: 1.5rem; bottom: 2.5rem; width: 1px; background: var(--ink-3); transform-origin: 50% 0; }
+.l-flow ol { list-style: none; margin: 0; padding: 0; }
+.l-flow li { position: relative; padding-bottom: var(--s-600); }
+.l-flow-n { position: absolute; left: -4rem; top: -0.125rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--stage); box-shadow: inset 0 0 0 1px var(--ink-3); display: grid; place-items: center; font-family: var(--mono); font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
+.l-flow b { display: block; font-size: 1.625rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); }
+.l-flow p { margin: var(--s-75) 0 0; font-size: 1.125rem; line-height: 1.75rem; color: var(--ink-2); max-width: 56ch; text-wrap: pretty; }
+.l-ep { display: inline-flex; flex-wrap: wrap; align-items: center; margin-top: var(--s-200); padding: 0.375rem 0.875rem 0.375rem 0.75rem; border-radius: var(--r-full); background: var(--raised-2); font-size: 0.8125rem; line-height: 1.25rem; color: var(--ink-2); }
+.l-ep::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--lamp); margin-right: 0.625rem; flex: none; }
+.l-flow-end { position: relative; padding: var(--s-300) var(--s-400); background: var(--raised); border-radius: var(--r-2xl); }
+.l-flow-end .l-flow-n { left: calc(-4rem + 0.75rem); top: calc(50% - 0.625rem); width: 1.25rem; height: 1.25rem; background: var(--lamp); box-shadow: 0 0 0 0.375rem color-mix(in oklch, var(--lamp) 22%, transparent); }
+.l-flow-end p { margin: 0; font-size: 1.125rem; line-height: 1.75rem; color: var(--ink); max-width: 56ch; }
+.l-flow-end a { color: var(--ink-2); }
+/* Draw on once (Scroll.tsx adds is-in; reduced motion shows it all at once). */
+.draw-ready .l-flow[data-draw]::before { transform: scaleY(0); transition: transform 1400ms var(--ease); }
+.draw-ready .l-flow[data-draw] li, .draw-ready .l-flow[data-draw] .l-flow-end { opacity: 0; transform: translateY(0.5rem); transition: opacity 500ms var(--ease), transform 500ms var(--ease); transition-delay: calc(var(--i, 4) * 280ms); }
+.draw-ready .l-flow[data-draw].is-in::before { transform: scaleY(1); }
+.draw-ready .l-flow[data-draw].is-in li, .draw-ready .l-flow[data-draw].is-in .l-flow-end { opacity: 1; transform: none; }
+.l-sol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-200); }
+.l-sol li { padding: var(--s-400); background: var(--raised); border-radius: var(--r-2xl); }
+.l-sol b { display: block; font-size: 1.375rem; line-height: 1.875rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.l-sol p { margin: var(--s-100) 0 0; font-size: 1.0625rem; line-height: 1.625rem; color: var(--ink-2); text-wrap: pretty; }
 
 /* 6. The AI helper: one statement, set large. */
 .l-agent { min-height: 80vh; min-height: 80svh; }
@@ -244,8 +260,17 @@ html.lenis, html.lenis body { height: auto; }
   .l-huge { font-size: 2.25rem; line-height: 2.625rem; letter-spacing: -0.02em; }
   .l-panel { padding: var(--s-300); border-radius: var(--r-2xl); }
   .l-panel h3, .l-for-one h3 { font-size: 1.375rem; line-height: 1.875rem; }
-  .l-panel p, .l-for-one p, .l-qs p { font-size: 1rem; line-height: 1.5rem; }
-  .l-qs b { font-size: 1.125rem; line-height: 1.625rem; }
+  .l-panel p, .l-for-one p { font-size: 1rem; line-height: 1.5rem; }
+  .l-flow { padding-left: 3.25rem; }
+  .l-flow::before { left: 1.125rem; }
+  .l-flow-n { left: -3.25rem; width: 2.25rem; height: 2.25rem; }
+  .l-flow-end .l-flow-n { left: calc(-3.25rem + 0.5rem); }
+  .l-flow b { font-size: 1.25rem; line-height: 1.75rem; }
+  .l-flow p, .l-flow-end p, .l-sol p { font-size: 1rem; line-height: 1.5rem; }
+  .l-flow-end { padding: var(--s-200) var(--s-300); }
+  .l-sol li { padding: var(--s-300); }
+  .l-sol b { font-size: 1.125rem; line-height: 1.625rem; }
+  .l-built h3 { font-size: 1.25rem; line-height: 1.75rem; margin-bottom: var(--s-300); }
   .l-close { padding-top: calc(var(--nav-h) + var(--s-100)); }
   .l-close .l-slot { height: 38svh; }
   .l-reveal { font-size: 2.25rem; line-height: 2.5rem; letter-spacing: -0.02em; }

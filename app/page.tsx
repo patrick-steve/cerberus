@@ -226,20 +226,26 @@ export default function Home() {
         <div className="l-built-cols">
           <div className="l-built-cg">
             <h3>{BUILT.cgHead}</h3>
-            <ol className="l-qs">
-              {BUILT.cg.map(([q, a, ep]) => (
-                <li key={q}>
-                  <b>{q}</b>
-                  <p>{a}</p>
-                  <code>{ep.split("/").map((part, i) => <span key={i}>{i > 0 && <>/<wbr /></>}{part}</span>)}</code>
-                </li>
-              ))}
-            </ol>
-            <p className="l-built-note">{BUILT.cgNote} <a href={COPY.attributionUrl}>{COPY.attribution}</a>.</p>
+            <div className="l-flow" data-draw>
+              <ol>
+                {BUILT.cg.map(([q, a, ep], i) => (
+                  <li key={q} style={{ "--i": i } as React.CSSProperties}>
+                    <span className="l-flow-n" aria-hidden="true">{i + 1}</span>
+                    <b>{q}</b>
+                    <p>{a}</p>
+                    <code className="l-ep">{ep.split("/").map((part, k) => <span key={k}>{k > 0 && <>/<wbr /></>}{part}</span>)}</code>
+                  </li>
+                ))}
+              </ol>
+              <div className="l-flow-end">
+                <span className="l-flow-n" aria-hidden="true" />
+                <p>{BUILT.cgNote} <a href={COPY.attributionUrl}>{COPY.attribution}</a>.</p>
+              </div>
+            </div>
           </div>
           <div className="l-built-sol">
             <h3>{BUILT.solHead}</h3>
-            <ul className="l-qs">
+            <ul className="l-sol">
               {BUILT.sol.map(([b, t]) => (
                 <li key={b}>
                   <b>{b}</b>
