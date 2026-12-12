@@ -15,7 +15,7 @@ import { canonicalRule, Rule } from "./checker/rule";
 import { check, publicEvidence } from "./checker/check";
 import { explain, REASON_LABEL, Reason } from "./checker/reasons";
 import { agentAvailable } from "./agent";
-import { reviewToken, saveReview, latestReview, Review, REVIEW_LIMITS } from "./reviewer";
+import { reviewToken, saveReview, latestReview, Review, ReviewContext, REVIEW_LIMITS } from "./reviewer";
 
 const RECORD_EVERY = 6 * 3600;
 const MIN_SOL = 0.03;
@@ -41,11 +41,11 @@ export async function watchedLocks(): Promise<string[]> {
 
 /** One guarded pass: skipped (null) when another watcher holds the lease, so the PC watcher,
  *  the hosted schedule and the daily cron never write the same decision twice. */
-export async function watchOnce(only?: string[]): Promise<RunEntry[] | null> {
+export async function watchOnce(only?: string[], opts: { origin?: string } = {}): Promise<RunEntry[] | null> {
   const release = await storeLease("watch", 600);
   if (!release) return null;
   try {
-    const out = await watchPass(only);
+    const out = await watchPass(only, opts);
     await storeTouch("watch", Math.floor(Date.now() / 1000));
     return out;
   } finally {
@@ -53,7 +53,7 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[] | null> {
   }
 }
 
-async function watchPass(only?: string[]): Promise<RunEntry[]> {
+async function watchPass(only: string[] | undefined, opts: { origin?: string }): Promise<RunEntry[]> {
   const out: RunEntry[] = [];
   for (const address of only ?? (await watchedLocks())) {
     const meta = (await storeGet(keys.lockMeta(address))) ?? {};
@@ -88,21 +88,36 @@ async function watchPass(only?: string[]): Promise<RunEntry[]> {
       if (v.lock.releasedMask & (1 << t)) continue;
       const verdict = await check(effective, t, T, now);
       // The agent reviewer: only once the window has run, and it can only hold a slice back.
-      let review: Review | null = null, fresh = false, agentChanged = false;
+      let review: Review | null = null, fresh = false, agentChanged = false, reviewPending = false;
       if (agentAvailable() && verdict.reason !== Reason.WINDOW_NOT_ELAPSED && verdict.reason !== Reason.DATA_ERROR) {
         const prev = await latestReview(rule.mint);
         const maxAge = verdict.outcome === Outcome.EARNED ? 3600 : REVIEW_LIMITS.watcherEveryHours * 3600;
-        if (prev && !prev.error && now - prev.at < maxAge) review = prev;
+        // A failed review is not retried for an hour, so an outage can't run up the bill.
+        if (prev && now - prev.at < (prev.error ? Math.max(maxAge, 3600) : maxAge)) review = prev.error ? null : prev;
         else {
           const e = verdict.evidence;
-          review = await reviewToken({
+          const ctx: ReviewContext = {
             mint: rule.mint, symbol: meta.token, teamWallets: rule.team_wallets,
             pools: (meta.pools ?? rule.pools.map((p: string) => ({ address: p, name: p.slice(0, 6), dex: "" }))).map((p: any) => ({ ...p, kept: true, why: "counted by the fixed checks" })),
             deterministic: `${explain(verdict.reason, e)} Traders: ${e.traders24h ?? "n/a"} wallets made ${e.trades24h ?? "n/a"} trades in the latest ${e.tradeCoverageHours ?? "n/a"} hours of trades. Team-linked share of buying: ${e.teamBuyShare === null ? "n/a" : Math.round(e.teamBuyShare * 100) + "%"} (top 10 buyers, 2 hops, 30 days).`,
-          }, { context: "watcher", lock: address });
-          await saveReview(review); fresh = true;
+          };
+          if (opts.origin && process.env.VERCEL) {
+            // On the host a review (1 to 3 minutes) runs in its own request, so this pass stays
+            // inside its time limit. Until it lands, an earned slice waits: the agent can only hold back.
+            reviewPending = true;
+            review = prev && !prev.error ? prev : null;
+            await dispatchReview(opts.origin, ctx, address);
+          } else {
+            review = await reviewToken(ctx, { context: "watcher", lock: address });
+            await saveReview(review); fresh = true;
+          }
         }
-        if (verdict.outcome === Outcome.EARNED && review.withhold) {
+        if (verdict.outcome === Outcome.EARNED && reviewPending) {
+          out.push(await log({ ...base, tranche: t, outcome: "Waiting for review", reason: REASON_LABEL[verdict.reason as Reason], explanation: explain(verdict.reason, verdict.evidence),
+            action: "not paid yet: the price test passed, and the agent's review is running; it can hold the slice back, never release it. The next pass decides.", tx: null }));
+          break;
+        }
+        if (verdict.outcome === Outcome.EARNED && review?.withhold) {
           verdict.outcome = Outcome.WITHHELD; verdict.reason = Reason.AGENT_FLAGGED; agentChanged = true;
         }
       }
@@ -134,6 +149,20 @@ async function watchPass(only?: string[]): Promise<RunEntry[]> {
     }
   }
   return out;
+}
+
+/** Hand the review to /api/watch/review through QStash (no retries, so a review is paid for once).
+ *  At most one hand-off per token every 15 minutes. */
+async function dispatchReview(origin: string, ctx: ReviewContext, lock: string) {
+  const token = process.env.QSTASH_TOKEN, secret = process.env.WATCH_SECRET;
+  if (!token || !secret) return;
+  if (!(await storeLease(`review-dispatch-${ctx.mint}`, 900))) return; // left to expire on purpose
+  const base = (process.env.QSTASH_URL || "https://qstash.upstash.io").replace(/\/$/, "");
+  await fetch(`${base}/v2/publish/${origin}/api/watch/review`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "Upstash-Retries": "0", "Upstash-Timeout": "290s", "Upstash-Forward-Authorization": `Bearer ${secret}` },
+    body: JSON.stringify({ ctx, lock }),
+  }).catch(() => {});
 }
 
 export async function runLog(limit = 100): Promise<RunEntry[]> {

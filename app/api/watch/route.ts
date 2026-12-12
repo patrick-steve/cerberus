@@ -12,7 +12,7 @@ async function run(req: Request) {
   const allowed = [process.env.WATCH_SECRET, process.env.CRON_SECRET].filter((x): x is string => !!x && x.length >= 16);
   const auth = req.headers.get("authorization") ?? "";
   if (!allowed.some((s) => auth === `Bearer ${s}`)) return new Response("unauthorized", { status: 401 });
-  const entries = await watchOnce();
+  const entries = await watchOnce(undefined, { origin: new URL(req.url).origin });
   if (!entries) return Response.json({ skipped: "another watcher pass is running" });
   return Response.json({ passes: entries.length, entries: entries.map(({ outcome, reason, action, tx, lock, tranche }) => ({ lock, tranche, outcome, reason, action, tx })) });
 }
