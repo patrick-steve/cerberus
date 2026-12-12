@@ -21,7 +21,7 @@ export const REASON_LABEL: Record<Reason, string> = {
   [Reason.HELD]: "Held for the whole window",
   [Reason.WINDOW_NOT_ELAPSED]: "Window not over yet",
   [Reason.NOT_HELD]: "Did not hold",
-  [Reason.BELOW_NOW]: "Below the milestone right now",
+  [Reason.BELOW_NOW]: "Below the price target right now",
   [Reason.TOO_THIN]: "Too little trading to judge",
   [Reason.QUIET_NOW]: "No trades in the last minutes",
   [Reason.POOLS_DISAGREE]: "Pools disagree",
@@ -42,7 +42,7 @@ const dur = (h: number) => {
 };
 const sinceStart = (e: Evidence) =>
   e.sinceStartTradedMinutes > 0
-    ? ` In that time it was at or above the milestone in ${e.sinceStartAtOrAbove} of ${e.sinceStartTradedMinutes} traded minute${e.sinceStartTradedMinutes > 1 ? "s" : ""}.`
+    ? ` In that time it was at or above the price target in ${e.sinceStartAtOrAbove} of ${e.sinceStartTradedMinutes} traded minute${e.sinceStartTradedMinutes > 1 ? "s" : ""}.`
     : "";
 
 /** One deterministic sentence for the public page. The agent may add context; this is the floor. */
@@ -50,16 +50,16 @@ export function explain(reason: Reason, e: Evidence): string {
   const window = dur(e.windowHours);
   switch (reason) {
     case Reason.HELD:
-      return `Held at or above the milestone in ${e.hoursAtOrAbove} of ${e.tradedHours} traded hours over ${window}, across ${e.poolsUsed} pool${e.poolsUsed > 1 ? "s" : ""}, and still above it at check time.`;
+      return `Held at or above the price target in ${e.hoursAtOrAbove} of ${e.tradedHours} traded hours over ${window}, across ${e.poolsUsed} pool${e.poolsUsed > 1 ? "s" : ""}, and still above it at check time.`;
     case Reason.WINDOW_NOT_ELAPSED:
       return `The ${window.replace(" days", "-day").replace(" hours", "-hour")} hold window can't start before the lock did: only ${dur(e.windowElapsedHours)} of ${window} had passed.` + sinceStart(e);
     case Reason.NOT_HELD:
       return e.hoursAtOrAbove === 0
-        ? `Not held: at or above the milestone in 0 of ${e.tradedHours} traded hours over ${window}` +
+        ? `Not held: at or above the price target in 0 of ${e.tradedHours} traded hours over ${window}` +
             (e.minutesAtOrAbove > 0 ? ` (only ${e.minutesAtOrAbove} traded minute${e.minutesAtOrAbove > 1 ? "s" : ""} in the last ${dur(Math.round(e.minutesChecked / 60))}).` : ".")
-        : `Not held: at or above the milestone in ${e.hoursAtOrAbove} of ${e.tradedHours} traded hours over ${window}; the last unbroken run was ${dur(e.streakHours)}.`;
+        : `Not held: at or above the price target in ${e.hoursAtOrAbove} of ${e.tradedHours} traded hours over ${window}; the last unbroken run was ${dur(e.streakHours)}.`;
     case Reason.BELOW_NOW:
-      return `Held over the window, but below the milestone across pools in the last minutes. Checked again later.`;
+      return `Held over the window, but below the price target across pools in the last minutes. Checked again later.`;
     case Reason.TOO_THIN:
       return `Too little trading to judge: trades in ${e.tradedHours} of ${e.fullHours} hours.`;
     case Reason.QUIET_NOW:
@@ -71,7 +71,7 @@ export function explain(reason: Reason, e: Evidence): string {
     case Reason.DATA_ERROR:
       return `Market data could not be read, so nothing is released (the checker fails closed).`;
     case Reason.BASELINE_UNAVAILABLE:
-      return `No trading in the baseline window, so the milestone can't be measured.`;
+      return `No trading in the baseline window, so the price target can't be measured.`;
     case Reason.SELF_DRIVEN:
       return `${pct(e.teamBuyShare ?? 0)} of the buying in the last ${dur(e.tradeCoverageHours ?? 24)} came from team wallets or wallets they funded, so the rise doesn't count.`;
     case Reason.AGENT_FLAGGED:

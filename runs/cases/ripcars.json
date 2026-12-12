@@ -30,7 +30,7 @@
   "ours": {
     "outcome": "EARNED",
     "reason": "Held for the whole window",
-    "explanation": "Held at or above the milestone in 135 of 135 traded hours over 7 days, across 3 pools, and still above it at check time."
+    "explanation": "Held at or above the price target in 135 of 135 traded hours over 7 days, across 3 pools, and still above it at check time."
   },
   "evidence": {
     "windowHours": 168,

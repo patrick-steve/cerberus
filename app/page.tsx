@@ -99,7 +99,7 @@ export default function Home() {
         <figure className="l-tl l-tl-4" data-draw>
           <ol className="l-tl-steps">
             <li className="n0"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>The deal: the lock would release 20 million tokens when the price reached its target, almost 3 times the real price at that moment.</p></li>
-            <li className="n1"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>A trading bot with no link to the lock’s owner bought a crumb of the token, for less than a cent.</p></li>
+            <li className="n1"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>A crumb of the token, for less than a cent, was bought by a trading bot. <Link className="l-tl-check" href="/cases/zesty#buyer">We checked</Link> its whole history: no direct link to the lock’s owner.</p></li>
             <li className="n2">
               <span className="l-tl-mark" aria-hidden="true"><i className="l-tl-spike" /><b className="l-tl-big">37×</b></span>
               <p>Rounding made that one tiny trade show a price 37 times the real price at that moment, on one market.</p>

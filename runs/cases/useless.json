@@ -27,7 +27,7 @@
       "milestone": 2,
       "outcome": "EARNED",
       "reason": "Held for the whole window",
-      "explanation": "Held at or above the milestone in 168 of 168 traded hours over 7 days, across 2 pools, and still above it at check time.",
+      "explanation": "Held at or above the price target in 168 of 168 traded hours over 7 days, across 2 pools, and still above it at check time.",
       "evidence": {
         "windowHours": 168,
         "fullHours": 168,
@@ -57,7 +57,7 @@
       "milestone": 4,
       "outcome": "EARNED",
       "reason": "Held for the whole window",
-      "explanation": "Held at or above the milestone in 168 of 168 traded hours over 7 days, across 2 pools, and still above it at check time.",
+      "explanation": "Held at or above the price target in 168 of 168 traded hours over 7 days, across 2 pools, and still above it at check time.",
       "evidence": {
         "windowHours": 168,
         "fullHours": 168,
@@ -87,7 +87,7 @@
       "milestone": 8,
       "outcome": "NOT_YET",
       "reason": "Did not hold",
-      "explanation": "Not held: at or above the milestone in 0 of 168 traded hours over 7 days.",
+      "explanation": "Not held: at or above the price target in 0 of 168 traded hours over 7 days.",
       "evidence": {
         "windowHours": 168,
         "fullHours": 168,

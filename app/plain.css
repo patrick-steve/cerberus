@@ -318,3 +318,7 @@
 .p-top .p-share { margin-top: var(--s-200); }
 .p-page .p-take.p-wait { margin-top: var(--s-300); }
 .p-page .p-take.p-wait + .p-take { margin-top: var(--s-200); }
+
+/* zesty: what we checked about the tiny trade's buyer (marketing, 13 Dec). Landing links here as #buyer. */
+.p-buyer { margin-top: var(--s-400); padding-top: var(--s-300); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + var(--s-300)); }
+.p-buyer h3 { margin: 0 0 var(--s-200); font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: var(--ink); }

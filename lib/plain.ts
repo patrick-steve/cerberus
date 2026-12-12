@@ -25,7 +25,7 @@ export function plainWhy(reason: string, explanation: string): string | null {
   let m: RegExpMatchArray | null;
   switch (reason) {
     case "Window not over yet":
-      if ((m = explanation.match(/only (.+?) of (.+?) had passed\.(?: In that time it was at or above the milestone in (\d+) of (\d+) traded minutes?\.)?/))) {
+      if ((m = explanation.match(/only (.+?) of (.+?) had passed\.(?: In that time it was at or above the (?:milestone|price target) in (\d+) of (\d+) traded minutes?\.)?/))) {
         const so = m[3] !== undefined ? ` So far it was at or above the target in ${m[3]} of ${m[4]} traded minutes.` : "";
         return `Too early to tell. The lock started ${m[1]} ago, and the price has to hold for ${m[2]}.${so}`;
       }

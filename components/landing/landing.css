@@ -353,3 +353,7 @@ html.lenis, html.lenis body { height: auto; }
   .l-proof .l-table { margin-top: var(--s-500); }
   .l-proof .l-take.l-wait { max-width: 74ch; }
 }
+
+/* The zesty buyer line links to what we checked (/cases/zesty#buyer). */
+.l-tl-steps p a.l-tl-check { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.l-tl-steps p a.l-tl-check:hover { text-decoration-thickness: 2px; }

@@ -55,6 +55,12 @@ export default async function Case({ params }: { params: Promise<{ name: string 
         {txs.length > 0 && (
           <p className="p-txs">Transactions: {txs.map(([k, tx], i) => <span key={k}>{i > 0 && " · "}<a href={`https://solscan.io/tx/${tx}`}>{TX_PLAIN[k] ?? k}</a></span>)}</p>
         )}
+        {p.buyer && (
+          <div id="buyer" className="p-buyer">
+            <h3>{p.buyer.head}</h3>
+            <p>{p.buyer.text}</p>
+          </div>
+        )}
         <div className="strip-wrap p-strip"><HourStrip mask={c.evidence.hourMask} label={c.ours.explanation} /><StripLegend mask={c.evidence.hourMask} /></div>
         <p className="p-exact">The checker&rsquo;s exact words: {c.ours.reason}. {c.ours.explanation}</p>
       </section>
