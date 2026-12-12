@@ -91,3 +91,31 @@ export const keys = {
   lockMeta: (lock: string) => `locks/${lock}`,
   run: (id: string) => `runs/${id}`,
 };
+
+/** A short exclusive lease (Redis SET NX EX), so two watchers never run a pass at once.
+ *  Returns a release function, or null when another holder has it. Without Redis (local files),
+ *  there is only one process, so the lease is always granted. */
+export async function storeLease(name: string, seconds: number): Promise<(() => Promise<void>) | null> {
+  const r = kv();
+  if (!r) return async () => {};
+  const key = NS + "lease:" + checkKey(name);
+  const token = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const ok = await r.set(key, token, { nx: true, ex: seconds });
+  if (ok !== "OK") return null;
+  return async () => {
+    // release only if we still hold it (a slow pass may have outlived its lease)
+    if ((await r.get<string>(key)) === token) await r.del(key);
+  };
+}
+
+/** When the last watcher pass finished (unix seconds), from any watcher. */
+export async function storeTouch(name: string, at: number): Promise<void> {
+  const r = kv();
+  if (r) await r.set(NS + "beat:" + checkKey(name), String(at));
+}
+export async function storeBeat(name: string): Promise<number | null> {
+  const r = kv();
+  if (!r) return null;
+  const v = await r.get<string>(NS + "beat:" + checkKey(name));
+  return v ? Number(v) : null;
+}

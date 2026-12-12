@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { readLock } from "./chain/read";
 import { Outcome } from "./chain/program";
 import { recordVerdict, releaseAfterDate, payerSol } from "./chain/submit";
-import { storeGet, storeGetMany, storePut, storeList, keys } from "./store";
+import { storeGet, storeGetMany, storePut, storeList, storeLease, storeTouch, keys } from "./store";
 import { canonicalRule, Rule } from "./checker/rule";
 import { check, publicEvidence } from "./checker/check";
 import { explain, REASON_LABEL, Reason } from "./checker/reasons";
@@ -39,7 +39,21 @@ export async function watchedLocks(): Promise<string[]> {
   return ks.map((k) => k.slice("locks/".length)).filter((_, i) => metas[i]?.watch === true);
 }
 
-export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
+/** One guarded pass: skipped (null) when another watcher holds the lease, so the PC watcher,
+ *  the hosted schedule and the daily cron never write the same decision twice. */
+export async function watchOnce(only?: string[]): Promise<RunEntry[] | null> {
+  const release = await storeLease("watch", 600);
+  if (!release) return null;
+  try {
+    const out = await watchPass(only);
+    await storeTouch("watch", Math.floor(Date.now() / 1000));
+    return out;
+  } finally {
+    await release();
+  }
+}
+
+async function watchPass(only?: string[]): Promise<RunEntry[]> {
   const out: RunEntry[] = [];
   for (const address of only ?? (await watchedLocks())) {
     const meta = (await storeGet(keys.lockMeta(address))) ?? {};
