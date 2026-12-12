@@ -38,6 +38,7 @@ export default async function Case({ params }: { params: Promise<{ name: string 
           <h2>What happened</h2>
           <p>{p.happened}</p>
           {p.sowhat && <p className="p-sowhat"><b>{p.sowhat[0]}</b> {p.sowhat[1]}</p>}
+          {p.wait && <p className="p-take p-wait">{p.wait}</p>}
         </section>
         {p.second && (
           <section className="p-block">

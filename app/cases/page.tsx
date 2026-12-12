@@ -5,7 +5,7 @@ import "../plain.css";
 
 // Words: Longtail/pages-plain.md, "## /cases" (marketing), verbatim. Section 2 is the landing's 4-team block, word for word.
 export const metadata = { title: "Cases" };
-const LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus. This shows when Cerberus would have paid, not what they were actually paid. Data by CoinGecko API.";
+const LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus. This shows when Cerberus’s price test would have passed, not what they were actually paid. Data by CoinGecko API.";
 
 export default function Cases() {
   return (
@@ -38,6 +38,7 @@ export default function Cases() {
         <h3 className="p-h3">{PROOF.head}</h3>
         <p className="p-intro">{PROOF.sub}</p>
         <div className="p-proof"><ProofBlock link /></div>
+        <p className="p-take p-wait">{PROOF.wait}</p>
         <p className="p-take">{PROOF.takeaway}</p>
         <p className="p-take p-tradeoff"><b>{PROOF.tradeoff[0]}</b> {PROOF.tradeoff[1]}</p>
         <p className="p-label">{LABEL}</p>

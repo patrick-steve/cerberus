@@ -19,7 +19,7 @@ import { releaseAfterDate } from "@/lib/chain/submit";
 import { fmtDate } from "@/lib/cases";
 import { EvidencePanel } from "@/components/Evidence";
 import { storeBeat } from "@/lib/store";
-import { plainOutcome, plainWhy, plainHeldBack, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS, LOCK_PLAIN } from "@/lib/plain";
+import { plainOutcome, plainWhy, plainHeldBack, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS, LOCK_PLAIN, AI_REVIEW_LINK, walletTitle } from "@/lib/plain";
 import { gapWords } from "@/lib/addr";
 import "../../plain.css";
 
@@ -75,6 +75,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   const SHOWN = 3;
 
   const staged = meta?.token === "staged";
+  const reviewHref = rule && !staged ? `/token/${rule.mint}#review` : null;
   const m = lock.tranches.length;
   const newest = newestFirst[0];
   const lastEarned = [...v.verdicts].reverse().find((r) => r.outcome === Outcome.EARNED);
@@ -147,12 +148,14 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       {released === "0" && <div className="p-banner bad" role="alert"><p><b>Not released.</b> The release transaction failed on Solana&rsquo;s test network. Try again in a minute.</p></div>}
 
       <header className="p-top">
-        <p className="p-kicker">{plainTitle(meta?.title) ?? `Lock ${short(address)}`}</p>
+        <p className="p-kicker">{meta?.createdBy === "wallet" ? walletTitle(meta?.token) : plainTitle(meta?.title) ?? `Lock ${short(address)}`}</p>
         <h1 className={`p-statusline ${tone}`}>{status}</h1>
+        {reviewHref && <p className="p-ai"><Link href={reviewHref}>{AI_REVIEW_LINK}<span aria-hidden="true"> →</span></Link></p>}
         {meta?.createdBy === "wallet" && meta?.owner && <p className="p-owned"><i className="p-dot locked" aria-hidden="true" />Owned by wallet <a className="mono" href={ex("address", meta.owner)}>{short(meta.owner)}</a></p>}
         {!lock.fallbackDone && <p className="p-lede">Anything not paid out is released on {when(lock.fallbackTs)}. After that, anyone can release it.</p>}
         {staged ? <p className="p-label p-label-strong">{STAGED_LABEL}</p> : (LOCK_PLAIN[address]?.label ?? meta?.label) && <p className="p-label">{LOCK_PLAIN[address]?.label ?? meta?.label}</p>}
         {notUserCaption(meta?.token) && !/doesn’t use Cerberus/.test(LOCK_PLAIN[address]?.label ?? "") && <p className="p-label"><strong>{notUserCaption(meta?.token)}.</strong></p>}
+        <p className="p-share">Share this lock: in wallets and on X that support Solana Blinks, its link shows the lock&rsquo;s status. <a href={`/api/locks/${address}`} rel="nofollow">Status feed (JSON)<span aria-hidden="true"> →</span></a></p>
       </header>
 
       <nav aria-label="On this page"><ul className="p-jump">
@@ -187,6 +190,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       <section className="p-sec" aria-labelledby="decisions">
         <h2 id="decisions" className="p-h2">Every decision, newest first</h2>
         {lastRun && <p className="p-intro">Last check: {when(lastRun.at)}. {plainOutcome(lastRun.outcome)}. {lastRun.tx ? "Written to Solana." : "Noted here only: same decision as the last one written."} <Link href="/watcher">The watcher</Link></p>}
+        {reviewHref && <p className="p-intro p-ai-in"><Link href={reviewHref}>{AI_REVIEW_LINK}<span aria-hidden="true"> →</span></Link></p>}
         {v.verdicts.length === 0 && <p className="p-intro">No decisions yet. The checker writes one here each time it judges a price target, including &ldquo;not yet&rdquo;.</p>}
         <ol className="p-decs">{newestFirst.slice(0, SHOWN).map(decision)}</ol>
         {newestFirst.length > SHOWN && (

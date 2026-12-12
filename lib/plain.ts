@@ -136,3 +136,12 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
     line: "Watches BONK’s real market. The locked tokens are test tokens. Demo setting: a 2 hour hold instead of 7 days. Once a hold ends, the AI reviews the lock on its own every 6 hours.",
   },
 };
+
+/** Links to a token's AI review (build's words until marketing's arrive). */
+export const AI_REVIEW_LINK = "See the AI review of this token";
+/** On the landing there is no "this token" yet (draft, flagged to marketing). */
+export const AI_REVIEW_LANDING = "See the AI review of a live token";
+export const AI_REVIEW_DEMO_MINT = "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe"; // build switches this to BONK once the watcher's own review exists
+export const WATCHER_FINISHED = "Finished: no longer watched";
+/** Title for a lock made from someone's own wallet, so it can't be mistaken for a demo lock on the same token. */
+export const walletTitle = (sym?: string) => `${sym || "Token"} lock, owned by a wallet`;

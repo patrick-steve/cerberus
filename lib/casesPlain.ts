@@ -8,7 +8,7 @@ export const CASES_PAGE = {
   spikeIntro: "These locks, on a popular Solana lock service, Streamflow, released tokens on a single price reading. We checked the same moment the way Cerberus would.",
   spikeCols: ["Lock", "What happened", "Under Cerberus"],
   spikeRows: [
-    { name: "zesty", lock: "zesty, 9 Jul 2025", happened: "A trade worth less than a cent showed a price 37 times too high on one market. 90 seconds later, 20 million tokens were released.", under: "Would have stayed locked. The price had held the target in 0 of 166 traded hours that week." }, // N20, N22
+    { name: "zesty", lock: "zesty, 9 Jul 2025", happened: "A trade worth less than a cent showed a price 37 times the real price at that moment, on one market. 90 seconds later, 20 million tokens were released.", under: "Would have stayed locked. The price had held the target in 0 of 166 traded hours that week." }, // N20, N22
     { name: "0x", lock: "0x, 28 Aug 2026", happened: "Tiny buys every 6 to 9 seconds for 5 minutes. Across markets, the price over those 5 minutes was only 56% of the target. Within a day it was about a tenth of it.", under: "Would have stayed locked. The lock was 12 hours old, and the price has to hold a week." }, // N21
     { name: "fkeupw", lock: "FkeuPW, 1 Jul 2026", happened: "The lock opened 2 minutes after it was made. The owner sold all 784 million tokens 7 seconds after the tokens reached them, and the price fell 97% within the hour.", under: "Would have stayed locked. The lock was 2 minutes old, and the price has to hold a week." }, // N21
   ],
@@ -17,7 +17,7 @@ export const CASES_PAGE = {
 };
 
 export const NOT_TESTED = "This replays the price test only. The checks on real traders and team-funded buying need live trade lists, which CoinGecko keeps only for a short time.";
-export const dealLabel = (team: string) => `Replay on past price data, as of 12 Dec 2026. ${team} doesn’t use Cerberus. This shows when Cerberus would have paid, not what it was actually paid. The sale price isn’t shown. Data by CoinGecko API.`;
+export const dealLabel = (team: string) => `Replay on past price data, as of 12 Dec 2026. ${team} doesn’t use Cerberus. This shows when Cerberus’s price test would have passed, not what it was actually paid. The sale price isn’t shown. Data by CoinGecko API.`;
 export const SPIKE_LABEL = "Replay on past price data, using the lock’s own target (not shown). Price hold test only. Data by CoinGecko API.";
 
 export type Tone = "earned" | "withheld" | "neutral";
@@ -28,6 +28,7 @@ export interface CasePlain {
   happened: string;
   second?: { head: string; text: string }; // "Their own rule" (deals) or "Under Cerberus" (spikes)
   note?: string;
+  wait?: string; // MetaDAO deals: Cerberus changes the price test, not the minimum wait
   sowhat?: [string, string]; // the "so what", set apart in the withheld tone: [bold lead, rest]
   evidence?: string[];
   txs?: boolean; // show the transaction links as evidence
@@ -36,32 +37,36 @@ export interface CasePlain {
 export const CASE_PLAIN: Record<string, CasePlain> = {
   ripcars: {
     kind: "deal",
-    meaning: "Real growth. Cerberus would have paid Rip Cars’ founders 54 days before their own rule.", // N45
-    badges: [{ text: "Would have paid: 30 Aug 2026", tone: "earned" }],
-    happened: "Rip Cars sold its token to the public on a Solana launch platform, MetaDAO. Its price doubled and held there for months. Under Cerberus, the first share would have been paid at the first check after a full week at double: 30 Aug 2026, 05:00 UTC.", // N44
-    second: { head: "Their own rule", text: "Rip Cars’ own rule pays when the three month average reaches double. That first happened on 23 Oct 2026, 54 days later." }, // N45
+    meaning: "Real growth. A week’s price test would have passed 54 days before Rip Cars’ three month average first could.",
+    wait: "Cerberus changes the price test, not the wait. Rip Cars’ wait was originally 18 months; it removed it in Sep 2026.", // N43, N55 // N45
+    badges: [{ text: "Would pass the price test: 30 Aug 2026", tone: "earned" }],
+    happened: "Rip Cars sold its token to the public on a Solana launch platform, MetaDAO. Its price doubled and held there for months. Under Cerberus, the first share would have passed the price test at the first check after a full week at double: 30 Aug 2026, 05:00 UTC.", // N44
+    second: { head: "Their own rule", text: "Rip Cars’ own rule pays when the three month average reaches double. Their three month average first reached double 54 days later, on 23 Oct 2026, the first day it had 90 days of data." }, // N45
     evidence: ["Markets used: 3 trusted markets.", "Hours with trades that week: 135 of 168.", "Hours at or above double: 135 of 135 (at least 9 in 10 needed).", "Checked every 15 minutes from when hourly data begins (25 Jul 2026)."],
   },
   credible: {
     kind: "deal",
-    meaning: "Only spikes. A spike lock would have paid Credible’s founders. Cerberus wouldn’t have.",
-    badges: [{ text: "Would not have paid (as of 12 Dec 2026)", tone: "neutral" }],
+    meaning: "Only spikes. A spike lock would have paid Credible’s founders. Cerberus’s price test wouldn’t have passed.",
+    wait: "Cerberus changes the price test, not the wait: Credible’s minimum wait would still apply.", // N43, N55
+    badges: [{ text: "Wouldn’t pass the price test (as of 12 Dec 2026)", tone: "neutral" }],
     happened: "Credible’s price touched double its sale price on 24 days, but it never stayed there for a week. Its best week (7 to 14 Nov 2026) was at or above double in 103 of 154 traded hours. Its last unbroken run before the check was 1 hour.", // N42, N44
     second: { head: "Their own rule", text: "Their three month average hasn’t reached double (checked to 12 Dec 2026)." }, // N45
-    evidence: ["Markets used: 2 trusted markets.", "Hours with trades in its best week: 154 of 168.", "Hours at or above double: 103 of 154 (at least 9 in 10 needed).", "No check from 17 Jul to 12 Dec 2026 would have paid."],
+    evidence: ["Markets used: 2 trusted markets.", "Hours with trades in its best week: 154 of 168.", "Hours at or above double: 103 of 154 (at least 9 in 10 needed).", "No check from 17 Jul to 12 Dec 2026 would have passed."],
   },
   umbra: {
     kind: "deal",
-    meaning: "Just enough. Umbra held double for one week, barely, so Cerberus would have paid the first share. Nothing more until the next target holds a week.",
-    badges: [{ text: "Would have paid: 10 Nov 2026", tone: "earned" }],
+    meaning: "Just enough. Umbra held double for one week, barely, so the first share would pass Cerberus’s price test. Nothing more until the next target holds a week.",
+    wait: "Cerberus changes the price test, not the wait: Umbra’s minimum wait would still apply.", // N43, N55
+    badges: [{ text: "Would pass the price test: 10 Nov 2026", tone: "earned" }],
     happened: "Umbra’s price stayed at or above double in 148 of 164 traded hours that week: 90.2%, just over the 90% bar. It passed at 4 checks that morning and never again, because the price slipped back below double.", // N44
     second: { head: "Their own rule", text: "Their three month average hasn’t reached double in any span the data covers (7 Sep to 12 Dec 2026)." }, // N45
     evidence: ["Markets used: 1 trusted market.", "Hours with trades that week: 164 of 167.", "Hours at or above double: 148 of 164.", "Checked every 15 minutes from when hourly data begins (9 Jun 2026)."],
   },
   avici: {
     kind: "deal",
-    meaning: "Held. Cerberus would have paid Avici’s founders in June. Their own rule still hasn’t reached double.",
-    badges: [{ text: "Would have paid: 18 Jun 2026", tone: "earned" }],
+    meaning: "Held. Avici would have passed Cerberus’s price test in June. Their own rule still hasn’t reached double.",
+    wait: "Cerberus changes the price test, not the wait: any minimum wait in Avici’s deal would still apply.",
+    badges: [{ text: "Would pass the price test: 18 Jun 2026", tone: "earned" }],
     happened: "Avici’s price was at or above double in 147 of 163 traded hours over a week, across 2 markets. 18 Jun 2026 is the first check the data allows, so it may have qualified even earlier.", // N44
     second: { head: "Their own rule", text: "Their three month average hasn’t reached double in any span the data covers (7 Sep to 12 Dec 2026)." }, // N45
     note: "Avici’s real pay targets are set prices well above double. We tested it at double, like the others.",
@@ -72,7 +77,7 @@ export const CASE_PLAIN: Record<string, CasePlain> = {
     meaning: "One trade worth less than a cent released 20 million tokens. Under Cerberus, they would have stayed locked through the spike.", // N20, N22
     badges: [{ text: "The real lock: Opened", tone: "withheld" }, { text: "Under Cerberus: Would have stayed locked", tone: "neutral" }],
     // The chain in marketing's checked words (N47, N22, N50, N48, N49): a sequence, never "the rounding caused the release".
-    happened: "The deal: the lock would release 20 million tokens when the price reached its target, almost 3 times the real price at the time. A trading bot with no link to the lock’s owner bought a crumb of the token, for less than a cent. Rounding made that one tiny trade show a price 37 times the real one, on one market. 90 seconds later, the lock released the 20 million tokens. 17 seconds after that, they were in the owner\u2019s wallet.",
+    happened: "The deal: the lock would release 20 million tokens when the price reached its target, almost 3 times the real price at that moment. A trading bot with no link to the lock’s owner bought a crumb of the token, for less than a cent. Rounding made that one tiny trade show a price 37 times the real price at that moment, on one market. 90 seconds later, the lock released the 20 million tokens. 17 seconds after that, they were in the owner\u2019s wallet.",
     sowhat: ["The real price never reached the target. Not in the next 15 hours.", "The tokens were released for growth that never happened, and 20 million tokens meant to stay locked could now be sold."],
     second: { head: "Under Cerberus", text: "Checked at the second the real lock opened: the price had been at or above the lock’s own target in 0 of 166 traded hours that week. Not even close." },
     evidence: ["Markets used: 2 trusted markets.", "Hours with trades that week: 166 of 167."],

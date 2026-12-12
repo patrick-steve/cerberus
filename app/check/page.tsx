@@ -48,13 +48,13 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
               <p className={`small st ${l.status === "opened-on-price" ? "withheld" : ""}`}>{STATUS[l.status] ?? l.status}</p>
               <h3>{l.headline}</h3>
               <ul>{l.details.map((d) => <li key={d}>{d}</li>)}</ul>
-              <a className="small" href={l.explorer}>The lock contract on Solscan</a>
+              <a className="small check-link" href={l.explorer}>The lock contract on Solscan</a>
             </div>
           ))}
           {result.locks.some((l) => l.status === "waiting") && (
             <div className="actions"><Link className="button" href={`/create?mint=${result.mint}`}>Move this to an earned lock</Link></div>
           )}
-          <p className="muted small">Read from Streamflow&rsquo;s contracts on Solana mainnet. Targets are shown as multiples of the price when each lock was made, never as prices. {COPY.attribution}.</p>
+          <p className="muted small">Lock data: read from Streamflow&rsquo;s contracts on Solana. Market data: {COPY.attribution}.</p>
         </section>
       )}
     </>

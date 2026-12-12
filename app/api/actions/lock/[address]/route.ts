@@ -28,7 +28,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ address:
   const s = await lockStatus(address, origin).catch(() => null);
   if (!s) return err("No Cerberus lock at this address on Solana devnet.", 404);
   const head = s.status === "released" ? "Fully paid out." : `Locked. ${s.status.charAt(0).toUpperCase()}${s.status.slice(1)}.`;
-  const description = `${head} Early shares pay only when the price holds for the whole window on CoinGecko data. Anything not paid out can be released by anyone after ${day(s.endDate)}. Solana devnet, test tokens.`;
+  const h = s.holdHours, window = !h ? "the whole hold" : h % 24 === 0 ? `${h / 24} day${h === 24 ? "" : "s"}` : `${h} hour${h === 1 ? "" : "s"}`;
+  const long = new Date(s.endDate * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const description = `${head} Early shares pay only when the price holds for ${window} on CoinGecko data. After ${long}, anyone can release what's left. Solana's test network, test tokens.`;
   const base = { type: "action", icon: `${origin}/opengraph-image.png`, title: `${s.title} · Cerberus`, description };
   if (s.canReleaseNow) {
     return Response.json({ ...base, label: "Release to the recipient", links: { actions: [{ type: "transaction", label: "Release to the recipient", href: `${origin}/api/actions/lock/${address}` }] } }, { headers: HEADERS });

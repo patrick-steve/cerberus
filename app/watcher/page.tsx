@@ -2,7 +2,8 @@ import { COPY } from "@/lib/copy";
 import Link from "next/link";
 import { runLog, watchedLocks, RunEntry } from "@/lib/watcher";
 import { storeGetMany, storeBeat, keys } from "@/lib/store";
-import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone, LOCK_PLAIN, REPLAY_PAYOUT } from "@/lib/plain";
+import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone, LOCK_PLAIN, REPLAY_PAYOUT, AI_REVIEW_LINK, WATCHER_FINISHED, walletTitle } from "@/lib/plain";
+import { short4 } from "@/lib/addr";
 import "../plain.css";
 
 // Words: Longtail/pages-plain.md, "## /watcher", verbatim (marketing). N31 (24 hour test hold), N33 (15 minutes, 6 hours).
@@ -17,7 +18,12 @@ export default async function Watcher() {
   const log = await runLog(150);
   const locks = await watchedLocks();
   const all = locks.concat(log.map((e) => e.lock), [REPLAY_PAYOUT.lock]);
-  const titles = Object.fromEntries((await storeGetMany(all.map((a) => keys.lockMeta(a)))).map((m, i) => [all[i], plainTitle(m?.title as string | undefined)]));
+  const metaList = await storeGetMany<any>(all.map((a) => keys.lockMeta(a)));
+  const metas = Object.fromEntries(metaList.map((m, i) => [all[i], m]));
+  const titles = Object.fromEntries(metaList.map((m, i) => [all[i], m?.createdBy === "wallet" ? walletTitle(m?.token) : plainTitle(m?.title as string | undefined)]));
+  // Each card links to its token's AI review: the rule names the real token (the staged illustration has none).
+  const ruleList = await storeGetMany<any>(metaList.map((m) => (m?.ruleHash ? keys.rule(String(m.ruleHash)) : "rules/none")));
+  const mintOf = Object.fromEntries(ruleList.map((r, i) => [all[i], metaList[i]?.token === "staged" ? null : (r?.mint as string | undefined) ?? null]));
   // Each lock's newest row shows where it stands now; later repeats that only noted the same decision are folded.
   const newest = new Map<string, RunEntry>();
   const isQuiet = (e: RunEntry) => !e.tx && !e.review && /^logged only/.test(e.action);
@@ -57,23 +63,29 @@ export default async function Watcher() {
             <li key={a} className="p-card">
               <h2>{own?.title ?? titles[a] ?? a}</h2>
               <p className={`p-status ${e ? outcomeTone(e.outcome) : "waiting"}`}><i className="p-dot" aria-hidden="true" />{e ? plainStatus(e.outcome, e.reason) : "Not yet"}</p>
+              {metas[a]?.createdBy === "wallet" && metas[a]?.owner && <p className="p-card-line">Owned by wallet <span className="mono">{short4(metas[a].owner)}</span></p>}
               {own?.line && <p className="p-card-line">{own.line}</p>}
-              <Link className="p-go" href={`/lock/${a}`}>Open this lock<span aria-hidden="true"> →</span></Link>
+              <div className="p-card-links">
+                <Link className="p-go" href={`/lock/${a}`}>Open this lock<span aria-hidden="true"> →</span></Link>
+                {mintOf[a] && <Link className="p-go p-go-quiet" href={`/token/${mintOf[a]}#review`}>{AI_REVIEW_LINK}<span aria-hidden="true"> →</span></Link>}
+              </div>
             </li>
           );
         })}
         {/* A real early payout: a replay lock, not watched, shown so the release path can be seen on Solana. */}
         <li className="p-card">
           <h2>{LOCK_PLAIN[REPLAY_PAYOUT.lock].title}</h2>
+          <p className="p-card-tag">{WATCHER_FINISHED}</p>
           <p className="p-status earned"><i className="p-dot" aria-hidden="true" />Met, paid out</p>
           <p className="p-card-line">{LOCK_PLAIN[REPLAY_PAYOUT.lock].line}</p>
           <div className="p-card-links">
             <Link className="p-go" href={`/lock/${REPLAY_PAYOUT.lock}`}>Open this lock<span aria-hidden="true"> →</span></Link>
             <a className="p-go p-go-quiet" href={REPLAY_PAYOUT.tx}>See the payout<span aria-hidden="true"> →</span></a>
+            {mintOf[REPLAY_PAYOUT.lock] && <Link className="p-go p-go-quiet" href={`/token/${mintOf[REPLAY_PAYOUT.lock]}#review`}>{AI_REVIEW_LINK}<span aria-hidden="true"> →</span></Link>}
           </div>
         </li>
       </ul>
-      <p className="p-note">Test locks use a 24 hour hold, so you can see results sooner. Real locks use a week.</p>
+      <p className="p-note">Demo locks use short holds so you can see results sooner; a real lock uses a week.</p>
 
       <section className="p-sec" aria-labelledby="log-h">
         <h2 id="log-h" className="p-h2">Every check, newest first</h2>

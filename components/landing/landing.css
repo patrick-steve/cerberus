@@ -334,3 +334,22 @@ html.lenis, html.lenis body { height: auto; }
 .co .co-link:hover { color: var(--ink); text-decoration-color: var(--lamp); }
 .co .co-link span { color: var(--lamp); margin-left: 0.25rem; }
 .co .co-link { display: inline-block; min-height: 0; padding-block: 0.6875rem; margin-block: -0.4375rem 0; }
+.l-agent .l-agent-more { margin-top: var(--s-300); }
+.l-agent .l-agent-more a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
+.l-agent .l-agent-more a:hover { text-decoration-color: var(--lamp); }
+.l-agent .l-agent-more a span { color: var(--lamp); margin-left: 0.25rem; }
+.l-source .l-count { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; color: var(--ink-2); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; white-space: nowrap; }
+.l-source .l-count:hover { color: var(--ink); text-decoration-color: var(--lamp); }
+.l-source .l-count span { color: var(--lamp); }
+.l-proof .l-take.l-wait { max-width: 62ch; text-wrap: pretty; }
+.l-proof .l-take.l-wait + .l-take { margin-top: var(--s-200); }
+/* Judge run 2: the wait line made the proof screen just over two screens at 1440; tighten its tail. */
+.l-proof { padding-bottom: var(--s-500); }
+.l-proof .l-take.l-wait { margin-top: var(--s-400); }
+.l-proof .l-take.l-tradeoff { margin-top: var(--s-200); }
+@media (min-width: 761px) {
+  .l-proof .l-panels { margin-top: var(--s-500); }
+  .l-proof .l-panel { padding: var(--s-500); }
+  .l-proof .l-table { margin-top: var(--s-500); }
+  .l-proof .l-take.l-wait { max-width: 74ch; }
+}

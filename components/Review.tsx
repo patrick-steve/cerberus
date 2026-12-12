@@ -27,6 +27,7 @@ export function ReviewPanel({ r, title = "The agent's review" }: { r: Review; ti
       {r.steps.length > 0 && (
         <>
           <h4>What it looked at</h4>
+          {r.steps.some((s) => s.tool === "market_profile") && <p className="muted small">The agent reads up to 12 of the largest markets at a time, so its count can differ from the full market list above.</p>}
           <ol className="trail">
             {r.steps.map((s, i) => (
               <li key={i}><span><span className="tool">{TOOL_WORDS[s.tool] ?? s.tool}</span><span className="input">{s.input}</span><span className="saw">{s.saw}</span></span></li>

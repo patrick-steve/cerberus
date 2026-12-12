@@ -159,8 +159,9 @@ export function describe(c: AlignedContract, s: StreamState | null, decimals: nu
       (c.lastUpdate ? `, last updated ${ago(c.lastUpdate, now)}.` : ", which has never been updated.") +
       (noTimeLimit ? " No time limit." : ` Or by time on ${day(c.expiryTime)}.`);
   } else if (status === "opened-on-price") {
-    headline = `Opened on one price reading${tgt}, ${after(c.start, c.lastUpdate)} after the lock started (${day(c.lastUpdate)}).`;
-    if (c.lastOverTarget !== null && c.lastOverTarget >= 3) details.push(`The reading that opened it was ${mult(c.lastOverTarget)} the target: a print that far above usually isn't a real trade.`);
+    // Judge run 2 (marketing): no unlabelled multiples on opened locks ("24× the price when the lock was made", "13× the target").
+    headline = `Opened on one price reading, ${after(c.start, c.lastUpdate)} after the lock started (${day(c.lastUpdate)}).`;
+    if (c.lastOverTarget !== null && c.lastOverTarget >= 3) details.push("The reading that opened it was far above the target. One reading can't tell a real rise from a glitch; Cerberus waits for the price to hold a week."); // shown only at 3x the target or more
   } else if (status === "opened-on-time") {
     headline = `Opened by time on ${day(c.expiryTime)}: the price never reached the target.`;
   } else {

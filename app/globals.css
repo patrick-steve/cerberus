@@ -231,3 +231,12 @@ ol.readback li { margin-bottom: var(--s-75); max-width: 65ch; }
 .review h4 { font-size: 1rem; line-height: 1.5rem; margin: var(--s-300) 0 var(--s-75); }
 .review .steps { margin: 0; padding-left: var(--s-300); }
 .review .steps li { margin: var(--s-50) 0; }
+/* 390: the AI review's question table stacks instead of running off the screen. */
+@media (max-width: 760px) {
+  .review table.log, .review table.log tbody, .review table.log tr, .review table.log td { display: block; width: 100%; }
+  .review table.log thead { display: none; }
+  .review table.log tr { padding-block: var(--s-100); border-bottom: 1px solid var(--line); }
+  .review table.log td { padding: 0.125rem 0; border: 0; overflow-wrap: anywhere; }
+  .review table.log td:first-child { font-weight: 600; color: var(--ink); }
+}
+.check-link { display: inline-flex; align-items: center; min-height: 2.75rem; }

@@ -10,19 +10,21 @@ export const PROOF = {
   head: "What Cerberus would have done for 4 real teams",
   sub: "On MetaDAO, a Solana launch platform, founders get more tokens as the price rises. We replayed four of these deals at the same first target, double the sale price, hour by hour.",
   panels: [
-    ["For founders: real growth gets paid sooner.", "Rip Cars held double, and Cerberus would have paid it 54 days before its own three month rule. Avici held double in June; Cerberus would have paid then, and its own rule hasn’t reached it yet."], // N44, N45, N51
+    ["For founders: a fair test that decides sooner.", "A three month average can’t say yes before three months of trading. A week held can. For Rip Cars, that was 54 days sooner. Cerberus changes only the price test; the team’s minimum wait still applies."], // N44, N45, N51
     ["For holders: a spike can’t pay the team out.", "Credible touched double on 24 days but never held a week. A spike lock would have paid the team; Cerberus wouldn’t have."], // N42, N44
   ],
-  cols: ["Team", "What happened", "Without Cerberus", "With Cerberus"],
-  takeaway: "Cerberus pays when growth holds for a week. Not on a spike, and not months later.",
+  cols: ["Team", "What happened", "Without Cerberus", "With Cerberus’s price test"],
+  takeaway: "Cerberus’s price test passes when growth holds for a week. Not on a spike, and without waiting three months for an average.",
+  // Judge run 2 (landing-pitch.md), N43/N55: Cerberus replaces only the price test; each team’s minimum wait stays.
+  wait: "Cerberus changes the price test, not the wait. These deals also set a minimum wait before any share can unlock: 18 months for Umbra and Credible. Rip Cars’ was originally 18 months, until it removed it in Sep 2026. Cerberus would keep each team’s wait as agreed.",
   // Judge-review addition (landing-pitch.md, 12 Dec), N44, N45: fairness to holders, same weight as the takeaway.
-  tradeoff: ["The tradeoff:", "a week is faster than three months, so a week that later fades still pays the first share, as with Umbra. Cerberus guards against spikes, not against every later dip. Each later share needs its own target to hold a week."] as [string, string],
+  tradeoff: ["The tradeoff:", "a week is faster than three months, so a week that later fades still passes the first share’s price test, as with Umbra. Cerberus guards against spikes, not against every later dip. Each later share needs its own target to hold a week."] as [string, string],
 };
 const TABLE: { name: string; did: string; without: Cell; with: Cell }[] = [
-  { name: "ripcars", did: "Doubled and held there for months.", without: ["pays", "Their own rule reached double 54 days later."], with: ["pays", "Would be paid 30 Aug 2026, as soon as it held a week."] }, // N44, N45, N51
-  { name: "avici", did: "Held double for a week in June.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would be paid 18 Jun 2026."] }, // N44, N45
-  { name: "umbra", did: "Held double for one week, just barely, then slipped back.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would be paid 10 Nov 2026, for the one week it held."] }, // N44, N45
-  { name: "credible", did: "Touched double on 24 days, never for a week.", without: ["spike", "Their own rule hasn’t reached double either. A lock that opens on one price reading would have paid on any of those 24 days."], with: ["no", "Would not be paid. A spike isn’t growth."] }, // N42, N44
+  { name: "ripcars", did: "Doubled and held there for months.", without: ["pays", "Their three month average first reached double 54 days later, on the first day it had 90 days of data."], with: ["pays", "Would pass 30 Aug 2026, after a week held."] }, // N44, N45, N51
+  { name: "avici", did: "Held double for a week in June.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would pass 18 Jun 2026."] }, // N44, N45
+  { name: "umbra", did: "Held double for one week, just barely, then slipped back.", without: ["no", "Their own rule hasn’t reached it yet."], with: ["pays", "Would pass 10 Nov 2026, for the one week it held."] }, // N44, N45
+  { name: "credible", did: "Touched double on 24 days, never for a week.", without: ["spike", "Their own rule hasn’t reached double either. A lock that opens on one price reading would have paid on any of those 24 days."], with: ["no", "Wouldn’t pass. A spike isn’t growth."] }, // N42, N44
 ];
 const Mark = ({ c }: { c: Cell }) => <span className="l-out"><span className={`l-mark ${c[0]}`} aria-hidden="true" />{c[1]}</span>;
 

@@ -6,7 +6,7 @@ import Scroll from "@/components/landing/Scroll";
 import { CountUp } from "@/components/landing/CountUp";
 import { TaglineReveal } from "@/components/landing/TaglineReveal";
 import { ProofBlock, PROOF } from "@/components/ProofBlock";
-import { REPLAY_PAYOUT } from "@/lib/plain";
+import { REPLAY_PAYOUT, AI_REVIEW_LANDING, AI_REVIEW_DEMO_MINT } from "@/lib/plain";
 import "@/components/landing/landing.css";
 
 // Words: Longtail/landing-pitch.md, "FINAL PLAIN LANDING (12 Dec)", verbatim (marketing). Numbers: VERIFIED-NUMBERS.md only
@@ -14,7 +14,7 @@ import "@/components/landing/landing.css";
 // the vault lives in the hero, the how-it-works diagram and the close; [data-slot] marks where it sits in each.
 
 // Marketing's plain label under the comparison table.
-const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus. This shows when Cerberus would have paid, not what they were actually paid. Data by CoinGecko API.";
+const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus. This shows when Cerberus’s price test would have passed, not what they were actually paid. Data by CoinGecko API.";
 const RISK = "Runs on Solana devnet, Solana’s test network. Free to try, no wallet needed: we lock a test token for you.";
 const tx = (sig: string) => `https://explorer.solana.com/tx/${sig}`;
 
@@ -29,13 +29,15 @@ const STEPS: [string, string, string][] = [
 
 // Screens A and B: Longtail/landing-pitch.md, "## SCREENS A and B (12 Dec…)", verbatim (marketing).
 // Judge-review addition (landing-pitch.md, 12 Dec): the adoption path, under the lock services card and as an FAQ item.
-const ADOPT = "Today a team locks its tokens in Cerberus directly. A lock service or launch platform could ask Cerberus for its decision before releasing a price unlock, instead of trusting one price reading. That isn’t built yet.";
+// Marketing, 12 Dec (status feed and Blink live). The release clause waits for build to confirm a real release through the Blink.
+const ADOPT = "Built today: every lock has a public status feed and a Solana Blink. A launch site or wallet can show a lock’s status in its own screens. Not yet: no lock service or launch platform has plugged it in.";
+const ADOPT_FAQ = "Today a team locks its tokens in Cerberus directly. Any lock service or launch platform can already read a lock’s status from its public feed (cerberus-mocha.vercel.app/api/locks/{address}), with no prices in it, and show it in its own screens. Asking Cerberus before releasing its own price locks would be the next step; that isn’t built. No lock service uses Cerberus yet.";
 const CHANGES = {
   line: "If zesty’s lock had used Cerberus, those 20 million tokens would have stayed locked through the spike.", // N20
   small: "Replayed at the second the real lock opened: the price had held the target in 0 of 166 traded hours that week. Price hold test only.", // N20
   forYou: [
     ["Holders.", "A single spike can’t release locked tokens. zesty’s would have stayed locked through the spike."], // N20
-    ["Founders.", "Real growth gets paid sooner. Rip Cars would have been paid 54 days before its own three month rule."], // N45
+    ["Founders.", "Real growth passes sooner. The test is a week held, not a three month average: for Rip Cars, 54 days sooner. Any minimum wait still applies."], // N45
     ["Lock services and launch platforms.", "1,091 of 1,221 active price locks can realistically only open on a price. With Cerberus, each would wait for a price that holds a week on markets you can trust.", ADOPT], // N9; adoption path: judge-review addition
   ] as [string, string, string?][],
 };
@@ -66,7 +68,7 @@ const FAQ: [string, string][] = [
   // N23
   ["Who controls it?", "The tokens sit in a program on Solana. Our checker approves early payouts, and changing who approves them takes 48 hours’ notice. After the end date, anyone can release the tokens, with no approval needed. In this test version we can still update the program; a real launch would lock it."],
   ["Is this real money?", "Not yet. It runs on Solana’s test network with test tokens. The team cases are replays on past price data. Nothing here is financial advice."],
-  ["How would a lock service use it?", ADOPT],
+  ["How would a lock service use it?", ADOPT_FAQ],
 ];
 
 export default function Home() {
@@ -96,11 +98,11 @@ export default function Home() {
         {/* The chain, one beat each (marketing, checked against N47 to N50): the deal, the crumb, the rounding, the release, then the so what. A sequence: no beat claims the rounding caused the release. */}
         <figure className="l-tl l-tl-4" data-draw>
           <ol className="l-tl-steps">
-            <li className="n0"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>The deal: the lock would release 20 million tokens when the price reached its target, almost 3 times the real price at the time.</p></li>
+            <li className="n0"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>The deal: the lock would release 20 million tokens when the price reached its target, almost 3 times the real price at that moment.</p></li>
             <li className="n1"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>A trading bot with no link to the lock’s owner bought a crumb of the token, for less than a cent.</p></li>
             <li className="n2">
               <span className="l-tl-mark" aria-hidden="true"><i className="l-tl-spike" /><b className="l-tl-big">37×</b></span>
-              <p>Rounding made that one tiny trade show a price 37 times the real one, on one market.</p>
+              <p>Rounding made that one tiny trade show a price 37 times the real price at that moment, on one market.</p>
             </li>
             <li className="n3"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /><b className="l-tl-big">20M</b></span><p>90 seconds later, the lock released the 20 million tokens. 17 seconds after that, they were in the owner&rsquo;s wallet.</p></li>
           </ol>
@@ -125,7 +127,7 @@ export default function Home() {
             <span className="l-fig-t"> have already opened because a price reached the target.</span>
           </p>
         </div>
-        <p className="l-source">Our count of price locks on the Solana lock service Streamflow, from Solana&rsquo;s public records, Dec 2026.</p>
+        <p className="l-source">Our count of price locks on the Solana lock service Streamflow, from Solana&rsquo;s public records, Dec 2026. <a className="l-count" href="https://github.com/patrick-steve/cerberus/tree/master/data/streamflow-scan">Count it yourself<span aria-hidden="true"> →</span></a></p>
         <p className="l-source">Opened = the lock service&rsquo;s last recorded price reached the target before the end date. We looked closely at 12 tokens whose locks opened this way; three are in Cases.</p>
       </section>
 
@@ -157,6 +159,7 @@ export default function Home() {
           <p className="l-intro">{PROOF.sub}</p>
         </header>
         <ProofBlock />
+        <p className="l-take l-wait">{PROOF.wait}</p>
         <p className="l-take">{PROOF.takeaway}</p>
         <p className="l-take l-tradeoff"><b>{PROOF.tradeoff[0]}</b> {PROOF.tradeoff[1]}</p>
         <p className="l-label">{REPLAY_LABEL}</p>
@@ -184,6 +187,7 @@ export default function Home() {
       <section className="l-screen l-agent" data-scene="agent" aria-labelledby="agent-h">
         <h2 id="agent-h" className="l-head">Set it up in one sentence.</h2>
         <p className="l-big">Describe the lock in your own words. An AI writes the exact rule and reads it back to you. It also looks for tricks the rules miss, like someone trading with themselves. It can only ever hold a payout back, never trigger one.</p>
+        <p className="l-agent-more"><Link href={`/token/${AI_REVIEW_DEMO_MINT}#review`}>{AI_REVIEW_LANDING}<span aria-hidden="true"> →</span></Link></p>
       </section>
 
       {/* B. Built on CoinGecko and Solana: the four questions each decision asks of CoinGecko's onchain data, and why Solana. */}
