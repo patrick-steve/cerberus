@@ -22,6 +22,13 @@ Live site: https://cerberus-mocha.vercel.app · Code: https://github.com/patrick
 5. **The agent:** `/token/<mint>` (for example the BONK link on the site) shows the AI review with every tool call it made, and `/create` turns one sentence into an exact rule.
 6. **Who signs:** every lock page has a "Who signs?" panel with the checker key, the 48-hour key-change notice and the program's upgrade status.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![The landing page](docs/screens/landing.png) | ![The backtest on all 137 real Streamflow locks that opened on a price](docs/screens/backtest.png) |
+| ![A live lock on Solana devnet, with each decision and its transaction](docs/screens/lock.png) | ![The AI review of JOB, with every step it took](docs/screens/review.png) |
+
 ## Where the Streamflow numbers come from
 
 The site's counts (2,772 price locks, 977 tokens, 1,091 of 1,221 active locks with an end date after 2096, 718 of 977 tokens from launch sites with no lock of their own, 137 locks that opened on a price across 82 tokens) come from a scan of Streamflow's price-based program `aSTRM2NKoKxNnkmLWk9sz3k74gKBk9t7bpPrTGxMszH` on the public Solana RPC, 12 Dec 2026. The scan is published in `data/streamflow-scan/` (addresses and times only, no prices or amounts). Recount it with `npm run recount`, and spot-check any row on Solana Explorer.

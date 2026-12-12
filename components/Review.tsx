@@ -5,6 +5,7 @@ const TOOL_WORDS: Record<string, string> = {
   market_profile: "Listed every market",
   trading_patterns: "Read the trading patterns",
   wallet_funding: "Followed a wallet's money",
+  funder_reach: "Checked how many traders one wallet funded",
   common_funders: "Looked for a shared funder",
 };
 const WEIGHT: Record<string, string> = { clears: "Clears", neutral: "Neutral", concern: "Concern" };
