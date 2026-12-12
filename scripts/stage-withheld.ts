@@ -80,7 +80,7 @@ if (v.outcome !== Outcome.WITHHELD) throw new Error("staging did not produce WIT
 const lv = (await readLock(made.lock))!;
 const rec = await recordVerdict(new PublicKey(made.lock), lv.lock, { tranche: 0, outcome: v.outcome, reason: v.reason, windowEnd: T });
 if (!rec.ok) throw new Error(`record failed ${JSON.stringify(rec.err)}`);
-storePut(keys.verdict(made.lock, 0), {
+await storePut(keys.verdict(made.lock, 0), {
   lock: made.lock, seq: 0, tranche: 0, outcome: Outcome[v.outcome], reason: REASON_LABEL[v.reason], explanation: sentence,
   evidence: publicEvidence(v.evidence), tx: rec.explorer, checkedAt: T, windowEnd: T, source: "staged", cluster: "devnet", fundingTxs: steps,
 });

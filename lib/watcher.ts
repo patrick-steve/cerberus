@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { readLock } from "./chain/read";
 import { Outcome } from "./chain/program";
 import { recordVerdict, releaseAfterDate, payerSol } from "./chain/submit";
-import { storeGet, storePut, storeList, keys } from "./store";
+import { storeGet, storeGetMany, storePut, storeList, keys } from "./store";
 import { canonicalRule, Rule } from "./checker/rule";
 import { check, publicEvidence } from "./checker/check";
 import { explain, REASON_LABEL, Reason } from "./checker/reasons";
@@ -26,26 +26,28 @@ export interface RunEntry {
   review?: { mint: string; headline: string; conclusion: string; withhold: boolean; confidence: string; tools: number; costUsd: number; at: number; fresh: boolean; changed: boolean };
 }
 
-function log(e: Omit<RunEntry, "id">): RunEntry {
+async function log(e: Omit<RunEntry, "id">): Promise<RunEntry> {
   const id = `${new Date(e.at * 1000).toISOString().replace(/[:.]/g, "-")}-${e.lock.slice(0, 6)}-${e.tranche ?? "x"}`;
   const r = { id, ...e };
-  storePut(keys.run(id), r);
+  await storePut(keys.run(id), r);
   return r;
 }
 
-export function watchedLocks(): string[] {
-  return storeList("locks").map((k) => k.slice("locks/".length)).filter((a) => storeGet(keys.lockMeta(a))?.watch === true);
+export async function watchedLocks(): Promise<string[]> {
+  const ks = await storeList("locks");
+  const metas = await storeGetMany(ks);
+  return ks.map((k) => k.slice("locks/".length)).filter((_, i) => metas[i]?.watch === true);
 }
 
 export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
   const out: RunEntry[] = [];
-  for (const address of only ?? watchedLocks()) {
-    const meta = storeGet(keys.lockMeta(address)) ?? {};
+  for (const address of only ?? (await watchedLocks())) {
+    const meta = (await storeGet(keys.lockMeta(address))) ?? {};
     const title = meta.title ?? address.slice(0, 8);
     const now = Math.floor(Date.now() / 1000);
     const base = { at: now, lock: address, title };
     let v = await readLock(address).catch(() => null);
-    if (!v) { out.push(log({ ...base, tranche: null, outcome: "—", reason: "Lock not readable", explanation: "Devnet didn't return this lock; will try again next pass.", action: "none", tx: null })); continue; }
+    if (!v) { out.push(await log({ ...base, tranche: null, outcome: "—", reason: "Lock not readable", explanation: "Devnet didn't return this lock; will try again next pass.", action: "none", tx: null })); continue; }
     const key = new PublicKey(address);
     const n = v.lock.tranches.length;
     const all = (1 << n) - 1;
@@ -53,14 +55,14 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
 
     if (now >= v.lock.fallbackTs) {
       const r = await releaseAfterDate(key, v.lock);
-      out.push(log({ ...base, tranche: null, outcome: "Released by date", reason: "Date reached", explanation: "The lock's date has passed, so everything still locked went to the recipient. No checker signature was needed.", action: r.ok ? "released" : `release failed: ${JSON.stringify(r.err)}`, tx: r.ok ? r.explorer : null }));
+      out.push(await log({ ...base, tranche: null, outcome: "Released by date", reason: "Date reached", explanation: "The lock's date has passed, so everything still locked went to the recipient. No checker signature was needed.", action: r.ok ? "released" : `release failed: ${JSON.stringify(r.err)}`, tx: r.ok ? r.explorer : null }));
       continue;
     }
 
     const hashHex = v.lock.ruleHash.toString("hex");
-    const rule = storeGet<Rule>(keys.rule(hashHex));
+    const rule = await storeGet<Rule>(keys.rule(hashHex));
     if (!rule || createHash("sha256").update(canonicalRule(rule)).digest("hex") !== hashHex) {
-      out.push(log({ ...base, tranche: null, outcome: "—", reason: "Rule missing", explanation: "This lock's rule isn't published, so it can't be checked.", action: "none", tx: null }));
+      out.push(await log({ ...base, tranche: null, outcome: "—", reason: "Rule missing", explanation: "This lock's rule isn't published, so it can't be checked.", action: "none", tx: null }));
       continue;
     }
     if (rule.mode !== "live") continue; // replay locks are judged once, at creation
@@ -74,7 +76,7 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
       // The agent reviewer: only once the window has run, and it can only hold a slice back.
       let review: Review | null = null, fresh = false, agentChanged = false;
       if (agentAvailable() && verdict.reason !== Reason.WINDOW_NOT_ELAPSED && verdict.reason !== Reason.DATA_ERROR) {
-        const prev = latestReview(rule.mint);
+        const prev = await latestReview(rule.mint);
         const maxAge = verdict.outcome === Outcome.EARNED ? 3600 : REVIEW_LIMITS.watcherEveryHours * 3600;
         if (prev && !prev.error && now - prev.at < maxAge) review = prev;
         else {
@@ -84,7 +86,7 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
             pools: (meta.pools ?? rule.pools.map((p: string) => ({ address: p, name: p.slice(0, 6), dex: "" }))).map((p: any) => ({ ...p, kept: true, why: "counted by the fixed checks" })),
             deterministic: `${explain(verdict.reason, e)} Traders: ${e.traders24h ?? "n/a"} wallets made ${e.trades24h ?? "n/a"} trades in the latest ${e.tradeCoverageHours ?? "n/a"} hours of trades. Team-linked share of buying: ${e.teamBuyShare === null ? "n/a" : Math.round(e.teamBuyShare * 100) + "%"} (top 10 buyers, 2 hops, 30 days).`,
           }, { context: "watcher", lock: address });
-          saveReview(review); fresh = true;
+          await saveReview(review); fresh = true;
         }
         if (verdict.outcome === Outcome.EARNED && review.withhold) {
           verdict.outcome = Outcome.WITHHELD; verdict.reason = Reason.AGENT_FLAGGED; agentChanged = true;
@@ -103,7 +105,7 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
           if (r.ok) {
             tx = r.explorer;
             action = verdict.outcome === Outcome.EARNED ? "recorded; the slice was released in the same transaction" : "recorded on chain";
-            storePut(keys.verdict(address, v.lock.verdictSeq), {
+            await storePut(keys.verdict(address, v.lock.verdictSeq), {
               lock: address, seq: v.lock.verdictSeq, tranche: t, outcome: Outcome[verdict.outcome], reason: REASON_LABEL[verdict.reason as Reason],
               explanation: sentence, evidence: publicEvidence(verdict.evidence), tx, checkedAt: T, windowEnd: T, source: "watcher",
               review: review ?? undefined,
@@ -112,7 +114,7 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
           } else action = `record failed: ${JSON.stringify(r.err)}`;
         }
       }
-      out.push(log({ ...base, tranche: t, outcome: Outcome[verdict.outcome], reason: REASON_LABEL[verdict.reason as Reason], explanation: sentence, action, tx,
+      out.push(await log({ ...base, tranche: t, outcome: Outcome[verdict.outcome], reason: REASON_LABEL[verdict.reason as Reason], explanation: sentence, action, tx,
         review: review ? { mint: review.mint, headline: review.headline, conclusion: review.conclusion, withhold: review.withhold, confidence: review.confidence, tools: review.steps.length, costUsd: review.usage.costUsd, at: review.at, fresh, changed: agentChanged } : undefined }));
       if (verdict.outcome !== Outcome.EARNED) break; // higher milestones can't hold if this one didn't
     }
@@ -120,6 +122,7 @@ export async function watchOnce(only?: string[]): Promise<RunEntry[]> {
   return out;
 }
 
-export function runLog(limit = 100): RunEntry[] {
-  return storeList("runs").slice(-limit).reverse().map((k) => storeGet<RunEntry>(k)!).filter(Boolean);
+export async function runLog(limit = 100): Promise<RunEntry[]> {
+  const ks = (await storeList("runs")).slice(-limit).reverse();
+  return (await storeGetMany<RunEntry>(ks)).filter((e): e is RunEntry => !!e);
 }

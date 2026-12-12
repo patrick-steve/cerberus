@@ -12,13 +12,13 @@ async function askAgent(form: FormData) {
   "use server";
   const mint = String(form.get("mint") ?? "");
   try { new PublicKey(mint); } catch { redirect("/"); }
-  const prev = latestReview(mint);
+  const prev = await latestReview(mint);
   const now = Math.floor(Date.now() / 1000);
   if (!agentAvailable()) redirect(`/token/${mint}?agent=off#review`);
   if (prev && now - prev.at < REVIEW_LIMITS.perMintMinutes * 60) redirect(`/token/${mint}?agent=recent#review`);
-  if (recentReviewCount(3600, "on-request") >= REVIEW_LIMITS.perHourOnRequest || recentReviewCount(86400, "on-request") >= REVIEW_LIMITS.perDayOnRequest) redirect(`/token/${mint}?agent=busy#review`);
+  if ((await recentReviewCount(3600, "on-request")) >= REVIEW_LIMITS.perHourOnRequest || (await recentReviewCount(86400, "on-request")) >= REVIEW_LIMITS.perDayOnRequest) redirect(`/token/${mint}?agent=busy#review`);
   const e = await marketEvidence(mint);
-  saveReview(await reviewToken(contextFromMarket(e), { context: "on-request" }));
+  await saveReview(await reviewToken(contextFromMarket(e), { context: "on-request" }));
   redirect(`/token/${mint}#review`);
 }
 const AGENT_NOTE: Record<string, string> = {
@@ -36,7 +36,7 @@ const END: Record<string, string> = { team: "Team-linked", hub: "Stops at an exc
 export default async function Token({ params, searchParams }: { params: Promise<{ mint: string }>; searchParams: Promise<{ agent?: string }> }) {
   const { mint } = await params;
   const { agent } = await searchParams;
-  const review = latestReview(mint);
+  const review = await latestReview(mint);
   try { new PublicKey(mint); } catch { notFound(); }
   const e = await marketEvidence(mint);
   const f = e.funding;

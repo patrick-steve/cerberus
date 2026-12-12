@@ -11,7 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { cgGet, poolTrades, tokenPools, Trade, stats } from "./checker/cg";
-import { storeGet, storePut, storeList } from "./store";
+import { storeGet, storeGetMany, storePut, storeList } from "./store";
 
 const SOL = "11111111111111111111111111111111";
 const HOUR = 3600, DAY = 86400;
@@ -299,15 +299,15 @@ function empty(error: string) {
 
 // ---------- storage and limits ----------
 export const reviewKeys = { latest: (mint: string) => `reviews-latest/${mint}`, at: (mint: string, at: number) => `reviews/${at}-${mint}` };
-export function saveReview(r: Review) {
-  storePut(reviewKeys.at(r.mint, r.at), r);
-  storePut(reviewKeys.latest(r.mint), r);
+export async function saveReview(r: Review) {
+  await storePut(reviewKeys.at(r.mint, r.at), r);
+  await storePut(reviewKeys.latest(r.mint), r);
 }
 export const latestReview = (mint: string) => storeGet<Review>(reviewKeys.latest(mint));
 /** On-request reviews across the whole site in the last hour / day (public button cap). */
-export function recentReviewCount(sinceSec: number, context?: Review["context"]): number {
+export async function recentReviewCount(sinceSec: number, context?: Review["context"]): Promise<number> {
   const now = Math.floor(Date.now() / 1000);
-  return storeList("reviews").map((k) => storeGet<Review>(k)).filter((r): r is Review => !!r && now - r.at < sinceSec && (!context || r.context === context)).length;
+  return (await storeGetMany<Review>(await storeList("reviews"))).filter((r): r is Review => !!r && now - r.at < sinceSec && (!context || r.context === context)).length;
 }
 export const REVIEW_LIMITS = { perHourOnRequest: 6, perDayOnRequest: 30, perMintMinutes: 30, watcherEveryHours: 6 };
 

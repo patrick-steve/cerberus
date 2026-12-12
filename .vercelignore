@@ -1,0 +1,16 @@
+# Never upload secrets, local keys, caches or private drafts to the host.
+.env
+.env.*
+secrets/
+.cache/
+.memsearch/
+.vercel/
+program/
+runs/live/
+runs/*.log
+data/store/drafts/
+data/store/agent-words/
+data/store/market/*
+!data/store/market/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk.json
+node_modules/
+.next/

@@ -16,7 +16,7 @@ const SOL_MINTS = new Set(["So11111111111111111111111111111111111111112", "EPjFW
 async function review(mint: string) {
   const e = await marketEvidence(mint, 1800);
   const r = await reviewToken(contextFromMarket(e), { context: "hunt" });
-  saveReview(r);
+  await saveReview(r);
   console.log(`\n${mint}\n  agent: ${r.conclusion}${r.withhold ? " (WITHHOLD)" : ""}, confidence ${r.confidence}, ${r.steps.length} steps, ~$${r.usage.costUsd}${r.error ? ", error: " + r.error : ""}\n  ${r.headline}`);
   for (const s of r.steps) console.log(`  - ${s.tool} (${s.input}): ${s.saw}`);
   return r;

@@ -23,3 +23,6 @@ dist/
 runs/watcher.log
 data/store/drafts/
 data/store/agent-words/
+
+.vercel
+.env*

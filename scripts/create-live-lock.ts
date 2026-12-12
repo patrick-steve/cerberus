@@ -43,8 +43,8 @@ const r = await send([
   createLockIx({ owner: payer.publicKey, mint: standIn, id, recipient: payer.publicKey, ruleHash: hash, fallbackTs: BigInt(fallback), amounts: milestones.map(() => SLICE), vaultToken: vault, ownerToken: ownerAta.address }),
 ], [payer]);
 if (!r.ok) throw new Error(`create failed: ${JSON.stringify(r.err)} ${r.logs.slice(-4).join(" | ")}`);
-storePut(keys.rule(hash.toString("hex")), rule);
-storePut(keys.lockMeta(lock.toBase58()), {
+await storePut(keys.rule(hash.toString("hex")), rule);
+await storePut(keys.lockMeta(lock.toBase58()), {
   lock: lock.toBase58(), title: `${label} live lock`, token: label, mode: "live", standIn: true, watch: true,
   label: `Live rule on ${label}, judged by the watcher on CoinGecko data as it comes in. The lock holds a stand-in devnet token: no ${label} tokens move.${Number(hh) < 168 ? ` Demo setting: a ${hh}-hour hold window instead of 7 days, so a full cycle fits in the judging period.` : ""}`,
   milestoneWords: milestones.map((m) => `${m.x}× its average over the week before the lock`),

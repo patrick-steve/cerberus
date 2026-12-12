@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { COPY, notUserCaption } from "@/lib/copy";
 import { readLock, earnedCount } from "@/lib/chain/read";
 import { Outcome } from "@/lib/chain/program";
-import { storeGet, keys } from "@/lib/store";
+import { storeGet, storeGetMany, keys } from "@/lib/store";
 import { canonicalRule, Rule } from "@/lib/checker/rule";
 import { REASON_LABEL, Reason, explain } from "@/lib/checker/reasons";
 import { check } from "@/lib/checker/check";
@@ -41,11 +41,12 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   try { v = await readLock(address); } catch { v = null; }
   if (!v) notFound();
   const { lock, config } = v;
-  const meta = storeGet(keys.lockMeta(address));
+  const meta = await storeGet(keys.lockMeta(address));
   const hashHex = lock.ruleHash.toString("hex");
-  const rule = storeGet<Rule>(keys.rule(hashHex));
-  const liveReview = rule?.mode === "live" && meta?.watch ? latestReview(rule.mint) : null;
-  const lastRun = meta?.watch ? runLog(300).find((e) => e.lock === address) : undefined;
+  const rule = await storeGet<Rule>(keys.rule(hashHex));
+  const liveReview = rule?.mode === "live" && meta?.watch ? await latestReview(rule.mint) : null;
+  const verdictEvidence = await storeGetMany(v.verdicts.map((r) => keys.verdict(address, r.seq)));
+  const lastRun = meta?.watch ? (await runLog(300)).find((e) => e.lock === address) : undefined;
   const ruleOk = !!rule && createHash("sha256").update(canonicalRule(rule)).digest("hex") === hashHex;
   const dec = v.decimals ?? 0;
   const amt = (x: bigint) => (Number(x) / 10 ** dec).toLocaleString("en-US");
@@ -98,8 +99,8 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       <h2 style={{ marginTop: "2rem" }}>Verdicts</h2>
       {lastRun && <p className="muted small">The watcher last checked this lock at {when(lastRun.at)}: {lastRun.outcome.replace("_", " ").toLowerCase()} ({lastRun.reason.toLowerCase()}); {lastRun.tx ? "recorded on chain" : "same verdict as the last record below, so logged only"}. <Link href="/watcher">Run log</Link></p>}
       {v.verdicts.length === 0 && <p className="muted">No verdicts yet. The checker writes one here each time it judges a milestone, including &ldquo;not yet&rdquo;.</p>}
-      {v.verdicts.map((r) => {
-        const ev = storeGet(keys.verdict(address, r.seq));
+      {v.verdicts.map((r, vi) => {
+        const ev = verdictEvidence[vi];
         return (
           <div className="panel" key={r.seq}>
             <p className="muted small">Milestone {r.tranche + 1} · recorded {when(r.recordedTs)} · judged the window ending {when(r.windowEnd)}</p>

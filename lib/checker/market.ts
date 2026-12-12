@@ -14,7 +14,7 @@ export interface MarketEvidence {
 
 export async function marketEvidence(mint: string, maxAgeSec = 600): Promise<MarketEvidence> {
   const key = `market/${mint}`;
-  const cached = storeGet<MarketEvidence>(key);
+  const cached = await storeGet<MarketEvidence>(key);
   const now = Math.floor(Date.now() / 1000);
   if (cached && now - cached.at < maxAgeSec) return cached;
   const problems: string[] = [];
@@ -34,6 +34,6 @@ export async function marketEvidence(mint: string, maxAgeSec = 600): Promise<Mar
     mint, at: now, pools, team, traders: new Set(all.map((t) => t.from)).size, trades: all.length,
     coverageHours: Math.round(((now - covered) / 3600) * 10) / 10, funding, problems,
   };
-  storePut(key, ev);
+  await storePut(key, ev);
   return ev;
 }

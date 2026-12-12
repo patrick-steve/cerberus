@@ -18,9 +18,9 @@ async function createLock(form: FormData) {
   "use server";
   const hash = String(form.get("hash") ?? "");
   if (!/^[0-9a-f]{64}$/.test(hash)) redirect("/create?error=draft");
-  const d = storeGet<Draft & { at: number }>(`drafts/${hash}`);
+  const d = await storeGet<Draft & { at: number }>(`drafts/${hash}`);
   if (!d || Date.now() / 1000 - d.at > 1800) redirect("/create?error=stale");
-  if (webLocksLastHour() >= WEB_CAP) redirect("/create?error=busy");
+  if ((await webLocksLastHour()) >= WEB_CAP) redirect("/create?error=busy");
   const r = await createDevnetLock(d.rule, {
     title: `${d.symbol ?? "Token"} lock`, token: d.symbol ?? d.rule.mint.slice(0, 6), watch: true, createdBy: "web",
     label: `Live rule on ${d.symbol ?? "this token"}, judged by the watcher on CoinGecko data. The lock holds a ${COPY.standInLabel}: no ${d.symbol ?? "real"} tokens move.${d.rule.hold_hours < 168 ? ` Demo setting: a ${d.rule.hold_hours}-hour hold window.` : ""}`,
@@ -60,7 +60,7 @@ export default async function Create({ searchParams }: { searchParams: Promise<R
       mint, milestones: ms.split(/[,\s]+/).filter(Boolean).map(Number), holdDays: Number(holdDays), releaseDate: release,
       teamWallets: team.split(/[\s,]+/).filter(Boolean),
     });
-    if (d.hash) storePut(`drafts/${d.hash}`, { ...d, at: Math.floor(Date.now() / 1000) });
+    if (d.hash) await storePut(`drafts/${d.hash}`, { ...d, at: Math.floor(Date.now() / 1000) });
   }
   return (
     <>
