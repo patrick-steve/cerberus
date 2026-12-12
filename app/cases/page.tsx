@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CASES_PAGE as P } from "@/lib/casesPlain";
 import { ProofBlock, PROOF } from "@/components/ProofBlock";
+import { BACKTEST_CASES as BT, BACKTEST_COUNT_URL } from "@/lib/backtest";
+import { COPY } from "@/lib/copy";
 import "../plain.css";
 
 // Words: Longtail/pages-plain.md, "## /cases" (marketing), verbatim. Section 2 is the landing's 4-team block, word for word.
@@ -31,6 +33,33 @@ export default function Cases() {
           </tbody>
         </table>
         <p className="p-label">{P.spikeLabel}</p>
+      </section>
+
+      {/* The backtest on all 137 Streamflow price locks (N57 to N60, marketing verbatim). The landing band links here. */}
+      <section className="p-sec p-bt" id="backtest" aria-labelledby="backtest-h">
+        <h2 id="backtest-h" className="p-h2">{BT.head}</h2>
+        <p className="p-intro">{BT.lead}</p>
+        <div className="p-bt-parts">
+          {BT.parts.map((part) => (
+            <div key={part.head} className="p-bt-part">
+              <h3 className="p-h3">{part.head}</h3>
+              {part.intro && <p className="p-bt-intro">{part.intro}</p>}
+              <ul className="p-bt-list">{part.items.map((t) => <li key={t}>{t}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <div className="p-bt-one">
+          <h3 className="p-h3">{BT.one.head}</h3>
+          <p>{BT.one.text}</p>
+        </div>
+        <div className="p-bt-part p-bt-not">
+          <h3 className="p-h3">{BT.not.head}</h3>
+          <ul className="p-bt-list">
+            {BT.not.items.map((t) => <li key={t}>{t}</li>)}
+            <li>Rerun it: <code className="mono">{BT.rerun}</code>. <a className="p-bt-count" href={BACKTEST_COUNT_URL}>Count it yourself<span aria-hidden="true"> →</span></a></li>
+          </ul>
+        </div>
+        <p className="p-label">{COPY.attribution}.</p>
       </section>
 
       <section className="p-sec" aria-labelledby="deals-h">

@@ -357,3 +357,36 @@ html.lenis, html.lenis body { height: auto; }
 /* The zesty buyer line links to what we checked (/cases/zesty#buyer). */
 .l-tl-steps p a.l-tl-check { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 .l-tl-steps p a.l-tl-check:hover { text-decoration-thickness: 2px; }
+
+/* 3b. The backtest band (N57 to N60): three facts, the fairness line at the same weight, the small print on the same screen. */
+.l-bt { padding-block: var(--s-800); }
+.l-bt-lead { font-size: 1.25rem; line-height: 1.875rem; color: var(--ink-2); max-width: 62ch; margin: var(--s-400) auto 0; text-wrap: pretty; }
+.l-bt-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 80rem; margin: var(--s-600) auto 0; }
+.l-bt-fact { margin: 0; padding: 0 var(--s-500); display: flex; flex-direction: column; align-items: center; }
+.l-bt-fact + .l-bt-fact { border-left: 1px solid var(--line); }
+.l-bt-n { display: block; font-size: 5.5rem; line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.l-bt-n small { font-size: 2rem; letter-spacing: -0.02em; color: var(--ink-3); }
+.l-bt-t, .l-bt-fair { display: block; font-size: 1.25rem; line-height: 1.75rem; color: var(--ink-2); text-wrap: pretty; }
+.l-bt-t { max-width: 30ch; margin-top: var(--s-300); }
+.l-bt-fair { max-width: 60ch; margin: var(--s-600) auto 0; }
+.l-bt-link { display: inline-block; padding-block: 0.625rem; margin-block: -0.625rem; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; white-space: nowrap; }
+.l-bt-link:hover { text-decoration-color: var(--lamp); }
+.l-bt-link span { color: var(--lamp); }
+.l-source.l-bt-small { margin-top: var(--s-500); max-width: 78ch; }
+.l-bt-small a:not(.l-count) { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
+@media (max-width: 760px) {
+  .l-bt-lead { font-size: 1.0625rem; line-height: 1.625rem; }
+  /* On a phone each fact is one row (number left, words right), so the small print still shares the screen. */
+  .l-bt { padding-block: var(--s-600); }
+  .l-bt-facts { grid-template-columns: 1fr; margin-top: var(--s-400); }
+  .l-bt-fact { padding: var(--s-200) 0; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: var(--s-200); align-items: baseline; text-align: left; }
+  .l-bt-fact + .l-bt-fact { border-left: 0; border-top: 1px solid var(--line); }
+  .l-bt-n { font-size: 2.5rem; }
+  .l-bt-n small { display: block; font-size: 1rem; line-height: 1.25rem; letter-spacing: 0; margin-top: var(--s-50); }
+  .l-bt-t { margin-top: 0; max-width: none; }
+  .l-bt-t, .l-bt-fair { font-size: 1rem; line-height: 1.5rem; }
+  .l-bt-fair { margin-top: var(--s-300); }
+  .l-source.l-bt-small { margin-top: var(--s-300); }
+}
+/* Attribution links standing on their own get a full-size tap area without moving the text. */
+.l-close .l-label a, .l-bt-small a:not(.l-count) { display: inline-block; padding-block: 0.8125rem; margin-block: -0.8125rem; }

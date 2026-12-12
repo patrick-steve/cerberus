@@ -325,3 +325,19 @@
 
 /* Case pages: what the case name is, where the bare name reads like an error (judge run 4). */
 .p-top .p-descriptor { margin: var(--s-200) 0 0; font-size: 1rem; line-height: 1.5rem; color: var(--ink-2); }
+
+/* /cases#backtest: the replay of all 137 Streamflow price locks (N57 to N60). */
+.p-bt { scroll-margin-top: calc(var(--nav-h) + var(--s-300)); }
+.p-bt-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-500); }
+.p-bt-part .p-h3 { font-size: 1.25rem; line-height: 1.75rem; }
+.p-bt-intro { margin: 0 0 var(--s-100); font-size: 1.0625rem; line-height: 1.625rem; color: var(--ink); }
+.p-bt-list { list-style: none; margin: 0; padding: 0; }
+.p-bt-list li { padding: var(--s-100) 0; border-bottom: 1px solid var(--line); font-size: 1.0625rem; line-height: 1.625rem; color: var(--ink-2); text-wrap: pretty; }
+.p-bt-one { margin-top: var(--s-600); padding: var(--s-500); border-radius: var(--r-2xl); background: var(--raised); }
+.p-bt-one p { margin: 0; font-size: 1.125rem; line-height: 1.75rem; color: var(--ink); max-width: 72ch; text-wrap: pretty; }
+.p-bt-not { margin-top: var(--s-600); max-width: 72ch; }
+.p-bt-not .mono { font-size: 0.9375rem; color: var(--ink); }
+.p-bt-count { display: inline-block; padding-block: 0.625rem; margin-block: -0.625rem; color: var(--ink); font-weight: 600; white-space: nowrap; }
+.p-bt-count span { color: var(--lamp); }
+@media (max-width: 960px) { .p-bt-parts { grid-template-columns: 1fr; gap: var(--s-400); } }
+@media (max-width: 760px) { .p-bt-one { padding: var(--s-300); } .p-bt-one p { font-size: 1rem; line-height: 1.625rem; } }

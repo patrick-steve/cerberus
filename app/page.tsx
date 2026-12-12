@@ -7,6 +7,7 @@ import { CountUp } from "@/components/landing/CountUp";
 import { TaglineReveal } from "@/components/landing/TaglineReveal";
 import { ProofBlock, PROOF } from "@/components/ProofBlock";
 import { REPLAY_PAYOUT, AI_REVIEW_LANDING, AI_REVIEW_DEMO_MINT } from "@/lib/plain";
+import { BACKTEST_BAND as BT, BACKTEST_COUNT_URL } from "@/lib/backtest";
 import "@/components/landing/landing.css";
 
 // Words: Longtail/landing-pitch.md, "FINAL PLAIN LANDING (12 Dec)", verbatim (marketing). Numbers: VERIFIED-NUMBERS.md only
@@ -129,6 +130,22 @@ export default function Home() {
         </div>
         <p className="l-source">Our count of price locks on the Solana lock service Streamflow, from Solana&rsquo;s public records, Dec 2026. <a className="l-count" href="https://github.com/patrick-steve/cerberus/tree/master/data/streamflow-scan">Count it yourself<span aria-hidden="true"> →</span></a></p>
         <p className="l-source">Opened = the lock service&rsquo;s last recorded price reached the target before the end date. We looked closely at 12 tokens whose locks opened this way; three are in Cases.</p>
+      </section>
+
+      {/* 3b. The backtest on all 137 (N57 to N60, marketing verbatim). The small print stays on screen with the three facts. */}
+      <section className="l-screen l-bt" aria-labelledby="bt-h">
+        <h2 id="bt-h" className="l-head">{BT.head}</h2>
+        <p className="l-bt-lead">{BT.lead}</p>
+        <div className="l-bt-facts">
+          {BT.facts.map((f) => (
+            <p key={f.n} className="l-bt-fact">
+              <span className="l-bt-n">{f.n}{f.of && <small> {f.of}</small>}</span>
+              <span className="l-bt-t">{f.t}{f.link && <> <Link className="l-bt-link" href="/cases#backtest">{f.link}<span aria-hidden="true"> →</span></Link></>}</span>
+            </p>
+          ))}
+        </div>
+        <p className="l-bt-fair">{BT.fair}</p>
+        <p className="l-source l-bt-small">{BT.small} <a className="l-count" href={BACKTEST_COUNT_URL}>Count it yourself<span aria-hidden="true"> →</span></a> <a href={COPY.attributionUrl}>{COPY.attribution}</a>.</p>
       </section>
 
       {/* 4. The fix: the exploded vault, a leader line from each part to its step. */}
