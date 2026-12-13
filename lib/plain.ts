@@ -165,7 +165,7 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
   AytQE4Nqou2nfTw1pR7QbpbMuo88DhJHJpBDVQ4ygWVX: { // marketing, 13 Dec: so nobody mistakes it for a real growth target
     title: "POPCAT 1 day demo lock (test token)",
     header: "POPCAT 1 day demo lock (test token)",
-    line: "Set up so you can watch a live decision during judging: the target is 1% above POPCAT’s average from the week before, and the hold is 1 day instead of 7. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 15 Dec.",
+    line: "Set up so you can watch a live decision during judging: the target is 1% above POPCAT’s average from the week before, and the hold is 1 day instead of 7. Not a real growth target. When the hold ended on 13 Dec, the price had held in only 13 of 23 traded hours, so nothing paid out. The watcher keeps checking until 15 Dec, when everything is released.",
     label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target 1% above last week’s average and a 1 day hold, so a decision can happen during judging. It is not a real growth target.",
   },
   // Made 12 Dec 18:51 UTC: the same demo lock with a 3-hour hold, so a decision lands the same evening (22:00 UTC pass).
