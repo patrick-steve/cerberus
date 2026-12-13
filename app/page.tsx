@@ -251,7 +251,7 @@ export default function Home() {
               {BUILT.sol.map(([b, t]) => (
                 <li key={b}>
                   <b>{b}</b>
-                  <p>{t}</p>
+                  <p>{t}{b === "The tokens live here." && <> <a className="l-count" href="https://github.com/patrick-steve/cerberus/tree/master/data/streamflow-scan">Count it yourself<span aria-hidden="true"> →</span></a></>}</p>
                 </li>
               ))}
             </ul>
