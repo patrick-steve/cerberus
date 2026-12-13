@@ -90,8 +90,10 @@ export default function Home() {
       {/* 1. Hero: the vault centred, the words above and the actions below it. */}
       <section className="l-hero" data-scene="hero" data-frame aria-labelledby="hero-h">
         <div className="l-hero-top" data-enter>
-          <h1 id="hero-h" className="l-gradient">{COPY.tagline}</h1>
-          <p className="l-lede">Some crypto teams get paid in their own token when its price hits a target. Cerberus pays them only after the price holds there for a week, so a single spike can&rsquo;t pay anyone out.</p>
+          {/* Tagline and hero, the user's choice (marketing, 13 Dec). Keep the definition of "wick": non-crypto readers need it. */}
+          <p className="l-kicker">{COPY.name}: wick-proof locks for your token unlocks.</p>
+          <h1 id="hero-h" className="l-gradient">No wick can pick this lock.</h1>
+          <p className="l-lede">A wick is a price spike that&rsquo;s gone a minute later. With Cerberus, a crypto team&rsquo;s tokens unlock early only after the price holds for a week.</p>
         </div>
         <div className="l-slot" data-slot="hero" aria-hidden="true" />
         <div className="l-hero-foot" data-enter>

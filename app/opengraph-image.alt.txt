@@ -1,1 +1,1 @@
-Cerberus: Pump-proof locks for your token unlocks.
+Cerberus: Wick-proof locks for your token unlocks.

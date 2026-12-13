@@ -415,3 +415,7 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 900px) { .l-fig-check { max-width: none; } }
 /* The check link is long: let it wrap (inline keeps the padded tap area on each line). */
 .l-fig-check .l-bt-link { display: inline; white-space: normal; padding-block: 0.6875rem; }
+/* The tagline as a small line above the hero headline; the headline balances so "lock." never sits alone. */
+.l-kicker { margin: 0 0 var(--s-200); font-size: 1rem; line-height: 1.5rem; font-weight: 500; color: var(--ink-2); }
+#hero-h { text-wrap: balance; }
+@media (max-width: 760px) { .l-kicker { font-size: 0.875rem; line-height: 1.25rem; margin-bottom: var(--s-100); } }

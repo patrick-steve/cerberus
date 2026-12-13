@@ -2,7 +2,7 @@
 // Name chosen by the user on 12 Dec 2026: Cerberus.
 export const COPY = {
   name: "Cerberus",
-  tagline: "Pump-proof locks for your token unlocks.",
+  tagline: "Wick-proof locks for your token unlocks.",
   attribution: "Data by CoinGecko API",
   attributionUrl: "https://www.coingecko.com/en/api",
   outcome: { 0: "Not yet", 1: "Earned", 2: "Withheld" } as Record<number, string>,

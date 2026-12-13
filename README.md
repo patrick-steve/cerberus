@@ -1,6 +1,6 @@
 # Cerberus
 
-Pump-proof locks for your token unlocks.
+Wick-proof locks for your token unlocks.
 
 Cerberus is a token lock for crypto teams that pays the team early only when growth holds. Tokens stay locked until the team's date. A share can come out sooner only after the price has held at the team's price target (for example 2×) for 7 days across the markets it trusts, and the token's biggest recent buyers aren't mainly wallets the team named or funded.
 
