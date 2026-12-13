@@ -62,8 +62,8 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
           ))}
           {result.locks.some((l) => l.status === "waiting") && (
             <div className="panel alert-panel">
-              <h3>Get told before one of these locks can open</h3>
-              <p>{closestLine(result.locks)} Add this feed to any feed reader, or to a Discord or Telegram feed bot. It posts when a waiting lock comes within 2 times of its target, and when a lock opens on a price reading.</p>
+              <h3>Hear when one of these locks gets close, or the moment one opens</h3>
+              <p>{closestLine(result.locks)} Add this feed to any feed reader, or to a Discord or Telegram feed bot. It posts when a waiting lock comes within 2 times of its target, and when a lock opens on a price reading. A slow climb gets a warning first; a wick can open a lock between two checks, and then the first post is the opening.</p>
               <p><a className="button" href={`/check/feed?mint=${result.mint}`}>Follow these locks</a></p>
               <p className="small muted">The feed checks the live Solana network and CoinGecko market data at most every 15 minutes. It shows how close each lock is, never a price.</p>
             </div>
