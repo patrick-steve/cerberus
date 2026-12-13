@@ -2,7 +2,7 @@ import { COPY } from "@/lib/copy";
 import Link from "next/link";
 import { runLog, watchedLocks, finishedLocks, RunEntry } from "@/lib/watcher";
 import { storeGetMany, storeBeat, keys } from "@/lib/store";
-import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone, LOCK_PLAIN, REPLAY_PAYOUT, AI_REVIEW_LINK, WATCHER_FINISHED, walletTitle } from "@/lib/plain";
+import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone, LOCK_PLAIN, REPLAY_PAYOUT, AI_REVIEW_LINK, WATCHER_FINISHED, walletTitle, unhyphen } from "@/lib/plain";
 import { short4 } from "@/lib/addr";
 import "../plain.css";
 
@@ -135,7 +135,7 @@ function LogTable({ rows, titles }: { rows: RunEntry[]; titles: Record<string, s
               <td data-label="Lock" className="p-lock"><Link href={`/lock/${e.lock}`}>{titles[e.lock] ?? plainTitle(e.title)}</Link></td>
               <td data-label="Decision"><span className={`p-status ${outcomeTone(e.outcome)}`}><i className="p-dot" aria-hidden="true" />{plainOutcome(e.outcome)}</span></td>
               <td data-label="Why" className="p-why">
-                <span>{why ?? e.explanation}</span>
+                <span>{why ?? unhyphen(e.explanation)}</span>
                 {why && <small>The checker&rsquo;s exact words: {e.explanation}</small>}
                 {e.review && <small className="p-agent">AI reviewer{e.review.changed ? ", held this share back" : ""}: {e.review.headline} <Link href={`/token/${e.review.mint}#review`}>See the review</Link></small>}
               </td>

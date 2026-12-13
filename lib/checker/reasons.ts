@@ -59,7 +59,7 @@ export function explain(reason: Reason, e: Evidence): string {
     case Reason.HELD:
       return `Held at or above the price target in ${e.hoursAtOrAbove} of ${e.tradedHours} traded hours over ${window}, across ${e.poolsUsed} pool${e.poolsUsed > 1 ? "s" : ""}, and still above it at check time.`;
     case Reason.WINDOW_NOT_ELAPSED:
-      return `The ${window.replace(" days", "-day").replace(" hours", "-hour")} hold window can't start before the lock did: only ${durDown(e.windowElapsedHours)} of ${window} had passed.` + sinceStart(e);
+      return `The hold window of ${window} can't start before the lock did: only ${durDown(e.windowElapsedHours)} of ${window} had passed.` + sinceStart(e);
     case Reason.NOT_HELD:
       return e.hoursAtOrAbove === 0
         ? `Not held: at or above the price target in 0 of ${e.tradedHours} traded hours over ${window}` +

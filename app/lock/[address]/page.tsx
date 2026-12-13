@@ -19,7 +19,7 @@ import { releaseAfterDate } from "@/lib/chain/submit";
 import { fmtDate } from "@/lib/cases";
 import { EvidencePanel } from "@/components/Evidence";
 import { storeBeat } from "@/lib/store";
-import { plainOutcome, plainWhy, plainHeldBack, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS, LOCK_PLAIN, AI_REVIEW_LINK, walletTitle } from "@/lib/plain";
+import { plainOutcome, plainWhy, plainHeldBack, plainTitle, outcomeTone, holdWords, SHOW_NEXT_CHECK, STAGED_LABEL, STAGED_STATUS, LOCK_PLAIN, AI_REVIEW_LINK, walletTitle, unhyphen } from "@/lib/plain";
 import { gapWords } from "@/lib/addr";
 import "../../plain.css";
 
@@ -112,9 +112,9 @@ export default async function LockPage({ params, searchParams }: { params: Promi
           <span className={`p-status ${outcomeTone(name)}`}><i className="p-dot" aria-hidden="true" />{plainOutcome(name)}</span>
           <span className="p-dec-meta">Price target {r.tranche + 1}: {target(r.tranche)} · {when(r.recordedTs)}</span>
         </div>
-        <p className="p-dec-why">{why ?? `${reason}. ${ev?.explanation ?? ""}`}</p>
-        {why && <p className="p-exact">The checker&rsquo;s exact words: {reason}. {ev?.explanation ?? ""}</p>}
-        {ev?.evidence?.hourMask && <div className="p-strip"><HourStrip mask={ev.evidence.hourMask} label={ev.explanation} /><StripLegend mask={ev.evidence.hourMask} /></div>}
+        <p className="p-dec-why">{why ?? `${reason}. ${unhyphen(ev?.explanation ?? "")}`}</p>
+        {why && <p className="p-exact">The checker&rsquo;s exact words: {reason}. {unhyphen(ev?.explanation ?? "")}</p>}
+        {ev?.evidence?.hourMask && <div className="p-strip"><HourStrip mask={ev.evidence.hourMask} label={unhyphen(ev.explanation ?? "")} /><StripLegend mask={ev.evidence.hourMask} /></div>}
         {ev?.source === "replay" && <p className="p-exact">{COPY.replayCardLabel}</p>}
         {ev?.review && <ReviewPanel r={ev.review} title="The agent's review for this decision" />}
         {(ev?.source === "watcher" || ev?.source === "staged") && ev.evidence && (

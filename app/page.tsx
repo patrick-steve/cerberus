@@ -16,7 +16,7 @@ import "@/components/landing/landing.css";
 
 // Marketing's plain label under the comparison table.
 const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus. This shows when Cerberus’s price test would have passed, not what they were actually paid. Data by CoinGecko API.";
-const RISK = "Runs on Solana devnet, Solana’s test network. Free to try, no wallet needed: we lock a test token for you.";
+const RISK = "Runs on Solana’s test network. Free to try, no wallet needed: we lock a test token for you.";
 const tx = (sig: string) => `https://explorer.solana.com/tx/${sig}`;
 
 // Screen 4: each step's callout is anchored to one part of the vault (Vault.tsx reads data-co).

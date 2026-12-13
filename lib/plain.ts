@@ -20,6 +20,9 @@ export function plainStatus(outcome: string, reason: string): string {
 
 const market = (n: string) => `${n} trusted market${n === "1" ? "" : "s"}`;
 
+/** Older stored checker sentences wrote "3-hour"; the site writes "3 hour". */
+export const unhyphen = (s: string) => s.replace(/(\d+)-(hour|day)\b/g, "$1 $2");
+
 /** The "Why" line in plain words, or null when the checker's sentence has no plain template. */
 export function plainWhy(reason: string, explanation: string): string | null {
   let m: RegExpMatchArray | null;

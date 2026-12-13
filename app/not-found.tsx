@@ -11,7 +11,7 @@ export default function NotFound() {
       </svg>
       <p className="lost-code">404</p>
       <h1 id="lost-h">Nothing here</h1>
-      <p className="lede">That lock or page doesn&rsquo;t exist on devnet.</p>
+      <p className="lede">That lock or page doesn&rsquo;t exist on Solana&rsquo;s test network.</p>
       <div className="actions">
         <Link className="button" href="/check">Check a token&rsquo;s locks</Link>
         <Link className="text-link" href="/cases">See the cases<span className="arr" aria-hidden="true">→</span></Link>
