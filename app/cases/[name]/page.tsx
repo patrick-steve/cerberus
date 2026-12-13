@@ -63,7 +63,7 @@ export default async function Case({ params }: { params: Promise<{ name: string 
             <p>{p.buyer.text}</p>
           </div>
         )}
-        <div className="strip-wrap p-strip"><HourStrip mask={c.evidence.hourMask} label={c.ours.explanation} /><StripLegend mask={c.evidence.hourMask} /></div>
+        <div className="strip-wrap p-strip"><HourStrip mask={c.evidence.hourMask} label={unhyphen(c.ours.explanation)} /><StripLegend mask={c.evidence.hourMask} /></div>
         <p className="p-exact">The checker&rsquo;s exact words: {c.ours.reason}. {unhyphen(c.ours.explanation)}</p>
       </section>
 
