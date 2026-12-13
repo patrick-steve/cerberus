@@ -19,7 +19,7 @@ html.lenis, html.lenis body { height: auto; }
 .l-gradient { background: linear-gradient(90deg, #FFFFFF, #9B9B9B); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .l-head { font-size: 3rem; line-height: 3rem; letter-spacing: -0.022em; font-weight: 600; margin: 0 auto; max-width: 22ch; text-wrap: balance; }
 .landing h3 { margin: 0; }
-.l-lede { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; color: var(--ink-2); max-width: 46rem; margin: 0 auto; text-wrap: pretty; }
+.l-lede { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; color: var(--ink-2); max-width: 46rem; margin: 0 auto; text-wrap: balance; }
 .l-intro { font-size: 1.25rem; line-height: 1.75rem; color: var(--ink-2); max-width: 44rem; margin: var(--s-300) auto 0; text-wrap: pretty; }
 .l-label { color: var(--ink-3); font-size: 0.8125rem; line-height: 1.25rem; margin: var(--s-200) auto 0; max-width: 68ch; }
 .l-label a { color: var(--ink-3); }
