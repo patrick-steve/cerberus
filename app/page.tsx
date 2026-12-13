@@ -74,7 +74,7 @@ const FAQ: [string, string][] = [
   // N24 update, N29
   ["What if the team buys its own token to push the price up?", "Cerberus traces where the biggest buyers’ money came from. If over a quarter of the buying traces back to wallets the team funded, the payout is held back. It’s a screen, not proof."],
   // N23
-  ["Who controls it?", "The tokens sit in a program on Solana. Our checker approves early payouts, and changing who approves them takes 48 hours’ notice. After the end date, anyone can release the tokens, with no approval needed. In this test version we can still update the program; a real launch would lock it."],
+  ["Who controls it?", "The tokens sit in a program on Solana. Our checker approves early payouts, and changing who approves them takes 48 hours’ notice. After the end date, anyone can release the tokens, with no approval needed. No one can change the program itself, us included: its upgrade key was removed on 13 Dec 2026."],
   ["Is this real money?", "Not yet. It runs on Solana’s test network with test tokens. The team cases are replays on past price data. Nothing here is financial advice."],
   ["How would a lock service use it?", ADOPT_FAQ],
 ];

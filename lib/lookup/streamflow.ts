@@ -10,6 +10,7 @@
 import { Connection, PublicKey } from "@solana/web3.js";
 import { marketUsd, closeness } from "./alerts";
 import { loadEnv } from "../env";
+import { cacheGet, cachePut } from "../store";
 
 export const STREAMFLOW_ALIGNED = new PublicKey("aSTRM2NKoKxNnkmLWk9sz3k74gKBk9t7bpPrTGxMszH");
 const PROXY_DISC = Buffer.from([172, 138, 115, 242, 121, 67, 183, 26]);
@@ -187,6 +188,17 @@ export function describe(c: AlignedContract, s: StreamState | null, decimals: nu
   if (amount !== null) details.push(`Amount: ${Math.round(amount).toLocaleString("en-US")} token${Math.round(amount) === 1 ? "" : "s"}.`);
   details.push(`Started ${day(c.start)}.`);
   return { contract: c, stream: s, status, selfLock, amount, headline, details, explorer: `https://solscan.io/account/${c.address}`, neverPriced: status === "waiting" && !c.lastUpdate };
+}
+
+/** /check's lookup, cached for 10 minutes: the public mainnet RPC throttles shared hosts, and
+ *  Streamflow locks and their supply share change slowly. The closeness bands come from the same cached read. */
+export async function lookupCached(mint: string): Promise<LookupResult> {
+  const m = new PublicKey(mint).toBase58(); // throws on an invalid address
+  const hit = await cacheGet<LookupResult>(`lookup/${m}`);
+  if (hit) return hit;
+  const r = await lookup(m);
+  await cachePut(`lookup/${m}`, r, 600);
+  return r;
 }
 
 export async function lookup(mint: string, now = Math.floor(Date.now() / 1000)): Promise<LookupResult> {

@@ -1,12 +1,20 @@
 // Cerberus locks that watch a given token's market, for the buyer view on /check.
 // The watched token is the rule's mint (the locked tokens themselves may be test tokens on Solana's test network).
 import { readLock, earnedCount } from "../chain/read";
-import { storeList, storeGetMany, storeGet, keys } from "../store";
+import { storeList, storeGetMany, storeGet, keys, cacheGet, cachePut } from "../store";
 import { LOCK_PLAIN, plainTitle, walletTitle, REPLAY_PAYOUT } from "../plain";
 
 export interface CerberusLockRow { address: string; name: string; state: string; standIn: boolean }
 
 export async function cerberusLocksFor(mint: string): Promise<CerberusLockRow[]> {
+  const hit = await cacheGet<CerberusLockRow[]>(`cerberus-locks/${mint}`);
+  if (hit) return hit;
+  const rows = await cerberusLocksLive(mint);
+  if (!rows.some((r) => r.state.startsWith("Couldn"))) await cachePut(`cerberus-locks/${mint}`, rows, 120);
+  return rows;
+}
+
+async function cerberusLocksLive(mint: string): Promise<CerberusLockRow[]> {
   try {
     const ks = await storeList("locks");
     const metas = await storeGetMany<any>(ks);

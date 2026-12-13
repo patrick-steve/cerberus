@@ -14,7 +14,7 @@ export const BACKTEST_BAND = {
   head: "We replayed all 137.",
   lead: LEAD,
   facts: [
-    { n: "0", of: "of 137", t: "Cerberus would have kept every one locked at the moment it opened.", split: SPLIT }, // N57, N59 (judge run 6)
+    { n: "137", of: "of 137", t: "Cerberus would have kept locked at the moment each one opened.", split: SPLIT }, // N57, N59 (judge run 6)
     { n: "65", of: "of 92", t: "A week later, the price was back under the target for 65 of the 92 that still traded." }, // N58
     { n: "1", of: "", t: "Checked again a week after each young lock started, Cerberus would have paid out one, whose price had held. It held most of the next week.", link: "See it" }, // N59, N60
   ],

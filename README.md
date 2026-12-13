@@ -2,7 +2,7 @@
 
 Wick-proof locks for your token unlocks.
 
-When you buy a token, you're trusting it won't crash. So teams lock part of their supply and release it only when the price hits a target: a promise they won't dump on you. But on Solana, those locks open the moment a single price reading touches the target (Streamflow, the service behind them, says it "executes the unlock within one minute of the target being hit"). One spike, and those tokens can be dumped on you, and you're left holding a token worth almost nothing. One tiny trade opened zesty's 20 million token lock that way, and 137 Streamflow locks have already opened on a price.
+When you buy a token, you're trusting it won't crash. So teams lock part of their supply and release it only when the price hits a target: a promise they won't dump on you. But on Solana, those locks open the moment a single price reading touches the target (Streamflow, the service behind them, [says](https://streamflow.finance/blog/introducing-price-based-token-locks-a-smarter-approach-to-token-unlocks) it "executes the unlock within one minute of the target being hit"). One spike, and those tokens can be dumped on you, and you're left holding a token worth almost nothing. One tiny trade opened zesty's 20 million token lock that way, and 137 Streamflow locks have already opened on a price.
 
 Cerberus is a token lock where one spike can't break that promise. Tokens stay locked until the team's date. A share can come out sooner only after the price has held at the team's price target (for example 2×) for 7 days across the markets it trusts, and the token's biggest recent buyers aren't mainly wallets the team named or funded. Buyers can check any Cerberus lock themselves: its rule, and each change in its decision recorded on Solana.
 
@@ -174,7 +174,7 @@ data/store/       published rules, evidence and run log
 
 ## What it does not do (yet)
 
-- **Devnet only, stand-in tokens.** Mainnet needs an audit and the upgrade key removed.
+- **Devnet only, stand-in tokens.** Mainnet needs an audit (the devnet program's upgrade key is already removed).
 - **The checker key is ours.** Verdicts are signed by one key; the 48-hour notice limits a key swap, not a bad verdict. Anyone can re-run a verdict from the published rule (the "Re-run this check" link) to see if it matches.
 - **The funding trace is a screen, not proof.** Funding older than 30 days, more than 2 hops, or routed through an exchange isn't linked. It catches the cheap case, not a determined one.
 - **CoinGecko keeps about 24 hours of trades, and the latest 300 per market**, so the trader and funding screens only run live; replays test the price hold only.

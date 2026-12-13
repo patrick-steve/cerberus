@@ -119,3 +119,22 @@ export async function storeBeat(name: string): Promise<number | null> {
   const v = await r.get<string>(NS + "beat:" + checkKey(name));
   return v ? Number(v) : null;
 }
+
+/** A short-lived cache entry (Redis SET EX, no index), for slow public reads such as /check's
+ *  mainnet lookups. BigInts survive the round trip. Without Redis there is no cache. */
+const BIG = "__bigint:";
+export async function cacheGet<T = any>(key: string): Promise<T | null> {
+  const r = kv();
+  if (!r) return null;
+  try {
+    const v = await r.get<string>(NS + "cache:" + checkKey(key));
+    return v == null ? null : JSON.parse(v, (_k, x) => (typeof x === "string" && x.startsWith(BIG) ? BigInt(x.slice(BIG.length)) : x));
+  } catch { return null; }
+}
+export async function cachePut(key: string, value: unknown, seconds: number): Promise<void> {
+  const r = kv();
+  if (!r) return;
+  try {
+    await r.set(NS + "cache:" + checkKey(key), JSON.stringify(value, (_k, x) => (typeof x === "bigint" ? BIG + x.toString() : x)), { ex: seconds });
+  } catch { /* a cache miss next time */ }
+}

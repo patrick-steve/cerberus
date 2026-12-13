@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
-import { lookup, LookupResult, pct } from "@/lib/lookup/streamflow";
+import { lookupCached, LookupResult, pct } from "@/lib/lookup/streamflow";
 import { COPY, notUserCaption } from "@/lib/copy";
 import { MintField } from "@/components/MintField";
 import { BAND_TITLE, BAND_NOTE, Band, closer } from "@/lib/lookup/alerts";
@@ -57,7 +57,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
   if (mint) {
     try {
       new PublicKey(mint.trim());
-      [result, ours] = await Promise.all([lookup(mint.trim()), cerberusLocksFor(mint.trim())]);
+      [result, ours] = await Promise.all([lookupCached(mint.trim()), cerberusLocksFor(mint.trim())]);
     } catch (e) {
       error = /Invalid public key|Non-base58/i.test(String(e))
         ? "That isn't a Solana token address. Paste the token's mint address."
