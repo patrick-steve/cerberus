@@ -12,7 +12,7 @@ Plain code runs every check on CoinGecko data: it keeps only the markets it trus
 
 Market data: [Data by CoinGecko API](https://www.coingecko.com/en/api). No price is published anywhere: not on screen, not on chain, not in committed files. Only verdicts and their reasons.
 
-Live site: https://cerberus-mocha.vercel.app · Code: https://github.com/patrick-steve/cerberus (Solana devnet; hosted on Vercel, store on Upstash Redis).
+Live site: https://cerberus-mocha.vercel.app · Demo video (3 min): https://youtu.be/9HK9HE5TC-0 · Code: https://github.com/patrick-steve/cerberus (Solana devnet; hosted on Vercel, store on Upstash Redis).
 
 ## Try it in three minutes (no install)
 
@@ -23,7 +23,7 @@ Live site: https://cerberus-mocha.vercel.app · Code: https://github.com/patrick
 3. **The live watcher:** `/watcher` shows the 15-minute checks (a QStash schedule calls `/api/watch`), each decision and its Solana transaction.
 4. **A real early payout on Solana:** `/lock/Ckkt1SqDFrJJhdNDh2HrJzzRQYKefqZh7dc9yxkw5EJj` is a devnet lock where the checker's verdict (on replayed CoinGecko data) was signed and the first share was released in the same transaction.
    **On a real market, with nobody pressing a button:** `/lock/GgzrKqSKV39a4UYdJUs8yACutUMRwbz5b7PbcCAVSSrc` is a demo lock on POPCAT's real market, holding a test token (demo setting: a target 1% above last week's average and a 3 hour hold, not a week). On 12 Dec 2026 the watcher ran the AI review at 22:02 UTC (no concern, medium confidence), the checker found the price held in 2 of 2 traded hours, and the program released 1,000,000 test tokens at 22:16 UTC ([transaction](https://explorer.solana.com/tx/5bFmg2J5yntkoZK57n5fYduWkRUjzzzfH8Me1iENEqbTYHmLGaGRr8Vc4RRGSqwYRWZEfXfRats1hVut7zhY4kdn?cluster=devnet)).
-5. **The agent:** `/token/<mint>` (for example [POPCAT's review](https://cerberus-mocha.vercel.app/token/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr#review), which the watcher ran on its own) shows the AI review with every tool call it made, and `/create` turns one sentence into an exact rule.
+5. **The agent:** `/token/<mint>` (for example [POPCAT's review](https://cerberus-mocha.vercel.app/token/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr#review); each review says whether the watcher ran it on its own or it was run by hand) shows the AI review with every tool call it made, and `/create` turns one sentence into an exact rule.
 6. **Who signs:** every lock page has a "Who signs?" panel with the checker key, the 48-hour key-change notice and the program's upgrade status.
 
 **Why not a time-weighted price (TWAP) in the lock itself?** A TWAP measures price only, so it still pays on wash-traded or team-funded buying. Cerberus adds who traded and where their money came from (trader and team-funding screens on CoinGecko trades and wallet transfers, plus an AI review), and records each decision publicly on Solana, so a team can prove its unlock was earned.
