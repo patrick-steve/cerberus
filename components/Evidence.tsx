@@ -38,6 +38,7 @@ export function EvidencePanel({ e, pools, devnet, teamWallets }: { e: any; pools
               );
             })}</tbody>
           </table>
+          <p className="p-quiet">This fixed trace follows each buyer {f.config.maxHops} hops and {f.config.lookbackDays} days back. The AI review can look further (up to 4 hops and 90 days), so it may name a different funder for the same wallet.</p>
         </details>
       )}
     </div>

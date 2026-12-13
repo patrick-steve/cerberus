@@ -145,26 +145,28 @@ export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?:
     label: "Shows the date rule: a live price target of 2 times, very unlikely to be met, and an end date one hour after the lock was made. After that date the watcher released everything to the recipient, with no checker signature. It holds a test token, so no USELESS tokens move, and USELESS\u2019s team doesn\u2019t use Cerberus.",
   },
   Gp4FqPis1mP6RXKD2Z6Cn9U67JWy647H2KGKy6x2Dia7: {
+    title: "USELESS 1 day demo lock (test token)",
+    header: "USELESS 1 day demo lock (test token)",
     label: "A live rule on USELESS, checked by the watcher on CoinGecko data as it comes in. The lock holds a test token, so no USELESS tokens move, and USELESS\u2019s team doesn\u2019t use Cerberus. Demo setting: a 24 hour hold instead of 7 days.",
   },
   Hhn3RmbXsiHeP9cBqQLG8EYCsiQAQe65jJB3Y7b1TfhN: {
-    title: "Live demo lock on BONK (test token)",
+    title: "BONK 2 hour demo lock (test token)",
     label: "A demo lock on BONK\u2019s real market, holding a test token, so no BONK tokens move, and BONK\u2019s team doesn\u2019t use Cerberus. Demo setting: a 2 hour hold instead of 7 days.",
-    header: "BONK demo lock (test token)",
+    header: "BONK 2 hour demo lock (test token)",
     line: "Watches BONK’s real market. The locked tokens are test tokens. Demo setting: a 2 hour hold instead of 7 days. Once a hold ends, the AI reviews the lock on its own every 6 hours.",
   },
   // Made 12 Dec ~18:05 UTC so a live decision can land before judging ends (POPCAT was steady just above its prior-week average).
   AytQE4Nqou2nfTw1pR7QbpbMuo88DhJHJpBDVQ4ygWVX: { // marketing, 13 Dec: so nobody mistakes it for a real growth target
-    title: "Live demo lock on POPCAT (test token)",
-    header: "POPCAT demo lock (test token)",
-    line: "Set up so you can watch a live decision during judging: the target is just above POPCAT’s average from the week before, and the hold is 1 day instead of 7. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 15 Dec.",
+    title: "POPCAT 1 day demo lock (test token)",
+    header: "POPCAT 1 day demo lock (test token)",
+    line: "Set up so you can watch a live decision during judging: the target is 1% above POPCAT’s average from the week before, and the hold is 1 day instead of 7. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 15 Dec.",
     label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target 1% above last week’s average and a 1 day hold, so a decision can happen during judging. It is not a real growth target.",
   },
   // Made 12 Dec 18:51 UTC: the same demo lock with a 3-hour hold, so a decision lands the same evening (22:00 UTC pass).
   GgzrKqSKV39a4UYdJUs8yACutUMRwbz5b7PbcCAVSSrc: {
-    title: "Live demo lock on POPCAT, 3 hour hold (test token)",
+    title: "POPCAT 3 hour demo lock (test token)",
     header: "POPCAT 3 hour demo lock (test token)",
-    line: "Set up so you can watch a live decision during judging: the target is just above POPCAT’s average from the week before, and the hold is 3 hours instead of 7 days. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 14 Dec.",
+    line: "Set up so you can watch a live decision during judging: the target is 1% above POPCAT’s average from the week before, and the hold is 3 hours instead of 7 days. Not a real growth target. If the price holds, the AI reviews it before anything pays out. If not, everything is released on 14 Dec.",
     label: "A demo lock on POPCAT’s real market, holding a test token, so no POPCAT tokens move, and POPCAT’s team doesn’t use Cerberus. Demo setting: a target 1% above last week’s average and a 3 hour hold, so a decision can happen during judging. It is not a real growth target.",
   },
 };
