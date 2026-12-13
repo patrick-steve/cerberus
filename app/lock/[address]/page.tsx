@@ -148,7 +148,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
       {released === "0" && <div className="p-banner bad" role="alert"><p><b>Not released.</b> The release transaction failed on Solana&rsquo;s test network. Try again in a minute.</p></div>}
 
       <header className="p-top">
-        <p className="p-kicker">{meta?.createdBy === "wallet" ? walletTitle(meta?.token) : LOCK_PLAIN[address]?.header ?? plainTitle(meta?.title) ?? `Lock ${short(address)}`}</p>
+        <p className="p-kicker">{meta?.createdBy === "wallet" ? walletTitle(meta?.token, address) : LOCK_PLAIN[address]?.header ?? plainTitle(meta?.title) ?? `Lock ${short(address)}`}</p>
         <h1 className={`p-statusline ${tone}`}>{status}</h1>
         {reviewHref && <p className="p-ai"><Link href={reviewHref}>{AI_REVIEW_LINK}<span aria-hidden="true"> →</span></Link></p>}
         {meta?.createdBy === "wallet" && meta?.owner && <p className="p-owned"><i className="p-dot locked" aria-hidden="true" />Owned by wallet <a className="mono" href={ex("address", meta.owner)}>{short(meta.owner)}</a></p>}

@@ -18,6 +18,8 @@ export const BAND_TITLE: Record<Band, string> = {
 };
 
 const WICK = " One wick can cover a gap like that: the one that opened zesty’s lock printed 37 times the real price.";
+/** CoinGecko’s price and the lock’s own price source are read separately, so the band is a guide, not the lock’s own reading. */
+export const BAND_NOTE = "How close is measured on CoinGecko market data; the lock’s own price source reads the market separately and can differ a little.";
 
 /** Current market price in USD from CoinGecko (cached 10 minutes), or null if CoinGecko has none. */
 export async function marketUsd(mint: string): Promise<number | null> {

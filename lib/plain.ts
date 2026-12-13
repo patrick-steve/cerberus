@@ -178,4 +178,4 @@ export const AI_REVIEW_LANDING = "See the AI review of a live token";
 export const AI_REVIEW_DEMO_MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"; // BONK: the watcher ran this review on its own
 export const WATCHER_FINISHED = "Finished: no longer watched";
 /** Title for a lock made from someone's own wallet, so it can't be mistaken for a demo lock on the same token. */
-export const walletTitle = (sym?: string) => `${sym || "Token"} lock, owned by a wallet`;
+export const walletTitle = (sym?: string, address?: string) => `${(sym || "Token").toUpperCase()} lock${address ? ` ${address.slice(0, 4)}…${address.slice(-4)}` : ""}, owned by a wallet`;
