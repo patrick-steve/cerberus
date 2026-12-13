@@ -5,7 +5,6 @@ import Vault from "@/components/landing/Vault";
 import Scroll from "@/components/landing/Scroll";
 import { CountUp } from "@/components/landing/CountUp";
 import { TaglineReveal } from "@/components/landing/TaglineReveal";
-import { ProofBlock, PROOF } from "@/components/ProofBlock";
 import { REPLAY_PAYOUT, AI_REVIEW_LANDING, AI_REVIEW_DEMO_MINT } from "@/lib/plain";
 import { BACKTEST_BAND as BT, BACKTEST_COUNT_URL } from "@/lib/backtest";
 import "@/components/landing/landing.css";
@@ -15,7 +14,6 @@ import "@/components/landing/landing.css";
 // the vault lives in the hero, the how-it-works diagram and the close; [data-slot] marks where it sits in each.
 
 // Marketing's plain label under the comparison table.
-const REPLAY_LABEL = "Replay of what Cerberus would have done, on past price data, as of 12 Dec 2026. These teams don’t use Cerberus. This shows when Cerberus’s price test would have passed, not what they were actually paid. Data by CoinGecko API.";
 const RISK = "Runs on Solana’s test network. Free to try, no wallet needed: we lock a test token for you.";
 const tx = (sig: string) => `https://explorer.solana.com/tx/${sig}`;
 
@@ -205,20 +203,6 @@ export default function Home() {
             <p className="l-source l-trust-small">Checks the locks only. Not advice on whether to buy. Cerberus locks today are demos holding test tokens.</p>
           </div>
         </div>
-      </section>
-
-      {/* 5. Does it work: two benefit panels, then one compact row per team (N42, N44, N45). */}
-      <section className="l-screen l-proof" data-scene="proof" aria-labelledby="proof-h">
-        <header className="l-headblock">
-          <h2 id="proof-h" className="l-head">{PROOF.head}</h2>
-          <p className="l-intro">{PROOF.sub}</p>
-        </header>
-        <ProofBlock />
-        <p className="l-take l-wait">{PROOF.wait}</p>
-        <p className="l-take">{PROOF.takeaway}</p>
-        <p className="l-take l-tradeoff"><b>{PROOF.tradeoff[0]}</b> {PROOF.tradeoff[1]}</p>
-        <p className="l-label">{REPLAY_LABEL}</p>
-        <Link className="l-link" href="/cases">See each case<span aria-hidden="true"> →</span></Link>
       </section>
 
       {/* A. What changes: the zesty lock again, with Cerberus (N20), then what it means for each reader. */}
