@@ -52,12 +52,14 @@ export function bandOf(need: number): Band {
 /** need = target / market: how many times the market must rise for the lock to open. */
 export function closeness(targetUsd: number, market: number | null): { band: Band; words: string } | null {
   if (!market || !(targetUsd > 0)) return null;
-  const band = bandOf(targetUsd / market);
+  const need = targetUsd / market;
+  const band = bandOf(need);
   const words =
     band === "at" ? "On CoinGecko market data, the price is at or above this lock’s target now. It opens as soon as its price source writes a reading."
     : band === "within25" ? "On CoinGecko market data, the price is within 25% of this lock’s target. A small spike could open it."
     : band === "within50" ? "On CoinGecko market data, the price is within 50% of this lock’s target. One spike could open it."
-    : `On CoinGecko market data, the price ${BAND_TITLE[band]}.${WICK}`;
+    : need <= 37 ? `On CoinGecko market data, the price ${BAND_TITLE[band]}.${WICK}`
+    : `On CoinGecko market data, the price would need to rise about ${Math.round(need).toLocaleString("en-US")} times to reach its target, far beyond even the wick that opened zesty’s lock (37 times).`;
   return { band, words };
 }
 

@@ -20,7 +20,7 @@ export async function cerberusLocksFor(mint: string): Promise<CerberusLockRow[]>
       const n = v?.lock.tranches.length ?? 0;
       const paid = v ? earnedCount(v) : 0;
       const released = v ? v.lock.tranches.every((_: unknown, j: number) => !!(v.lock.releasedMask & (1 << j))) : false;
-      const name = LOCK_PLAIN[address]?.header ?? (m.createdBy === "wallet" ? walletTitle(m.token) : plainTitle(m.title)) ?? "Cerberus lock";
+      const name = LOCK_PLAIN[address]?.header ?? (m.createdBy === "wallet" ? `${walletTitle(String(m.token ?? "").toUpperCase())} (${address.slice(0, 4)}…${address.slice(-4)})` : plainTitle(m.title)) ?? "Cerberus lock";
       const state = !v ? "Couldn't read this lock from Solana just now."
         : released ? (paid === n ? (n === 1 ? "Paid out: its price target held." : `Paid out: all ${n} price targets held.`) : paid > 0 ? `Paid out: ${paid} of ${n} price targets held; the rest were released on the end date.` : "Released on its end date: the price never held.")
         : paid > 0 ? `${paid} of ${n} price targets held and paid out; the rest stay locked until the price holds.`

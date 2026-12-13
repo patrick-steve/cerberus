@@ -249,3 +249,6 @@ table.log td:first-child a { display: inline-flex; align-items: center; min-heig
 .alert-panel p { max-width: 65ch; }
 .buyer-panel h2 { margin-top: 0; }
 .buyer-panel p { max-width: 65ch; }
+.check-badge { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-200); }
+.check-badge img { max-width: 100%; height: auto; }
+.tiny-locks summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-weight: 600; }

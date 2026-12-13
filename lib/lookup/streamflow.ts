@@ -59,6 +59,10 @@ export interface LockReport {
   headline: string; // one sentence: what opens it
   details: string[]; // plain facts, no prices
   explorer: string;
+  /** share of the token's supply this lock holds (0..1), when the supply is known */
+  share?: number;
+  /** waiting locks whose price account has never been written: in practice they open by time */
+  neverPriced?: boolean;
   /** waiting locks only: how close the market is to the target, as a band (never a price) */
   closeness?: { band: import("./alerts").Band; words: string };
 }
@@ -71,6 +75,7 @@ export interface LookupResult {
   vesting: number; // aligned contracts that are price-scaled vesting, not a step lock
   summary: string;
   checkedAt: number;
+  supply: number | null;
 }
 
 const u64 = (b: Buffer, o: number) => b.readBigUInt64LE(o);
@@ -127,6 +132,7 @@ async function retry<T>(f: () => Promise<T>, tries = 5): Promise<T> {
   throw last;
 }
 
+export const pct = (f: number) => (f >= 0.01 ? `${(f * 100).toFixed(1).replace(/\.0$/, "")}%` : f >= 0.0001 ? `${(f * 100).toFixed(2)}%` : "under 0.01%");
 const day = (ts: number) => new Date(ts * 1000).toISOString().slice(0, 10);
 function ago(ts: number, now: number): string {
   const s = Math.max(0, now - ts);
@@ -134,7 +140,7 @@ function ago(ts: number, now: number): string {
   if (s < 2 * 86400) return `${Math.round(s / 3600)} hours ago`;
   return `${Math.round(s / 86400)} days ago`;
 }
-const mult = (x: number) => (x >= 10 ? `${Math.round(x)}×` : `${x.toFixed(x >= 2 ? 1 : 2).replace(/\.?0+$/, "")}×`);
+const mult = (x: number) => (x >= 10 ? `${Math.round(x).toLocaleString("en-US")}×` : `${x.toFixed(x >= 2 ? 1 : 2).replace(/\.?0+$/, "")}×`);
 function after(a: number, b: number): string {
   const s = Math.max(0, b - a);
   if (s < 120) return `${s} seconds`;
@@ -159,7 +165,9 @@ export function describe(c: AlignedContract, s: StreamState | null, decimals: nu
   const details: string[] = [];
   let headline: string;
   const tgt = c.targetOverStart !== null ? ` at ${mult(c.targetOverStart)} the price when the lock was made` : " at its target price";
-  if (status === "waiting") {
+  if (status === "waiting" && !c.lastUpdate) {
+    headline = `Its price account has never been written to, so in practice it ${noTimeLimit ? "may never open" : `opens by time on ${day(c.expiryTime)}`}. On paper it opens all at once on one price reading${tgt}.`;
+  } else if (status === "waiting") {
     headline =
       `Opens all at once on one price reading${tgt}, written by ${priceSource}` +
       (c.lastUpdate ? `, last updated ${ago(c.lastUpdate, now)}.` : ", which has never been updated.") +
@@ -176,9 +184,9 @@ export function describe(c: AlignedContract, s: StreamState | null, decimals: nu
   details.push(`Price source: ${priceSource}.`);
   if (c.oracleType === 3) details.push("Switchboard's feeds were shut down on 25 Sep 2026, so this price can no longer arrive.");
   if (selfLock) details.push("Self-lock: the wallet that locked the tokens also receives them.");
-  if (amount !== null) details.push(`Amount: ${Math.round(amount).toLocaleString("en-US")} tokens.`);
+  if (amount !== null) details.push(`Amount: ${Math.round(amount).toLocaleString("en-US")} token${Math.round(amount) === 1 ? "" : "s"}.`);
   details.push(`Started ${day(c.start)}.`);
-  return { contract: c, stream: s, status, selfLock, amount, headline, details, explorer: `https://solscan.io/account/${c.address}` };
+  return { contract: c, stream: s, status, selfLock, amount, headline, details, explorer: `https://solscan.io/account/${c.address}`, neverPriced: status === "waiting" && !c.lastUpdate };
 }
 
 export async function lookup(mint: string, now = Math.floor(Date.now() / 1000)): Promise<LookupResult> {
@@ -194,6 +202,11 @@ export async function lookup(mint: string, now = Math.floor(Date.now() / 1000)):
     const info = await retry(() => c.getParsedAccountInfo(m));
     decimals = (info.value?.data as any)?.parsed?.info?.decimals ?? null;
   } catch { /* amount shown without units */ }
+  let supply: number | null = null;
+  try {
+    const sup = await retry(() => c.getTokenSupply(m));
+    supply = sup.value.uiAmount ?? null;
+  } catch { /* share of supply unknown */ }
   const streams = new Map<string, StreamState | null>();
   for (let i = 0; i < locks.length; i += 100) {
     const keys = locks.slice(i, i + 100).map((l) => new PublicKey(l.stream));
@@ -201,10 +214,14 @@ export async function lookup(mint: string, now = Math.floor(Date.now() / 1000)):
     r.forEach((v, j) => streams.set(locks[i + j].stream, v ? decodeStream(v.data) : null));
   }
   const reports0 = locks.map((l) => describe(l, streams.get(l.stream) ?? null, decimals, now));
+  for (const r of reports0) if (supply && r.amount !== null) {
+    r.share = r.amount / supply;
+    r.details.splice(r.details.findIndex((d) => d.startsWith("Amount:")) + 1, 0, `That is ${pct(r.share)} of the token’s supply.`);
+  }
   // How close the market is to each waiting lock's target, from CoinGecko (a band, never a price).
   if (reports0.some((r) => r.status === "waiting")) {
     const market = await marketUsd(m.toBase58());
-    for (const r of reports0) if (r.status === "waiting") r.closeness = closeness(r.contract.targetUsd, market) ?? undefined;
+    for (const r of reports0) if (r.status === "waiting" && !r.neverPriced) r.closeness = closeness(r.contract.targetUsd, market) ?? undefined;
   }
   const reports = reports0
     .sort((a, b) => (a.status === "waiting" ? 0 : 1) - (b.status === "waiting" ? 0 : 1) || b.contract.start - a.contract.start);
@@ -218,5 +235,5 @@ export async function lookup(mint: string, now = Math.floor(Date.now() / 1000)):
     ? "No Streamflow price lock found for this token."
     : `${locks.length} Streamflow price lock${locks.length === 1 ? "" : "s"}: ${waiting} still waiting on a price, ${onPrice} already opened on one${rest.length ? `, ${rest.join(", ")}` : ""}.` +
       (decoded.length > locks.length ? ` Plus ${decoded.length - locks.length} price-scaled vesting contract${decoded.length - locks.length === 1 ? "" : "s"}.` : "");
-  return { mint: m.toBase58(), decimals, contracts: decoded.length, locks: reports, vesting: decoded.length - locks.length, summary, checkedAt: now };
+  return { mint: m.toBase58(), decimals, contracts: decoded.length, locks: reports, vesting: decoded.length - locks.length, summary, checkedAt: now, supply };
 }
