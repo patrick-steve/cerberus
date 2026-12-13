@@ -132,8 +132,14 @@ export const REPLAY_PAYOUT = {
 export const LOCK_PLAIN: Record<string, { title?: string; line?: string; label?: string; header?: string }> = { // header: the lock page kicker, over the saved title
   [REPLAY_PAYOUT.lock]: {
     title: "Paid out on replayed data (test token)",
+    header: "Paid out on replayed data (test token)", // judge run 9: the same name on /watcher and on the lock page
     line: "Cerberus’s checker approved this lock on past CoinGecko data for USELESS: from 4 to 11 Sep 2026, the price held twice its earlier average in 168 of 168 traded hours. 10 million test tokens were released in the same transaction. An invented rule on Solana’s test network; USELESS’s team doesn’t use Cerberus, and no USELESS tokens moved.",
     label: "An invented Cerberus rule on USELESS, replayed on CoinGecko data for 4 to 11 Sep 2026. A test token stands in for USELESS: no USELESS tokens moved.",
+  },
+  // Judge run 9: a full-length live rule (4 targets, 2 to 16 times, 7 day hold), titled like the other demo locks.
+  "5tR1fCdnrijNWjyxT5Ppb2HK3DrmQXQxp15Skyu411Vu": {
+    title: "POPCAT 7 day lock (test token)",
+    header: "POPCAT 7 day lock (test token)",
   },
   // Build, 12 Dec: plain labels over the saved ones, which said "stand-in devnet token" and "milestone".
   "9Mg7VFpsFrvoFWGeDckwAwepN3fwAVmVczePwyHX9Nko": {
