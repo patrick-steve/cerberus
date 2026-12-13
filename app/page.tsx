@@ -90,10 +90,9 @@ export default function Home() {
       {/* 1. Hero: the vault centred, the words above and the actions below it. */}
       <section className="l-hero" data-scene="hero" data-frame aria-labelledby="hero-h">
         <div className="l-hero-top" data-enter>
-          {/* Tagline and hero, the user's choice (marketing, 13 Dec). Keep the definition of "wick": non-crypto readers need it. */}
-          <p className="l-kicker">{COPY.name}: wick-proof locks for your token unlocks.</p>
+          {/* Hero (user, 13 Dec): a bigger headline, no eyebrow. "Wick" is defined in the problem section right below, on a real one. */}
           <h1 id="hero-h" className="l-gradient">No wick can pick this lock.</h1>
-          <p className="l-lede">A wick is a price spike that&rsquo;s gone a minute later. With Cerberus, a crypto team&rsquo;s tokens unlock early only after the price holds for a week.</p>
+          <p className="l-lede">With Cerberus, a crypto team&rsquo;s tokens unlock early only after the price holds for a week.</p>
         </div>
         <div className="l-slot" data-slot="hero" aria-hidden="true" />
         <div className="l-hero-foot" data-enter>
@@ -104,23 +103,25 @@ export default function Home() {
 
       {/* 2. The problem as one picture: the real zesty lock, 9 Jul 2025 (zesty case, N22). */}
       <section className="l-screen l-problem" data-scene="problem" aria-labelledby="problem-h">
-        <h2 id="problem-h" className="l-head">One tiny trade. 90 seconds. 20 million tokens.</h2>
+        <h2 id="problem-h" className="l-head">One wick. 90 seconds. 20 million tokens.</h2>
+        {/* The definition of "wick" (marketing's words), then why it matters, on the real case below. */}
+        <p className="l-intro l-wick-def"><b>A wick is a price spike that&rsquo;s gone a minute later.</b> A lock that opens on one price reading can be opened by one bad reading. This one was.</p>
         {/* The chain, one beat each (marketing, checked against N47 to N50): the deal, the crumb, the rounding, the release, then the so what. A sequence: no beat claims the rounding caused the release. */}
         <figure className="l-tl l-tl-4" data-draw>
           <ol className="l-tl-steps">
-            <li className="n0"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>The deal: the lock would release 20 million tokens when the price reached its target, almost 3 times the real price at that moment.</p></li>
-            <li className="n1"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p>A crumb of the token, for less than a cent, was bought by a trading bot. <Link className="l-tl-check" href="/cases/zesty#buyer">We checked</Link> its whole history: no direct link to the lock’s owner.</p></li>
+            <li className="n0"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /><span className="l-tl-target"><em>The lock&rsquo;s target</em></span><em className="l-tl-real">The real price</em></span><p><b>The lock.</b> 20 million tokens, released when the price reaches its target: almost 3 times the real price at that moment.</p></li>
+            <li className="n1"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /></span><p><b>One tiny trade.</b> A crumb of the token, for less than a cent, was bought by a trading bot. <Link className="l-tl-check" href="/cases/zesty#buyer">We checked</Link> its whole history: no direct link to the lock’s owner.</p></li>
             <li className="n2">
-              <span className="l-tl-mark" aria-hidden="true"><i className="l-tl-spike" /><b className="l-tl-big">37×</b></span>
-              <p>Rounding made that one tiny trade show a price 37 times the real price at that moment, on one market.</p>
+              <span className="l-tl-mark" aria-hidden="true"><i className="l-tl-spike" /><b className="l-tl-big">37×<small>the real price, on one market</small></b></span>
+              <p><b>The wick.</b> Rounding made that one tiny trade show a price 37 times the real price at that moment, on one market.</p>
             </li>
-            <li className="n3"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /><b className="l-tl-big">20M</b></span><p>90 seconds later, the lock released the 20 million tokens. 17 seconds after that, they were in the owner&rsquo;s wallet.</p></li>
+            <li className="n3"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /><b className="l-tl-big">20M</b></span><p><b>The release.</b> 90 seconds later, the lock released all 20 million tokens. 17 seconds after that, they were in the owner&rsquo;s wallet.</p></li>
           </ol>
           <span className="l-tl-span" aria-hidden="true"><b>90 s</b></span>
           <p className="l-sowhat"><b>The real price never reached the target. Not in the next 15 hours.</b> The tokens were released for growth that never happened, and 20 million tokens meant to stay locked could now be sold.</p>
           <figcaption>A real lock on a popular Solana lock service, Streamflow, 9 Jul 2025.</figcaption>
         </figure>
-        <p className="l-take">A lock like this opens on a single price reading. It doesn&rsquo;t check whether the price was real, or whether it lasted. <span className="l-take-c">Cerberus checks both.</span></p>
+        <p className="l-take">A lock like this opens on a single price reading, so one wick is enough. <span className="l-take-c">Cerberus opens only when the price holds for a week and the buying behind it doesn&rsquo;t trace back to wallets the team funded.</span></p>
         <a className="l-link" href={tx(z.txs.withdrawal)}>See it on the Solana record<span aria-hidden="true"> →</span></a>
       </section>
 

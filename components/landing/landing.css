@@ -283,7 +283,7 @@ html.lenis, html.lenis body { height: auto; }
 .l-sowhat { margin: var(--s-600) 0 0; padding: var(--s-300) var(--s-400); border-radius: var(--r-2xl); background: var(--withheld-soft); text-align: left; font-size: 1.25rem; line-height: 1.875rem; color: var(--ink); text-wrap: pretty; }
 .l-sowhat b { color: var(--withheld); font-weight: 700; }
 .l-tl-4 figcaption { margin-top: var(--s-300); text-align: left; }
-.l-take-c { color: var(--earned); font-weight: 700; white-space: nowrap; }
+.l-take-c { color: var(--earned); font-weight: 700; }
 .draw-ready .l-tl[data-draw] .n0 .l-tl-dot { transition-delay: 0ms; }
 .draw-ready .l-tl[data-draw] .l-sowhat { opacity: 0; transition: opacity 700ms var(--ease) 1500ms; }
 .draw-ready .l-tl[data-draw].is-in .l-sowhat { opacity: 1; }
@@ -415,7 +415,31 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 900px) { .l-fig-check { max-width: none; } }
 /* The check link is long: let it wrap (inline keeps the padded tap area on each line). */
 .l-fig-check .l-bt-link { display: inline; white-space: normal; padding-block: 0.6875rem; }
-/* The tagline as a small line above the hero headline; the headline balances so "lock." never sits alone. */
-.l-kicker { margin: 0 0 var(--s-200); font-size: 1rem; line-height: 1.5rem; font-weight: 500; color: var(--ink-2); }
-#hero-h { text-wrap: balance; }
-@media (max-width: 760px) { .l-kicker { font-size: 0.875rem; line-height: 1.25rem; margin-bottom: var(--s-100); } }
+/* User, 13 Dec: a bigger hero headline (no eyebrow). One rule from 320 to 2560: 42px on phones, 86px at 1440, 96px at 1920+. Balanced, so "lock." never sits alone. */
+.landing #hero-h { font-size: clamp(2.625rem, 6vw, 6rem); line-height: 1.04; letter-spacing: -0.035em; max-width: 18ch; text-wrap: balance; }
+/* The problem section defines "wick" on the real case, then labels each beat. */
+.l-wick-def { max-width: 44rem; margin: var(--s-300) auto 0; }
+.l-wick-def b { color: var(--ink); font-weight: 600; }
+.l-tl-steps p b { color: var(--ink); font-weight: 600; }
+/* The picture of a wick: a dashed line at the lock's target runs from the start to the spike; only the red 37x spike crosses it. */
+.l-tl-target { position: absolute; left: 0; bottom: 42%; width: calc(200% + 2 * var(--gap)); border-top: 1.5px dashed var(--ink-3); pointer-events: none; }
+.l-tl-target em { position: absolute; left: 0; bottom: var(--s-75); font-style: normal; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+.draw-ready .l-tl[data-draw] .l-tl-target { opacity: 0; transition: opacity 600ms var(--ease) 200ms; }
+.draw-ready .l-tl[data-draw].is-in .l-tl-target { opacity: 1; }
+@media (max-width: 760px) { .l-tl-target { display: none; } .l-wick-def { margin-top: var(--s-200); } }
+/* Labels on the wick picture: the solid line is the real price; the 37x is measured against it, not against the target. */
+.l-tl-real { position: absolute; left: var(--s-300); bottom: var(--s-75); font-style: normal; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+.l-tl-big small { display: block; margin-top: var(--s-75); font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: 0; color: var(--ink-2); }
+.l-problem .l-tl { margin-top: var(--s-500); }
+@media (max-width: 760px) { .l-tl-real { display: none; } .l-tl-big small { margin-top: var(--s-50); } }
+/* Keep the problem section to one screen at 1440 now that it carries the wick definition. */
+@media (min-width: 761px) {
+  .l-screen.l-problem:has(.l-tl-4) { padding-bottom: var(--s-300); }
+  .l-problem .l-tl-4 { margin-top: var(--s-300); }
+  .l-problem .l-sowhat { padding-block: var(--s-200); }
+  .l-problem .l-take { max-width: 72ch; margin-top: var(--s-300); }
+  .l-screen.l-problem:has(.l-tl-4) { padding-top: 5.25rem; }
+  .l-problem .l-wick-def { margin-top: var(--s-200); }
+  .l-problem .l-sowhat { margin-top: var(--s-300); }
+}
+.l-wick-def { text-wrap: balance; }
