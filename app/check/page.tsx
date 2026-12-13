@@ -4,6 +4,7 @@ import { lookup, LookupResult } from "@/lib/lookup/streamflow";
 import { COPY, notUserCaption } from "@/lib/copy";
 import { MintField } from "@/components/MintField";
 import { BAND_TITLE, Band, closer } from "@/lib/lookup/alerts";
+import { cerberusLocksFor, CerberusLockRow } from "@/lib/lookup/cerberusLocks";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Check a token's locks" };
@@ -22,14 +23,23 @@ function closestLine(locks: LookupResult["locks"]) {
   return best ? `Closest waiting lock right now: it ${BAND_TITLE[best]}.` : "CoinGecko has no market price for this token yet, so the feed can only report locks that open.";
 }
 
+function buyerLine(r: LookupResult, ours: CerberusLockRow[]) {
+  const waiting = r.locks.filter((l) => l.status === "waiting").length;
+  const watching = ours.filter((o) => !/^(Paid out|Released)/.test(o.state)).length;
+  const sf = waiting === 0 ? "No Streamflow lock on this token is still waiting on a price."
+    : `${waiting} Streamflow lock${waiting === 1 ? "" : "s"} still waiting on a price, and ${waiting === 1 ? "it opens" : "every one opens"} on one price reading.`;
+  return watching ? `${sf} ${watching} Cerberus lock${watching === 1 ? " waits" : "s wait"} for the price to hold.` : sf;
+}
+
 export default async function Check({ searchParams }: { searchParams: Promise<{ mint?: string }> }) {
   const { mint } = await searchParams;
   let result: LookupResult | null = null;
   let error: string | null = null;
+  let ours: CerberusLockRow[] = [];
   if (mint) {
     try {
       new PublicKey(mint.trim());
-      result = await lookup(mint.trim());
+      [result, ours] = await Promise.all([lookup(mint.trim()), cerberusLocksFor(mint.trim())]);
     } catch (e) {
       error = /Invalid public key|Non-base58/i.test(String(e))
         ? "That isn't a Solana token address. Paste the token's mint address."
@@ -39,7 +49,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <h1>Check a token&rsquo;s locks</h1>
-      <p className="lede">Holding a Solana token? Paste its address to see whether its Streamflow locks can open all at once on one price reading, before that happens. This only reads the live Solana network; nothing moves.</p>
+      <p className="lede">Buying or holding a Solana token? Paste its address to see which of its locks can open all at once on one price reading, and which wait for the price to hold. This only reads; nothing moves.</p>
       <form className="check" action="/check">
         <label htmlFor="mint">Token address on Solana</label>
         <div><MintField defaultValue={mint ?? ""} placeholder="e.g. Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" /></div>
@@ -49,6 +59,24 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
       {error && <div className="banner bad" role="alert"><span className="bad-mark">Couldn&rsquo;t check.</span><p>{error}</p></div>}
       {result && (
         <section aria-live="polite">
+          <div className="panel buyer-panel">
+            <h2>{buyerLine(result, ours)}</h2>
+            <p>A lock keeps the team&rsquo;s tokens off the market until it opens. One that opens on a single price reading can be opened by one spike, and its tokens can then be sold into buyers. One that waits for the price to hold a week, on markets and buyers that check out, can&rsquo;t.</p>
+            <p className="small muted">This checks the locks only. It is not advice on whether to buy.</p>
+          </div>
+          {ours.length > 0 && (
+            <section aria-labelledby="ours-h">
+              <h2 id="ours-h">Cerberus locks on this token</h2>
+              {ours.map((o) => (
+                <div className="panel" key={o.address}>
+                  <h3><Link href={`/lock/${o.address}`}>{o.name}</Link></h3>
+                  <p>Opens early only after the price holds for the set time on the markets the checker trusts, and after the AI review finds no sign the team funded the buying. {o.state}</p>
+                  {o.standIn && <p className="small muted">Demo lock: it holds a test token on Solana&rsquo;s test network and watches this token&rsquo;s real market. This token&rsquo;s team doesn&rsquo;t use Cerberus.</p>}
+                  <p className="p-badge-row"><img src={`/badge/${o.address}`} alt={`Cerberus badge for ${o.name}`} height={20} /> <span className="small">The badge a team can show holders, linked to this lock.</span></p>
+                </div>
+              ))}
+            </section>
+          )}
           <h2>{result.summary}</h2>
           {notUserCaption(result.mint) && <p className="labels small"><strong>{notUserCaption(result.mint)}.</strong> These are its existing Streamflow locks, read from the live Solana network.</p>}
           {result.locks.map((l) => (

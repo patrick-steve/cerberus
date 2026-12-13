@@ -247,3 +247,5 @@ table.log td:first-child a { display: inline-flex; align-items: center; min-heig
 .close-line { font-weight: 600; margin: 0 0 var(--s-200); max-width: 65ch; }
 .alert-panel h3 { margin-top: 0; }
 .alert-panel p { max-width: 65ch; }
+.buyer-panel h2 { margin-top: 0; }
+.buyer-panel p { max-width: 65ch; }
