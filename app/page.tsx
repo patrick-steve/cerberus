@@ -192,7 +192,7 @@ export default function Home() {
             <p className="l-intro">Today a buyer has to take a team&rsquo;s word that its tokens are locked, and that lock can open on one spike. A Cerberus lock opens only after the price holds and the buying doesn&rsquo;t trace back to wallets the team funded, and every change in its decision is written to Solana. That gives an honest team a way to earn buyers&rsquo; trust.</p>
           </div>
           <ol className="l-trust-steps">
-            <li><span className="l-trust-n" aria-hidden="true">1</span><p><b>Paste a token into Check.</b> See every lock on it, and which ones one spike can open.</p></li>
+            <li><span className="l-trust-n" aria-hidden="true">1</span><p><b>Paste a token into Check.</b> See its Streamflow price locks, and which ones one spike can open.</p></li>
             <li><span className="l-trust-n" aria-hidden="true">2</span><p><b>Open a Cerberus lock.</b> Its rule and every decision, with the reason.</p></li>
             <li><span className="l-trust-n" aria-hidden="true">3</span><p><b>See it on Solana.</b> Each new decision links to its record, so you don&rsquo;t have to trust us.</p></li>
           </ol>
