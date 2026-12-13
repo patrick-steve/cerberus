@@ -1,5 +1,6 @@
 import { COPY } from "@/lib/copy";
 import type { Review } from "@/lib/reviewer";
+import { unhyphen } from "@/lib/plain";
 
 const TOOL_WORDS: Record<string, string> = {
   market_profile: "Listed every market",
@@ -9,7 +10,7 @@ const TOOL_WORDS: Record<string, string> = {
   common_funders: "Looked for a shared funder",
 };
 // The agent sometimes names its tools in its own text; show the plain label instead.
-const plainTools = (t: string) => t.replace(/\b(market_profile|trading_patterns|wallet_funding|funder_reach|common_funders)\b/g, (m) => TOOL_WORDS[m]?.toLowerCase() ?? m);
+const plainTools = (t: string) => unhyphen(t).replace(/\b(market_profile|trading_patterns|wallet_funding|funder_reach|common_funders)\b/g, (m) => TOOL_WORDS[m]?.toLowerCase() ?? m);
 const WEIGHT: Record<string, string> = { clears: "Clears", neutral: "Neutral", concern: "Concern" };
 const WEIGHT_CLS: Record<string, string> = { clears: "ok", neutral: "", concern: "warn" };
 const when = (t: number) => new Date(t * 1000).toISOString().slice(0, 16).replace("T", ", ") + " UTC";
