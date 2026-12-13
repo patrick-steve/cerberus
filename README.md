@@ -98,7 +98,7 @@ Native Rust program `earned_lock` on devnet: `AC2ZMsAa8D66rFC8xstVi3Zbsgra7YCkNN
 - A lock holds the tokens in a vault, the rule's sha256 fingerprint, its price targets (each releasing a share), a recipient and a release date.
 - `record_verdict` takes an Ed25519-signed verdict from the checker key (outcome, reason, window end; no price) and releases a share on EARNED.
 - After the release date anyone can call the date release: no checker signature needed.
-- The checker key can be changed only after a public 48-hour notice. The program is still **upgradeable on devnet** (shown on every lock page).
+- The checker key can be changed only after a public 48-hour notice. The program can no longer be changed by anyone, us included: its upgrade authority was removed on 13 Dec 2026 ([transaction](https://explorer.solana.com/tx/2Kh8nfedo5rrCeuUHeJvkr8b1a1A6wjyi8cQ9jaDcAr5ShVzEq7y9FAnW3KWUy6reaui8d1NgGfHPJRUncid6Xko?cluster=devnet)), and every lock page shows this.
 
 ## The watcher
 

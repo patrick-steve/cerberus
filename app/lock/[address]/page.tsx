@@ -228,7 +228,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
               <form action={releaseNow} className="p-release"><input type="hidden" name="lock" value={address} /><button className="button" type="submit">Release after the date (anyone)</button></form>
             )}</dd>
           <dt>Who receives the tokens</dt><dd><a href={ex("address", lock.recipient.toBase58())}>{short(lock.recipient.toBase58())}</a>{lock.recipient.equals(lock.owner) ? (meta?.createdBy === "wallet" ? " (the wallet that owns the lock)" : " (our demo wallet, standing in for the team)") : ""}</dd>
-          <dt>Can the program change?</dt><dd>{v.upgradeAuthority ? "Yes, in this test version. A real launch would lock it." : "No: no one can change the program."}</dd>
+          <dt>Can the program change?</dt><dd>{v.upgradeAuthority ? "Yes, in this test version. A real launch would lock it." : <>No: no one can change the program, us included. Its upgrade key was removed on 13 Dec 2026 (<a href={ex("tx", "2Kh8nfedo5rrCeuUHeJvkr8b1a1A6wjyi8cQ9jaDcAr5ShVzEq7y9FAnW3KWUy6reaui8d1NgGfHPJRUncid6Xko")}>record</a>).</>}</dd>
         </dl>
       </section>
 
