@@ -11,7 +11,7 @@ import "./pages.css";
 const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
 
-const DESCRIPTION = "A token lock for crypto teams on Solana. Tokens unlock early only after the price holds for a week.";
+const DESCRIPTION = "A token lock buyers can check, on Solana. A team's locked tokens unlock early only after the price holds for a week, never on one spike.";
 const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3211";
 
 export const metadata: Metadata = {

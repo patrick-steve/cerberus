@@ -2,7 +2,9 @@
 
 Wick-proof locks for your token unlocks.
 
-Cerberus is a token lock for crypto teams that pays the team early only when growth holds. Tokens stay locked until the team's date. A share can come out sooner only after the price has held at the team's price target (for example 2×) for 7 days across the markets it trusts, and the token's biggest recent buyers aren't mainly wallets the team named or funded.
+When you buy a token, you're trusting it won't crash. So teams lock part of their supply and release it only when the price hits a target: a promise they won't dump on you. But on Solana, those locks open the moment a single price reading touches the target (Streamflow, the service behind them, says it "executes the unlock within one minute of the target being hit"). One spike, and those tokens can be dumped on you, and you're left holding a token worth almost nothing. One tiny trade opened zesty's 20 million token lock that way, and 137 Streamflow locks have already opened on a price.
+
+Cerberus is a token lock where one spike can't break that promise. Tokens stay locked until the team's date. A share can come out sooner only after the price has held at the team's price target (for example 2×) for 7 days across the markets it trusts, and the token's biggest recent buyers aren't mainly wallets the team named or funded. Buyers can check any Cerberus lock themselves: its rule, and each change in its decision recorded on Solana.
 
 Plain code runs every check on CoinGecko data: it keeps only the markets it trusts, tests the week-long hold, and follows the money behind the 10 biggest recent buyers (two steps back, 30 days, stopping at exchanges: a screen, not proof). A watcher checks every live lock by itself every 15 minutes. A Solana vault releases an early share only on the signed verdict; after the date, anyone can release the rest. An AI agent turns the team's one sentence into the exact rule, reviews each lock for what the rules can't see (wallets trading with themselves, money trails further back), can only hold a release back, and explains each verdict in plain words.
 

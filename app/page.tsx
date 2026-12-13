@@ -68,7 +68,7 @@ const WHY_AVG: [string, string] = ["Why not just use an average price?", "An ave
 
 const FAQ: [string, string][] = [
   ["Why not just use an average price over time?", "An average price only looks at the price. If the buying behind it is fake (wallets trading with themselves, or buyers the team funded), the average still rises and still pays. Cerberus checks the price holds for a week and who was buying: how many real traders there were, how much of the buying traces back to wallets the team funded, and an AI review for patterns those checks miss. Every change in a lock’s decision is written to Solana with its reason."],
-  ["What is Cerberus?", "A lock for a crypto team’s own tokens. Some are released early when the price hits a target, but only after the price holds there for a week. On the end date, everything is released."],
+  ["What is Cerberus?", "A lock for a crypto team’s own tokens that buyers can check. Some are released early when the price hits a target, but only after the price holds there for a week, never on one spike. On the end date, everything is released."],
   ["Why wait a week?", "Because a price can jump for a minute on one small market. A week is much harder to fake, and real growth still gets paid."],
   ["Which prices count?", "Only markets big enough and old enough to trust. Small or very new markets are left out, and Cerberus shows why."],
   // N24 update, N29
@@ -92,7 +92,8 @@ export default function Home() {
         <div className="l-hero-top" data-enter>
           {/* Hero (user, 13 Dec): a bigger headline, no eyebrow. "Wick" is defined in the problem section right below, on a real one. */}
           <h1 id="hero-h" className="l-gradient">No wick can pick this lock.</h1>
-          <p className="l-lede">With Cerberus, a crypto team&rsquo;s tokens unlock early only after the price holds for a week.</p>
+          {/* Lede (marketing, 13 Dec): the film's trust-first framing. */}
+          <p className="l-lede">A team locks its tokens as a promise it won&rsquo;t dump on buyers. With Cerberus, they unlock early only after the price holds for a week, so one spike can&rsquo;t break that promise.</p>
         </div>
         <div className="l-slot" data-slot="hero" aria-hidden="true" />
         <div className="l-hero-foot" data-enter>
@@ -118,7 +119,7 @@ export default function Home() {
             <li className="n3"><span className="l-tl-mark" aria-hidden="true"><i className="l-tl-dot" /><b className="l-tl-big">20M</b></span><p><b>The release.</b> 90 seconds later, the lock released all 20 million tokens. 17 seconds after that, they were in the owner&rsquo;s wallet.</p></li>
           </ol>
           <span className="l-tl-span" aria-hidden="true"><b>90 s</b></span>
-          <p className="l-sowhat"><b>The real price never reached the target. Not in the next 15 hours.</b> The tokens were released for growth that never happened, and 20 million tokens meant to stay locked could now be sold.</p>
+          <p className="l-sowhat"><b>The real price never reached the target. Not in the next 15 hours.</b> The tokens were released for growth that never happened, and 20 million tokens meant to stay locked could now be dumped on the people who bought.</p>
           <figcaption>A real lock on a popular Solana lock service, Streamflow, 9 Jul 2025.</figcaption>
         </figure>
         <p className="l-take">A lock like this opens on a single price reading, so one wick is enough. <span className="l-take-c">Cerberus opens only when the price holds for a week and the buying behind it doesn&rsquo;t trace back to wallets the team funded.</span></p>
