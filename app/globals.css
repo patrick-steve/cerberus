@@ -243,3 +243,7 @@ ol.readback li { margin-bottom: var(--s-75); max-width: 65ch; }
 
 /* Buyer links in the funding trail tables: full-size tap targets (website builder, 13 Dec). */
 table.log td:first-child a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* /check holder alerts: how close each waiting lock is, and the feed panel */
+.close-line { font-weight: 600; margin: 0 0 var(--s-200); max-width: 65ch; }
+.alert-panel h3 { margin-top: 0; }
+.alert-panel p { max-width: 65ch; }

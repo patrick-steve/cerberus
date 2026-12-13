@@ -3,6 +3,7 @@ import { PublicKey } from "@solana/web3.js";
 import { lookup, LookupResult } from "@/lib/lookup/streamflow";
 import { COPY, notUserCaption } from "@/lib/copy";
 import { MintField } from "@/components/MintField";
+import { BAND_TITLE, Band, closer } from "@/lib/lookup/alerts";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Check a token's locks" };
@@ -14,6 +15,12 @@ const STATUS: Record<string, string> = {
   canceled: "Canceled",
   "closed-below-floor": "Closed below its floor",
 };
+
+function closestLine(locks: LookupResult["locks"]) {
+  let best: Band | null = null;
+  for (const l of locks) if (l.status === "waiting" && l.closeness && (!best || closer(l.closeness.band as Band, best))) best = l.closeness.band as Band;
+  return best ? `Closest waiting lock right now: it ${BAND_TITLE[best]}.` : "CoinGecko has no market price for this token yet, so the feed can only report locks that open.";
+}
 
 export default async function Check({ searchParams }: { searchParams: Promise<{ mint?: string }> }) {
   const { mint } = await searchParams;
@@ -48,10 +55,19 @@ export default async function Check({ searchParams }: { searchParams: Promise<{ 
             <div className="panel" key={l.contract.address} data-reveal>
               <p className={`small st ${l.status === "opened-on-price" ? "withheld" : ""}`}>{STATUS[l.status] ?? l.status}</p>
               <h3>{l.headline}</h3>
+              {l.closeness && <p className="close-line">{l.closeness.words}</p>}
               <ul>{l.details.map((d) => <li key={d}>{d}</li>)}</ul>
               <a className="small check-link" href={l.explorer}>The lock contract on Solscan</a>
             </div>
           ))}
+          {result.locks.some((l) => l.status === "waiting") && (
+            <div className="panel alert-panel">
+              <h3>Get told before one of these locks can open</h3>
+              <p>{closestLine(result.locks)} Add this feed to any feed reader, or to a Discord or Telegram feed bot. It posts when a waiting lock comes within 2 times of its target, and when a lock opens on a price reading.</p>
+              <p><a className="button" href={`/check/feed?mint=${result.mint}`}>Follow these locks</a></p>
+              <p className="small muted">The feed checks the live Solana network and CoinGecko market data at most every 15 minutes. It shows how close each lock is, never a price.</p>
+            </div>
+          )}
           {result.locks.some((l) => l.status === "waiting") && (
             <div className="actions"><Link className="button" href={`/create?mint=${result.mint}`}>Move this to an earned lock</Link></div>
           )}

@@ -8,6 +8,7 @@
 //   canceled init_app init_price init_net], mint(32), expiry_time, expiry_pct, floor_price.
 // Prices are USD x 1e9. A "lock" is a step at the target: min_pct 0, max_pct 100%, max-min <= 1.
 import { Connection, PublicKey } from "@solana/web3.js";
+import { marketUsd, closeness } from "./alerts";
 import { loadEnv } from "../env";
 
 export const STREAMFLOW_ALIGNED = new PublicKey("aSTRM2NKoKxNnkmLWk9sz3k74gKBk9t7bpPrTGxMszH");
@@ -29,6 +30,8 @@ export interface AlignedContract {
   lastUpdate: number;
   /** raw prices stay inside this module; only ratios leave it */
   targetOverStart: number | null;
+  /** the target in USD, used only to compute how close the market is (lib/lookup/alerts.ts); never rendered */
+  targetUsd: number;
   lastOverTarget: number | null;
   floorBelowStart: number | null;
   canceled: number;
@@ -56,6 +59,8 @@ export interface LockReport {
   headline: string; // one sentence: what opens it
   details: string[]; // plain facts, no prices
   explorer: string;
+  /** waiting locks only: how close the market is to the target, as a band (never a price) */
+  closeness?: { band: import("./alerts").Band; words: string };
 }
 
 export interface LookupResult {
@@ -92,6 +97,7 @@ export function decodeProxy(address: string, d: Buffer): AlignedContract | null 
     address, sender, stream, oracleType, oracle, isLock,
     start: n(start), end: n(end), lastUpdate: n(lastUpd),
     targetOverStart: initPrice > 0n && target > 0 ? target / Number(initPrice) : null,
+    targetUsd: target / 1e9,
     lastOverTarget: lastUpd > 0n && target > 0 ? Number(lastPrice) / target : null,
     floorBelowStart: floor > 0n && initPrice > 0n ? Number(floor) / Number(initPrice) : null,
     canceled: n(canceled), expiryTime, netRaw: initNet, mint,
@@ -194,7 +200,13 @@ export async function lookup(mint: string, now = Math.floor(Date.now() / 1000)):
     const r = await retry(() => c.getMultipleAccountsInfo(keys));
     r.forEach((v, j) => streams.set(locks[i + j].stream, v ? decodeStream(v.data) : null));
   }
-  const reports = locks.map((l) => describe(l, streams.get(l.stream) ?? null, decimals, now))
+  const reports0 = locks.map((l) => describe(l, streams.get(l.stream) ?? null, decimals, now));
+  // How close the market is to each waiting lock's target, from CoinGecko (a band, never a price).
+  if (reports0.some((r) => r.status === "waiting")) {
+    const market = await marketUsd(m.toBase58());
+    for (const r of reports0) if (r.status === "waiting") r.closeness = closeness(r.contract.targetUsd, market) ?? undefined;
+  }
+  const reports = reports0
     .sort((a, b) => (a.status === "waiting" ? 0 : 1) - (b.status === "waiting" ? 0 : 1) || b.contract.start - a.contract.start);
   const waiting = reports.filter((r) => r.status === "waiting").length;
   const onPrice = reports.filter((r) => r.status === "opened-on-price").length;
