@@ -474,3 +474,10 @@ html.lenis, html.lenis body { height: auto; }
   .l-trust-steps p { font-size: 1rem; line-height: 1.5rem; padding-top: 0.625rem; }
   .l-trust-steps p b { display: inline; }
 }
+
+/* Short phones (320x640, 360x640, 375x667): a smaller vault and tighter gaps, so both hero buttons sit above the fold (build, 13 Dec). */
+@media (max-width: 760px) and (max-height: 740px) {
+  .l-hero .l-slot { flex-basis: 22svh; }
+  .l-hero-top { margin-top: var(--s-100); }
+  .l-hero-foot { margin-top: var(--s-300); }
+}
