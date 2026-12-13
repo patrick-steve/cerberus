@@ -136,7 +136,7 @@ function LogTable({ rows, titles }: { rows: RunEntry[]; titles: Record<string, s
               <td data-label="Decision"><span className={`p-status ${outcomeTone(e.outcome)}`}><i className="p-dot" aria-hidden="true" />{plainOutcome(e.outcome)}</span></td>
               <td data-label="Why" className="p-why">
                 <span>{why ?? unhyphen(e.explanation)}</span>
-                {why && <small>The checker&rsquo;s exact words: {e.explanation}</small>}
+                {why && <small>The checker&rsquo;s exact words: {unhyphen(e.explanation)}</small>}
                 {e.review && <small className="p-agent">AI reviewer{e.review.changed ? ", held this share back" : ""}: {e.review.headline} <Link href={`/token/${e.review.mint}#review`}>See the review</Link></small>}
               </td>
               <td data-label="What happened" className="p-did">

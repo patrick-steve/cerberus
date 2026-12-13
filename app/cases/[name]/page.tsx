@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { unhyphen } from "@/lib/plain";
 import Link from "next/link";
 import { loadCase, STREAMFLOW_CASES, StreamflowCase, ICO_CASES, IcoCase } from "@/lib/cases";
 import { CASE_PLAIN, NOT_TESTED, SPIKE_LABEL, dealLabel, TX_PLAIN } from "@/lib/casesPlain";
@@ -63,7 +64,7 @@ export default async function Case({ params }: { params: Promise<{ name: string 
           </div>
         )}
         <div className="strip-wrap p-strip"><HourStrip mask={c.evidence.hourMask} label={c.ours.explanation} /><StripLegend mask={c.evidence.hourMask} /></div>
-        <p className="p-exact">The checker&rsquo;s exact words: {c.ours.reason}. {c.ours.explanation}</p>
+        <p className="p-exact">The checker&rsquo;s exact words: {c.ours.reason}. {unhyphen(c.ours.explanation)}</p>
       </section>
 
       <section className="p-block">
