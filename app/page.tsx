@@ -184,6 +184,28 @@ export default function Home() {
       {/* Judge run 5: a quiet question and answer under the steps, outside the pinned stage so it never overflows it. */}
       <p className="l-why"><strong>{WHY_AVG[0]}</strong> {WHY_AVG[1]}</p>
 
+      {/* 4b. Buyer trust (marketing, 13 Dec, from the user's request): what a buyer can check, as a short vertical path. Not cards. Every live Cerberus lock is a demo, so "a team can show", never "teams show". */}
+      <section className="l-screen l-trust" aria-labelledby="trust-h">
+        <div className="l-trust-grid">
+          <div className="l-trust-copy">
+            <h2 id="trust-h" className="l-head">Show buyers a lock they can check.</h2>
+            <p className="l-intro">Today a buyer has to take a team&rsquo;s word that its tokens are locked, and that lock can open on one spike. A Cerberus lock opens only after the price holds and the buying doesn&rsquo;t trace back to wallets the team funded, and every change in its decision is written to Solana. That gives an honest team a way to earn buyers&rsquo; trust.</p>
+          </div>
+          <ol className="l-trust-steps">
+            <li><span className="l-trust-n" aria-hidden="true">1</span><p><b>Paste a token into Check.</b> See every lock on it, and which ones one spike can open.</p></li>
+            <li><span className="l-trust-n" aria-hidden="true">2</span><p><b>Open a Cerberus lock.</b> Its rule and every decision, with the reason.</p></li>
+            <li><span className="l-trust-n" aria-hidden="true">3</span><p><b>See it on Solana.</b> Each new decision links to its record, so you don&rsquo;t have to trust us.</p></li>
+          </ol>
+          <div className="l-trust-end">
+            <div className="l-trust-acts">
+              <Link className="button" href="/check">Check a token&rsquo;s locks<span aria-hidden="true"> →</span></Link>
+              <Link className="l-link" href={`/lock/${DEMO_PAYOUT_LOCK}`}>See a lock that paid out<span aria-hidden="true"> →</span></Link>
+            </div>
+            <p className="l-source l-trust-small">Checks the locks only. Not advice on whether to buy. Cerberus locks today are demos holding test tokens.</p>
+          </div>
+        </div>
+      </section>
+
       {/* 5. Does it work: two benefit panels, then one compact row per team (N42, N44, N45). */}
       <section className="l-screen l-proof" data-scene="proof" aria-labelledby="proof-h">
         <header className="l-headblock">
