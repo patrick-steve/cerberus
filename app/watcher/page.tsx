@@ -1,6 +1,6 @@
 import { COPY } from "@/lib/copy";
 import Link from "next/link";
-import { runLog, watchedLocks, finishedLocks, RunEntry } from "@/lib/watcher";
+import { runLog, watchedLocks, finishedLocks, RunEntry, isSkippedCheck } from "@/lib/watcher";
 import { storeGetMany, storeBeat, keys } from "@/lib/store";
 import { plainOutcome, plainStatus, plainWhy, plainAction, plainTitle, outcomeTone, LOCK_PLAIN, REPLAY_PAYOUT, AI_REVIEW_LINK, WATCHER_FINISHED, walletTitle, unhyphen } from "@/lib/plain";
 import { short4 } from "@/lib/addr";
@@ -25,12 +25,13 @@ export default async function Watcher() {
   // Each card links to its token's AI review: the rule names the real token (the staged illustration has none).
   const ruleList = await storeGetMany<any>(metaList.map((m) => (m?.ruleHash ? keys.rule(String(m.ruleHash)) : "rules/none")));
   const mintOf = Object.fromEntries(ruleList.map((r, i) => [all[i], metaList[i]?.token === "staged" ? null : (r?.mint as string | undefined) ?? null]));
-  // Each lock's newest row shows where it stands now; later repeats that only noted the same decision are folded.
+  // Each lock's newest decision shows where it stands now (a check that didn't finish stays in the log
+  // but doesn't replace it); later repeats that only noted the same decision are folded.
   const newest = new Map<string, RunEntry>();
   const isQuiet = (e: RunEntry) => !e.tx && !e.review && /^logged only/.test(e.action);
   const shown: RunEntry[] = [], quiet: RunEntry[] = [];
   for (const e of log) {
-    if (!newest.has(e.lock)) { newest.set(e.lock, e); shown.push(e); }
+    if (!newest.has(e.lock) && !isSkippedCheck(e)) { newest.set(e.lock, e); shown.push(e); }
     else (isQuiet(e) ? quiet : shown).push(e);
   }
   const written = log.filter((e) => e.tx).length;

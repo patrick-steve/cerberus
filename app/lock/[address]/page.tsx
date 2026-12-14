@@ -11,7 +11,7 @@ import { check } from "@/lib/checker/check";
 import { HourStrip, StripLegend } from "@/components/HourStrip";
 import { ReviewPanel } from "@/components/Review";
 import { latestReview } from "@/lib/reviewer";
-import { runLog } from "@/lib/watcher";
+import { runLog, isSkippedCheck } from "@/lib/watcher";
 import { redirect } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
 import { releaseAfterDate } from "@/lib/chain/submit";
@@ -53,7 +53,7 @@ export default async function LockPage({ params, searchParams }: { params: Promi
   const rule = await storeGet<Rule>(keys.rule(hashHex));
   const liveReview = rule?.mode === "live" && meta?.watch ? await latestReview(rule.mint) : null;
   const verdictEvidence = await storeGetMany(v.verdicts.map((r) => keys.verdict(address, r.seq)));
-  const lastRun = meta?.watch ? (await runLog(300)).find((e) => e.lock === address) : undefined;
+  const lastRun = meta?.watch ? (await runLog(300)).find((e) => e.lock === address && !isSkippedCheck(e)) : undefined;
   const ruleOk = !!rule && createHash("sha256").update(canonicalRule(rule)).digest("hex") === hashHex;
   const dec = v.decimals ?? 0;
   const amt = (x: bigint) => (Number(x) / 10 ** dec).toLocaleString("en-US");
