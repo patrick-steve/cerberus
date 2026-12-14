@@ -42,7 +42,8 @@ export async function cgGet<T = any>(p: string, params: Record<string, string | 
     stats.net++;
     let res: Response;
     try {
-      res = await fetch(url, { headers: { accept: "application/json", "x-cg-pro-api-key": k } });
+      // A stalled request fails after 20 s and is retried, instead of holding the whole pass.
+      res = await fetch(url, { headers: { accept: "application/json", "x-cg-pro-api-key": k }, signal: AbortSignal.timeout(20_000) });
     } catch {
       stats.errors++;
       await new Promise((r) => setTimeout(r, 2000));

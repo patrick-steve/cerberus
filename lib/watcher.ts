@@ -19,6 +19,20 @@ import { reviewToken, saveReview, latestReview, Review, ReviewContext, REVIEW_LI
 
 const RECORD_EVERY = 6 * 3600;
 const MIN_SOL = 0.03;
+// The host stops a pass at 300 s. A lock is only started while there is still time to finish it
+// (a capped check plus, at worst, an onchain record), and the locks checked longest ago go first,
+// so a pass cut short today is picked up by the next one and every pass ends with its heartbeat.
+const START_CUTOFF_MS = 150_000;
+const CHECK_CAP_MS = 60_000;
+const ORDER_KEY = "watch/last-started";
+
+/** The read-only price check, capped. Resolves null if it runs over (the next pass retries). */
+async function cappedCheck(...args: Parameters<typeof check>): Promise<Awaited<ReturnType<typeof check>> | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((r) => { timer = setTimeout(() => r(null), CHECK_CAP_MS); });
+  try { return await Promise.race([check(...args), late]); }
+  finally { clearTimeout(timer); }
+}
 
 export interface RunEntry {
   id: string; at: number; lock: string; title: string; tranche: number | null;
@@ -63,7 +77,13 @@ export async function watchOnce(only?: string[], opts: { origin?: string } = {})
 
 async function watchPass(only: string[] | undefined, opts: { origin?: string }): Promise<RunEntry[]> {
   const out: RunEntry[] = [];
-  for (const address of only ?? (await watchedLocks())) {
+  const started = Date.now();
+  const lastStarted = (await storeGet<Record<string, number>>(ORDER_KEY)) ?? {};
+  const list = only ?? (await watchedLocks()).sort((a, b) => (lastStarted[a] ?? 0) - (lastStarted[b] ?? 0));
+  for (const address of list) {
+    if (Date.now() - started > START_CUTOFF_MS) break; // the rest go first next pass
+    lastStarted[address] = Math.floor(Date.now() / 1000);
+    await storePut(ORDER_KEY, lastStarted);
     const meta = (await storeGet(keys.lockMeta(address))) ?? {};
     const title = meta.title ?? address.slice(0, 8);
     const now = Math.floor(Date.now() / 1000);
@@ -98,7 +118,13 @@ async function watchPass(only: string[] | undefined, opts: { origin?: string }):
 
     for (let t = 0; t < n; t++) {
       if (v.lock.releasedMask & (1 << t)) continue;
-      const verdict = await check(effective, t, T, now);
+      const verdict = await cappedCheck(effective, t, T, now);
+      if (!verdict) {
+        lastStarted[address] = 0; // first in line next pass
+        await storePut(ORDER_KEY, lastStarted);
+        out.push(await log({ ...base, tranche: t, outcome: "—", reason: "Check didn't finish", explanation: "Market data was too slow to answer this time; the next pass checks this lock first.", action: "none", tx: null }));
+        break;
+      }
       // The agent reviewer: only once the window has run, and it can only hold a share back.
       let review: Review | null = null, fresh = false, agentChanged = false, reviewPending = false;
       if (agentAvailable() && verdict.reason !== Reason.WINDOW_NOT_ELAPSED && verdict.reason !== Reason.DATA_ERROR) {

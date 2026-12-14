@@ -7,7 +7,9 @@ import { loadEnv } from "../env";
 
 loadEnv();
 export const RPC = process.env.SOLANA_RPC ?? "https://api.devnet.solana.com";
-export const conn = new Connection(RPC, "confirmed");
+// Each RPC request gives up after 30 s, so a stalled node can't hold a watcher pass past its time limit.
+export const rpcFetch: typeof fetch = (u, init) => fetch(u, { ...init, signal: AbortSignal.timeout(30_000) });
+export const conn = new Connection(RPC, { commitment: "confirmed", fetch: rpcFetch });
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 export const explorerAddr = (a: PublicKey | string) => `https://explorer.solana.com/address/${a.toString()}?cluster=devnet`;
 

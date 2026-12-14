@@ -5,7 +5,10 @@ import { loadEnv } from "../env";
 import { cacheGet, cachePut } from "../store";
 
 loadEnv();
-const conn = new Connection(process.env.SOLANA_RPC ?? "https://api.devnet.solana.com", "confirmed");
+const conn = new Connection(process.env.SOLANA_RPC ?? "https://api.devnet.solana.com", {
+  commitment: "confirmed",
+  fetch: (u, init) => fetch(u, { ...init, signal: AbortSignal.timeout(30_000) }), // a stalled node can't hold a pass
+});
 const UPGRADEABLE_LOADER = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
 
 async function retry<T>(f: () => Promise<T>, tries = 4): Promise<T> {
